@@ -1,0 +1,4 @@
+:where(#epicforms) .form-group-border {
+    border-radius: 4px;
+    position: relative;
+}

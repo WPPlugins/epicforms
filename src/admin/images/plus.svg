@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg
+        id="plus-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="0 0 79 79">
+    <g>
+        <defs>
+            <path id="SVG_1plus-icon_"
+                  d="M53.9 35.9H43.1V25.1c0-2-1.6-3.6-3.6-3.6s-3.6 1.6-3.6 3.6v10.8H25.1c-2 0-3.6 1.6-3.6 3.6s1.6 3.6 3.6 3.6h10.8v10.8c0 2 1.6 3.6 3.6 3.6s3.6-1.6 3.6-3.6V43.1h10.8c2 0 3.6-1.6 3.6-3.6s-1.7-3.6-3.6-3.6zM39.5 79C17.7 79 0 61.3 0 39.5S17.7 0 39.5 0 79 17.7 79 39.5 61.3 79 39.5 79z"/>
+        </defs>
+        <use xlink:href="#SVG_1plus-icon_" overflow="visible"/>
+    </g>
+</svg>

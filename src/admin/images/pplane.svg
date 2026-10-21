@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 98 98">
+    <a xlink:href="/sss" target="_parent">
+        <defs>
+            <path id="pplane-icon"
+                  d="M96.6 9.2L62 93.4c-2.1 5.1-9.4 4.9-11.2-.3L41 64.3l30.9-36.4c.9-1.1-.6-2.6-1.7-1.7L33.7 57.1 4.9 47.2C-.3 45.4-.5 38.1 4.6 36L88.8 1.4c4.9-2.1 9.9 2.9 7.8 7.8z"/>
+        </defs>
+        <use xlink:href="#pplane-icon" overflow="visible"/>
+    </a>
+</svg>

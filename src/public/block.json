@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "epicforms/form",
+  "version": "1.0.0",
+  "title": "Epic Forms",
+  "category": "embed",
+  "description": "Embed a form from Epic Forms plugin.",
+  "example": {},
+  "supports": {
+    "html": false
+  },
+  "keywords": [ "epic", "form", "forms", "contact", "lead" ],
+  "textdomain": "epicforms",
+  "attributes": {
+    "id": { "type": "string", "default": "" },
+
+    "inputSize": { "type": "string", "default": "medium" },
+    "inputBorderStyle": { "type": "string", "default": "solid" },
+    "inputBorderWidth": { "type": "string", "default": "1px" },
+    "inputBorderRadius": { "type": "string", "default": "0px" },
+
+    "inputBackgroundColor": { "type": "string", "default": "#FFFFFF" },
+    "inputBorderColor": { "type": "string", "default": "#000000" },
+    "inputTextColor": { "type": "string", "default": "#000000" },
+    "inputPlaceholderColor": { "type": "string", "default": "#999999" },
+
+    "labelSize": { "type": "string", "default": "medium" },
+    "labelColor": { "type": "string", "default": "#000000" },
+    "textColor": { "type": "string", "default": "#000000" },
+    "hintColor": { "type": "string", "default": "#888888" },
+    "errorColor": { "type": "string", "default": "#d00d00" },
+
+    "buttonSize": { "type": "string", "default": "medium" },
+    "buttonBorderStyle": { "type": "string", "default": "solid" },
+    "buttonBorderWidth": { "type": "string", "default": "1px" },
+    "buttonBorderRadius": { "type": "string", "default": "0px" },
+
+    "buttonBackgroundColor": { "type": "string", "default": "#FFFFFF" },
+    "buttonBorderColor": { "type": "string", "default": "#000000" },
+    "buttonTextColor": { "type": "string", "default": "#000000" },
+
+    "blockPadding": { "type": "string", "default": "0px" },
+    "blockBorderStyle": { "type": "string", "default": "solid" },
+    "blockBorderWidth": { "type": "string", "default": "1px" },
+    "blockBorderRadius": { "type": "string", "default": "0px" },
+    "blockShadow": { "type": "string", "default": "" },
+
+    "blockBackgroundColor": { "type": "string", "default": "#FFFFFF" },
+    "blockBorderColor": { "type": "string", "default": "#000000" }
+  },
+  "editorScript": "epicforms-gutenberg-block",
+  "editorStyle": "epicforms-public-css",
+  "viewScript": "epicforms-public-client",
+  "style": "epicforms-public-css",
+  "render": "Epicformbuilder_Integrations_Gutenberg::render"
+}

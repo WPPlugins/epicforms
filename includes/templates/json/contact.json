@@ -1,0 +1,128 @@
+{
+  "id": "de6f764e-4935-4fb8-85f9-00cce024715e",
+  "title": "Contact Form",
+  "description": "",
+  "steps": [
+    {
+      "title": "",
+      "description": "",
+      "fields": [
+        {
+          "id": "ec94330b-0e29-4fd5-a89e-b16a38efd723",
+          "component": "Title",
+          "label": "Contact Form",
+          "showLabel": true,
+          "placeholder": "",
+          "hint": "Default hint text",
+          "showHint": false,
+          "tag": "",
+          "required": true,
+          "errorEmptyData": "",
+          "errorWrongData": ""
+        },
+        {
+          "id": "ab8a6788-1e16-4fd4-972f-3bfe41f77c19",
+          "component": "FirstName",
+          "label": "First Name",
+          "showLabel": true,
+          "placeholder": "Enter First Name",
+          "hint": "Default Hint Text",
+          "showHint": false,
+          "tag": "firstname",
+          "required": false,
+          "errorEmptyData": "Field can not be empty. Please, enter some data.",
+          "errorWrongData": ""
+        },
+        {
+          "id": "b4ff7237-6465-4f7a-9b99-92c5cd53d71a",
+          "component": "LastName",
+          "label": "Last Name",
+          "showLabel": true,
+          "placeholder": "Enter Last Name",
+          "hint": "Default Hint Text",
+          "showHint": false,
+          "tag": "lastname",
+          "required": false,
+          "errorEmptyData": "Field can not be empty. Please, enter some data.",
+          "errorWrongData": ""
+        },
+        {
+          "id": "8566f0b5-1a1b-4f1b-a1c5-f90a16d74fa8",
+          "component": "Email",
+          "label": "Email",
+          "showLabel": true,
+          "placeholder": "Enter your email",
+          "hint": "Default Hint Text",
+          "showHint": false,
+          "tag": "email",
+          "required": false,
+          "errorEmptyData": "Field can not be empty. Please, enter some data.",
+          "errorWrongData": "Email you provided is of a wrong format."
+        },
+        {
+          "id": "3b0d6077-bce4-4f34-9201-cf1d50fb237f",
+          "component": "Paragraph",
+          "label": "Message",
+          "showLabel": true,
+          "placeholder": "Enter Your Message",
+          "hint": "Default help text",
+          "showHint": false,
+          "tag": "",
+          "required": false,
+          "errorEmptyData": "Field can not be empty. Please, enter some data.",
+          "errorWrongData": "",
+          "showRich": false
+        },
+        {
+          "id": "58c6d01f-6e07-4f09-9fb9-c7e645503f50",
+          "component": "Submit",
+          "label": "Send",
+          "showLabel": true,
+          "placeholder": "",
+          "hint": "",
+          "showHint": true,
+          "tag": "",
+          "required": true,
+          "errorEmptyData": "",
+          "errorWrongData": ""
+        }
+      ],
+      "layout": [
+        { "i": "ec94330b-0e29-4fd5-a89e-b16a38efd723", "x": 0, "y": 0, "w": 12, "h": 18, "minH": 13 },
+        { "i": "ab8a6788-1e16-4fd4-972f-3bfe41f77c19", "x": 0, "y": 18, "w": 6, "h": 29, "minH": 24 },
+        { "i": "b4ff7237-6465-4f7a-9b99-92c5cd53d71a", "x": 6, "y": 18, "w": 6, "h": 29, "minH": 24 },
+        { "i": "8566f0b5-1a1b-4f1b-a1c5-f90a16d74fa8", "x": 0, "y": 47, "w": 12, "h": 29, "minH": 24 },
+        { "i": "3b0d6077-bce4-4f34-9201-cf1d50fb237f", "x": 0, "y": 76, "w": 12, "h": 60, "minH": 60 },
+        { "i": "58c6d01f-6e07-4f09-9fb9-c7e645503f50", "x": 0, "y": 136, "w": 12, "h": 16, "minH": 16 }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "27231cbb-43ab-4f3a-80f3-b38adca0a2ea",
+      "component": "SuccessMessage",
+      "label": "Success Message",
+      "hook": "ON_NONE",
+      "active": true,
+      "message": "Thank you. Your response has been sent!"
+    },
+    {
+      "id": "cc45de47-2dc3-4ffc-8aeb-6bdf70026f29",
+      "component": "FailureMessage",
+      "label": "Failure Message",
+      "hook": "ON_NONE",
+      "active": true,
+      "message": "Please check the information you have given in the marked fields."
+    },
+    {
+      "id": "2ff242e9-6485-4f84-8cad-154ac953026f",
+      "component": "ProcessingMessage",
+      "label": "Processing Message",
+      "hook": "ON_NONE",
+      "active": true,
+      "message": "The form is being processed..."
+    }
+  ],
+  "logic": []
+}
+

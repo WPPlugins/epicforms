@@ -1,0 +1,39 @@
+{
+  "name": "epicforms/epicforms",
+  "repositories": [],
+  "authors": [
+    {
+      "name": "Epic Forms",
+      "email": "support@epicformbuilder.com"
+    }
+  ],
+  "require": {
+    "php": ">=7.4",
+    "symfony/uid": "^5.4",
+    "ext-intl": "*",
+    "ext-json": "*",
+    "ext-dom": "*"
+  },
+  "require-dev": {
+    "composer/installers": "v1.12.0",
+    "woocommerce/woocommerce-sniffs": "1.0.0",
+    "sirbrillig/phpcs-changed": "^2.11.5",
+    "phpcompatibility/php-compatibility": "^9.3",
+    "wp-coding-standards/wpcs": "^3.0",
+    "phpunit/phpunit": "^9.6",
+    "yoast/phpunit-polyfills": "^1.1"
+  },
+  "config": {
+    "platform": {
+      "php": "7.4"
+    },
+    "allow-plugins": {
+      "composer/installers": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "scripts": {
+    "lint-unstaged": "chg=$(git diff --relative --name-only -- '*.php'); [[ -z $chg ]] || phpcs-changed -s --git --git-unstaged $chg",
+    "lint-staged": "chg=$(git diff HEAD --relative --name-only -- '*.php'); [[ -z $chg ]] || phpcs-changed -s --git $chg"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "noFallthroughCasesInSwitch": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@epicformbuilder/common/*": ["./src/common/*"],
+
+      "@epicformbuilder/public/data": ["./src/public/data"],
+      "@epicformbuilder/public/form/components": ["./src/public/scenes/Form/components"],
+      "@epicformbuilder/public/form/components/*": ["./src/public/scenes/Form/components/*"],
+      "@epicformbuilder/public/services/*": ["./src/public/services/*"],
+
+      "@epicformbuilder/admin/data": ["./src/admin/data"],
+      "@epicformbuilder/admin/hooks/*": ["./src/admin/hooks/*"],
+      "@epicformbuilder/admin/images/*": ["./src/admin/images/*"],
+      "@epicformbuilder/admin/editor/components": ["./src/admin/scenes/Editor/components"],
+      "@epicformbuilder/admin/editor/components/*": ["./src/admin/scenes/Editor/components/*"],
+    }
+  },
+  "include": [
+    "src",
+    "globals.d.ts",
+    "vite.config.ts"
+  ]
+}

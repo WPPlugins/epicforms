@@ -1,0 +1,13 @@
+.form-fields-react-grid .form-group-border .form-group-overlay {
+    position: absolute;
+    background-color: #FFFFFF;
+    opacity: 0.7;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+}
+
+.form-fields-react-grid .form-group-border .form-group-overlay.selected {
+    border: blueviolet 4px double;
+    border-radius: 2px;
+}

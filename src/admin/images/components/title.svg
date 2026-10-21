@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg
+    version="1.1"
+    xmlns="http://www.w3.org/2000/svg"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    x="0px"
+    y="0px"
+    viewBox="0 0 24 23"
+    style="enable-background:new 0 0 24 23;"
+    xml:space="preserve">
+<style type="text/css">
+	.st0{fill-rule:evenodd;clip-rule:evenodd;fill:#FE544B;}
+	.st1{fill-rule:evenodd;clip-rule:evenodd;fill:#9699AB;}
+</style>
+    <g id="Page-1-title">
+	<g id="Group-title">
+		<path id="Rectangle-Copy-7-title" class="st0" d="M1,0h13c0.6,0,1,0.4,1,1s-0.4,1-1,1H1C0.4,2,0,1.6,0,1S0.4,0,1,0z"/>
+        <path id="Rectangle-title" class="st1" d="M1,7h22c0.6,0,1,0.4,1,1s-0.4,1-1,1H1C0.4,9,0,8.6,0,8S0.4,7,1,7z"/>
+        <path id="Rectangle-Copy-5-title" class="st1"
+              d="M1,14h22c0.6,0,1,0.4,1,1s-0.4,1-1,1H1c-0.6,0-1-0.4-1-1S0.4,14,1,14z"/>
+        <path id="Rectangle-Copy-6-title" class="st1"
+              d="M1,21h22c0.6,0,1,0.4,1,1s-0.4,1-1,1H1c-0.6,0-1-0.4-1-1S0.4,21,1,21z"/>
+	</g>
+</g>
+</svg>
