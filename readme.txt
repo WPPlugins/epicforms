@@ -1,14 +1,14 @@
-=== Epic Forms ===
+=== Epic Forms – Contact Form & Drag and Drop Form Builder ===
 Contributors: epicforms
-Tags: form builder, contact form, forms, drag and drop, csv export
+Tags: contact form, form builder, forms, custom form, elementor form
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Epic Forms is a powerful, easy-to-use drag-and-drop form builder for WordPress. Build conversion-ready forms without writing any code.
+Contact form and drag and drop form builder for WordPress, with a submissions inbox, CSV export, Gutenberg block and Elementor widget.
 
 == Description ==
 
@@ -31,7 +31,14 @@ Every feature included in this plugin is fully available; nothing is locked or t
 
 == Epic Forms Pro ==
 
-Epic Forms Pro is a separate, paid plugin that adds payments (Stripe, PayPal and Authorize.Net) with pricing and total fields, file uploads to Amazon S3, Cloudflare R2 and Google Cloud Storage, signatures, Mailchimp, Google Sheets, Zapier, reCAPTCHA v3, autoresponder emails and redirects after submission. It is available from [epicformbuilder.com](https://epicformbuilder.com/pro) and is not required to use Epic Forms.
+Epic Forms Pro is a separate, paid plugin. It is available from [epicformbuilder.com](https://epicformbuilder.com/pro) and is not required to use Epic Forms. It adds:
+
+* Multi-step forms: split a long form into steps, with Back and Next buttons and a progress indicator
+* Conditional logic: show or hide fields, and run or skip actions such as notification emails and redirects, based on a visitor's answers. A step is skipped when all of its fields are hidden
+* Payment forms with Stripe, PayPal and Authorize.Net, including pricing and total fields
+* File uploads to Amazon S3, Cloudflare R2 and Google Cloud Storage
+* Signatures, reCAPTCHA v3, autoresponder emails and redirects after submission
+* Mailchimp, Google Sheets and Zapier integrations
 
 == External services ==
 
@@ -63,6 +70,10 @@ No. Epic Forms provides a visual drag-and-drop builder that requires no coding.
 = Does Epic Forms work with Gutenberg? =
 
 Yes. Epic Forms includes a native Gutenberg block for embedding forms.
+
+= Can I build multi-step forms or use conditional logic? =
+
+Yes, with Epic Forms Pro, a separate paid plugin. The free plugin builds single-page forms that show every field.
 
 = Does Epic Forms work with Elementor? =
 
@@ -99,6 +110,14 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.0.1 =
+* Added: let add-ons dock a panel beside the form editor
+* Fixed: save the form description as you type it
+* Fixed: keep the form block and widget working when one form can't be read
+* Fixed: say an add-on failed to load instead of calling its fields missing
+* Fixed: show add-on fields reliably in Safari on pages with several forms
+* Fixed: link the Google Sheets teaser to its own page
 
 = 1.0.0 =
 * Initial public release.

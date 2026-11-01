@@ -32,11 +32,17 @@ function init() {
           )
         } catch ( error ) {
           await ConfigurationLoader.load( "public" )
-          const options = await fetchPublishedForms()
+          let options = [], loadError = null
+          try {
+            options = await fetchPublishedForms()
+          } catch ( e ) {
+            loadError = e?.message || 'The list of forms could not be loaded.'
+          }
 
           root.render(
             <PickAForm
               options={ options.map( form => ({ value: form.uid, label: form.title }) ) }
+              error={ loadError }
               onChange={ ( form_id ) => {
                 let widgetModel = elementor.getPanelView().getCurrentPageView().model
                 widgetModel.setSetting( 'form_id', form_id )

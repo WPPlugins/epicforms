@@ -4,6 +4,7 @@ import LogoSVG from '../../images/logo.svg?react'
 export default function PickAForm ({
     options,
     onChange,
+    error = null,
 }) {
   return (
     <div
@@ -27,6 +28,11 @@ export default function PickAForm ({
           marginBottom: '20px',
         }}
       />
+      { error ? (
+        <p role="alert" style={{ maxWidth: '300px', margin: 0, textAlign: 'center' }}>
+          { error }
+        </p>
+      ) : (
       <div>
         <select
           style={{
@@ -47,6 +53,7 @@ export default function PickAForm ({
           ))}
         </select>
       </div>
+      ) }
     </div>
   )
 }

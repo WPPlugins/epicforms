@@ -125,4 +125,8 @@ export const UPDATE_FORM_TITLE = 'scenes/Builder/data/form/UPDATE_FORM_TITLE'
 export const updateFormTitle = title => ({ type: UPDATE_FORM_TITLE, title })
 
 export const UPDATE_FORM_DESCRIPTION = 'scenes/Builder/data/form/UPDATE_FORM_DESCRIPTION'
-export const updateFormDescription = title => ({ type: UPDATE_FORM_DESCRIPTION, description })
+export const updateFormDescription = description => ({ type: UPDATE_FORM_DESCRIPTION, description })
+
+/* Swaps in a whole form built elsewhere (an add-on's editor panel); the form being edited keeps its id */
+export const REPLACE_FORM = 'scenes/Builder/data/form/REPLACE_FORM'
+export const replaceForm = form => ({ type: REPLACE_FORM, form })

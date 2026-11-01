@@ -247,14 +247,24 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 		$form_factory = new Epicformbuilder_Factories_Form();
 		$forms        = [];
 		foreach ( $rows as $data ) {
-			$forms[ $data['uid'] ] = $form_factory->form(
-				$data['uid'],
-				(int) $data['revision'],
-				$data['json'],
-				intval( $data['is_deleted'] ),
-				$data['created_utc'],
-				$data['updated_utc']
-			);
+			// One form that no longer hydrates (e.g. a field left with props its
+			// model doesn't know) must not take the whole list down: the block and
+			// widget form pickers would fail for every form.
+			try {
+				$forms[ $data['uid'] ] = $form_factory->form(
+					$data['uid'],
+					(int) $data['revision'],
+					$data['json'],
+					intval( $data['is_deleted'] ),
+					$data['created_utc'],
+					$data['updated_utc']
+				);
+			} catch ( Throwable $e ) {
+				Epicformbuilder_Services_Logger::log(
+					sprintf( 'Published form %1$s skipped, it could not be read: %2$s', $data['uid'], $e->getMessage() ),
+					Epicformbuilder_Services_Logger::LEVEL_ERROR
+				);
+			}
 		}
 		return $forms;
 	}

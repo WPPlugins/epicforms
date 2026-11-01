@@ -45,7 +45,7 @@ export function fetchForm(uid: string) {
 export async function fetchPublishedForms (): Promise<FormType[]> {
     const router = window.__EPICFORMBUILDER__.__ROUTER__
     const wpApi = window.__EPICFORMBUILDER__.__WP_API__
-    const response = await fetch(
+    const response = await window.fetch(
         router.urlFor(
             wpApi.root,
             'api.admin.forms.published',
@@ -57,7 +57,13 @@ export async function fetchPublishedForms (): Promise<FormType[]> {
         ),
         fetchInit()
     )
-    return response.json()
+    const body = await response.json().catch( () => null )
+    // A failed request answers with a WP_Error object, which the form pickers
+    // can't map over; reject so they can show the error instead of crashing.
+    if ( ! response.ok || ! Array.isArray( body ) ) {
+        throw new Error( body?.message || 'The list of forms could not be loaded.' )
+    }
+    return body
 }
 
 export function sendSubmission(form, submission, data) {

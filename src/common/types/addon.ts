@@ -47,10 +47,28 @@ export interface AdminSettingsSection {
   Component: ComponentType<any>
 }
 
+// Props core hands an editor panel. One panel is open at a time, and opening
+// one closes the Fields/Actions/Settings sidebar (and vice versa).
+export interface EditorPanelProps {
+  isOpen: boolean
+  open: () => void
+  close: () => void
+  form: any                             // the form being edited
+  replaceForm: ( form: any ) => void    // swaps in a whole form; the edited form keeps its id
+}
+
+// A panel docked to the right of the form editor. The component renders both
+// its own launcher (shown while closed) and the panel itself.
+export interface EditorPanel {
+  id: string
+  Component: ComponentType<EditorPanelProps>
+}
+
 export interface AdminParts {
   headerItems?: ComponentType<any>[]
   settingsSections?: AdminSettingsSection[]
   pages?: AdminPage[]
+  editorPanels?: EditorPanel[]
 }
 
 export interface RegisteredAddon {

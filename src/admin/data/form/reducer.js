@@ -16,6 +16,7 @@ import {
   UPDATE_LAYOUT_HEIGHT,
   UPDATE_FORM_TITLE,
   UPDATE_FORM_DESCRIPTION,
+  REPLACE_FORM,
 } from '@epicformbuilder/admin/data'
 
 const initialState = {
@@ -241,6 +242,9 @@ export const reducer = (state = initialState, action) =>
 
         case UPDATE_FORM_DESCRIPTION:
           return { ...state, description: action.description }
+
+        case REPLACE_FORM:
+          return { ...action.form, id: state.id }
 
         default:
           return state

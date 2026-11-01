@@ -344,6 +344,7 @@ const Edit = ({ attributes, setAttributes }) => {
     console.log(attributes)
     const blockProps = useBlockProps({ className: 'epicforms', style: { position: 'relative' } })
     const [ options, setOptions ] = useState( [] )
+    const [ error, setError ] = useState( null )
 
     useEffect(() => {
         ConfigurationLoader.load( "public" )
@@ -351,6 +352,7 @@ const Edit = ({ attributes, setAttributes }) => {
           .then( options => {
             setOptions( options )
           })
+          .catch( e => setError( e?.message || 'The list of forms could not be loaded.' ) )
       }, [])
 
     if ( attributes.id ) {
@@ -420,6 +422,7 @@ const Edit = ({ attributes, setAttributes }) => {
       <div { ...blockProps }>
         <PickAForm
           options={ options.map( form => ({ value: form.uid, label: form.title }) ) }
+          error={ error }
           onChange={ ( form_id ) => {
               setAttributes( { ...attributes, id: form_id } )
           }}

@@ -10,8 +10,7 @@
  *
  * `url` must resolve (verify with
  * `curl -s -o /dev/null -w '%{http_code}' -L <url>` before adding/changing
- * one); entries whose specific product page hasn't been confirmed fall back
- * to the general `https://epicformbuilder.com/plugins` listing page.
+ * one); every entry links to its own page under `https://epicformbuilder.com/plugins/`.
  *
  * A teaser's icon is looked up via `getIcon(component)` (icons.ts) — same
  * lowercase-component-name lookup core uses for everything else, so there's
@@ -41,7 +40,6 @@ export interface CatalogEntry {
 }
 
 const base = 'https://epicformbuilder.com/plugins/'
-const fallback = 'https://epicformbuilder.com/plugins'
 
 export const addonCatalog: CatalogEntry[] = [
   // Fields — Basic Fields
@@ -69,7 +67,7 @@ export const addonCatalog: CatalogEntry[] = [
   // Actions — integrations
   { component: 'Mailchimp', label: 'Mailchimp', addon: 'epicforms-mailchimp', addonName: 'Mailchimp', url: `${ base }mailchimp`, category: 'actions', section: 'integrations' },
   { component: 'Zapier', label: 'Zapier', addon: 'epicforms-zapier', addonName: 'Zapier', url: `${ base }zapier`, category: 'actions', section: 'integrations' },
-  { component: 'GoogleSheets', label: 'Google Sheets', addon: 'epicforms-googlesheets', addonName: 'Google Sheets', url: fallback, category: 'actions', section: 'integrations' },
+  { component: 'GoogleSheets', label: 'Google Sheets', addon: 'epicforms-googlesheets', addonName: 'Google Sheets', url: `${ base }google-sheets`, category: 'actions', section: 'integrations' },
 
   // Actions — other
   { component: 'ReCaptchaV3', label: 'reCaptcha V3', addon: 'epicforms-recaptchav3', addonName: 'reCAPTCHA v3', url: `${ base }recaptcha`, category: 'actions', section: 'other', twinSize: true },

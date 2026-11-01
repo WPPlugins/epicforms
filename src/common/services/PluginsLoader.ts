@@ -22,13 +22,19 @@ export class PluginsLoader {
   private admin: AdminParts[] = []
   private adminPagesCache: AdminPage[] | null = null
   private errors = new Map<string, Error>()
-  private loaded = false
+  private loading: Promise<void> | null = null
 
-  async load(): Promise<void> {
-    if ( this.loaded ) return
+  // Every form on a page calls load(); they all share one pass so each add-on is
+  // imported once. Concurrent import() of a module still in its top-level await
+  // resolves early in Safari, before the module's exports are initialised.
+  load(): Promise<void> {
+    this.loading ??= this.loadAll()
+    return this.loading
+  }
+
+  private async loadAll(): Promise<void> {
     const payload = ( ( window as any ).__EPICFORMBUILDER__?.__PLUGINS__ ?? {} ) as Record<string, AddonPayload>
     await Promise.all( Object.values( payload ).map( ( cfg ) => this.loadOne( cfg ) ) )
-    this.loaded = true
   }
 
   private async loadOne( cfg: AddonPayload ): Promise<void> {
@@ -91,9 +97,14 @@ export class PluginsLoader {
     return this.adminPages().find( p => p.path === path ) ?? null
   }
 
-  /** Non-null when a *purchased* addon failed to load (distinct from "not installed"). */
+  /**
+   * Non-null when a *purchased* addon failed to load (distinct from "not installed").
+   * A bundle that registers several add-ons (one name in the payload, many fields)
+   * can't say which fields it would have provided, so any failure counts for a
+   * field that isn't registered.
+   */
   loadError( name: string ): Error | null {
-    return this.errors.get( `epicforms-${ name.toLowerCase() }` ) ?? null
+    return this.errors.get( `epicforms-${ name.toLowerCase() }` ) ?? this.errors.values().next().value ?? null
   }
 }
 

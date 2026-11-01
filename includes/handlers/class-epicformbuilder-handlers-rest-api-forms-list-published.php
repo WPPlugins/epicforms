@@ -40,7 +40,7 @@ class Epicformbuilder_Handlers_REST_API_Forms_List_Published implements Epicform
 				function ( $acc, $form ) {
 					$acc[] = [
 						'uid'   => $form->uid,
-						'title' => $form->json->title,
+						'title' => $form->json->title ?? '',
 					];
 					return $acc;
 				},

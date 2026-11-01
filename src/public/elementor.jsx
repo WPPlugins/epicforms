@@ -38,10 +38,16 @@ function init() {
           if ( window?.elementorFrontend?.isEditMode() ) {
             // We have to load the configuration because the API endpoint and the Router are both stored there.
             await ConfigurationLoader.load( "public" )
-            const options = await fetchPublishedForms()
+            let options = [], loadError = null
+            try {
+              options = await fetchPublishedForms()
+            } catch ( e ) {
+              loadError = e?.message || 'The list of forms could not be loaded.'
+            }
             root.render(
               <PickAForm
                 options={ options.map( form => ({ value: form.uid, label: form.title }) ) }
+                error={ loadError }
                 onChange={ ( form_id ) => {
                   // The widget renders inside the editor's preview iframe, but the
                   // Elementor editor app and its command bus ($e) live in the parent

@@ -1573,8 +1573,7 @@ ${we.current.stack}
     }));
   }
   async function _g() {
-    const o = window.__EPICFORMBUILDER__.__ROUTER__, t = window.__EPICFORMBUILDER__.__WP_API__;
-    return (await fetch(
+    const o = window.__EPICFORMBUILDER__.__ROUTER__, t = window.__EPICFORMBUILDER__.__WP_API__, e = await window.fetch(
       o.urlFor(
         t.root,
         "api.admin.forms.published",
@@ -1585,7 +1584,10 @@ ${we.current.stack}
         }
       ),
       Ls()
-    )).json();
+    ), n = await e.json().catch(() => null);
+    if (!e.ok || !Array.isArray(n))
+      throw new Error((n == null ? void 0 : n.message) || "The list of forms could not be loaded.");
+    return n;
   }
   function kg(o, t, e) {
     const n = window.__EPICFORMBUILDER__.__ROUTER__, i = window.__EPICFORMBUILDER__.__WP_API__;
@@ -27815,13 +27817,18 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       V(this, "admin", []);
       V(this, "adminPagesCache", null);
       V(this, "errors", /* @__PURE__ */ new Map());
-      V(this, "loaded", !1);
+      V(this, "loading", null);
     }
-    async load() {
+    // Every form on a page calls load(); they all share one pass so each add-on is
+    // imported once. Concurrent import() of a module still in its top-level await
+    // resolves early in Safari, before the module's exports are initialised.
+    load() {
+      return this.loading ?? (this.loading = this.loadAll()), this.loading;
+    }
+    async loadAll() {
       var e;
-      if (this.loaded) return;
       const t = ((e = window.__EPICFORMBUILDER__) == null ? void 0 : e.__PLUGINS__) ?? {};
-      await Promise.all(Object.values(t).map((n) => this.loadOne(n))), this.loaded = !0;
+      await Promise.all(Object.values(t).map((n) => this.loadOne(n)));
     }
     async loadOne(t) {
       try {
@@ -27872,9 +27879,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     adminPage(t) {
       return this.adminPages().find((e) => e.path === t) ?? null;
     }
-    /** Non-null when a *purchased* addon failed to load (distinct from "not installed"). */
+    /**
+     * Non-null when a *purchased* addon failed to load (distinct from "not installed").
+     * A bundle that registers several add-ons (one name in the payload, many fields)
+     * can't say which fields it would have provided, so any failure counts for a
+     * field that isn't registered.
+     */
     loadError(t) {
-      return this.errors.get(`epicforms-${t.toLowerCase()}`) ?? null;
+      return this.errors.get(`epicforms-${t.toLowerCase()}`) ?? this.errors.values().next().value ?? null;
     }
   }
   const ni = new VR(), gy = Ea(null), WR = ({ children: o }) => /* @__PURE__ */ v.createElement(gy.Provider, { value: {
@@ -28180,7 +28192,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   }
   function aL({
     options: o,
-    onChange: t
+    onChange: t,
+    error: e = null
   }) {
     return /* @__PURE__ */ v.createElement(
       "div",
@@ -28208,7 +28221,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }
         }
       ),
-      /* @__PURE__ */ v.createElement("div", null, /* @__PURE__ */ v.createElement(
+      e ? /* @__PURE__ */ v.createElement("p", { role: "alert", style: { maxWidth: "300px", margin: 0, textAlign: "center" } }, e) : /* @__PURE__ */ v.createElement("div", null, /* @__PURE__ */ v.createElement(
         "select",
         {
           style: {
@@ -28216,13 +28229,13 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             backgroundColor: "#fff",
             border: "1px solid #000"
           },
-          onChange: (e) => {
-            const n = e.target.value;
-            t && t(n);
+          onChange: (n) => {
+            const i = n.target.value;
+            t && t(i);
           }
         },
         /* @__PURE__ */ v.createElement("option", { value: "" }, "Pick a Form"),
-        o.map((e) => /* @__PURE__ */ v.createElement("option", { key: e.value, value: e.value }, e.label))
+        o.map((n) => /* @__PURE__ */ v.createElement("option", { key: n.value, value: n.value }, n.label))
       ))
     );
   }
@@ -28244,14 +28257,20 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           );
         } catch {
           await hy.load("public");
-          const a = await _g();
+          let a = [], r = null;
+          try {
+            a = await _g();
+          } catch (u) {
+            r = (u == null ? void 0 : u.message) || "The list of forms could not be loaded.";
+          }
           e.render(
             /* @__PURE__ */ React.createElement(
               aL,
               {
-                options: a.map((r) => ({ value: r.uid, label: r.title })),
-                onChange: (r) => {
-                  elementor.getPanelView().getCurrentPageView().model.setSetting("form_id", r), window.parent.jQuery('#elementor-controls select[data-setting="form_id"]').val(r).trigger("change");
+                options: a.map((u) => ({ value: u.uid, label: u.title })),
+                error: r,
+                onChange: (u) => {
+                  elementor.getPanelView().getCurrentPageView().model.setSetting("form_id", u), window.parent.jQuery('#elementor-controls select[data-setting="form_id"]').val(u).trigger("change");
                 }
               }
             )

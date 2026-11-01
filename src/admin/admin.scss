@@ -3848,12 +3848,14 @@
         padding-left: 0;
     }
 
-    .components-panel-open .slide-part {
+    .components-panel-open .slide-part,
+    .editor-panel-open .slide-part {
         width: 850px;
     }
 
     @media (min-width: 1440px) {
-        .components-panel-open .slide-part {
+        .components-panel-open .slide-part,
+        .editor-panel-open .slide-part {
             width: calc(100% - 572px);
         }
     }
