@@ -6,16 +6,19 @@ import './index.css'
 
 import { getComponent, Item } from '@epicformbuilder/admin/editor/components'
 
-import { getFormSelector, saveFormLayout } from '@epicformbuilder/admin/data'
+import { getFormSelector, saveFormLayout, replaceForm } from '@epicformbuilder/admin/data'
+import MoreSVG from '@epicformbuilder/admin/images/more.svg?react'
 
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
 import useStep from '@epicformbuilder/admin/hooks/Step'
+import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
+
 
 export default function Form ({ cols }: { cols: number }) {
   const form = useSelector( getFormSelector )
   const dispatch = useDispatch()
-  const { sidebar: { settings: { id: selectedElement } }, addField, editField } = useSidebar()
-  const { step } = useStep()
+  const { sidebar: { settings: { id: selectedElement } }, addField, editField, close: closeSidebar } = useSidebar()
+  const { step, setStep } = useStep()
 
   const drag = useRef( false )
 
@@ -113,12 +116,49 @@ export default function Form ({ cols }: { cols: number }) {
     })
   }
 
+  /* A pinned part's Header (above the grid) or Footer (below it), framed like
+     a field: clicking selects it and opens its Settings. */
+  /* Delete from a pinned part's three-dots menu: the part may reshape the rest
+     of the form first (onRemove), then the component itself is dropped. */
+  const removePinned = ( item: Record<string, any> ) => {
+    const part = PluginsLoader.getEditorPart( item.component )
+    const next = part?.onRemove ? part.onRemove( form, item ) : form
+    closeSidebar()
+    dispatch( replaceForm( { ...next, pinned: ( next.pinned ?? form.pinned ?? [] ).filter( ( p: Record<string, any> ) => p.id !== item.id ) } ) )
+  }
+
+  const pinnedRegion = ( region: 'Header' | 'Footer' ) => ( form.pinned ?? [] ).map( ( item: Record<string, any> ) => {
+    const Region = PluginsLoader.getEditorPart( item.component )?.[ region ]
+    return Region
+      ? (
+        <div
+          key={ `${ region }-${ item.id }` }
+          className={ 'constructor__pinned constructor__pinned_' + region.toLowerCase() + ( item.id === selectedElement ? ' active' : '' ) }
+          onClick={ () => editField( item.id ) }
+        >
+          { 'Header' === region &&
+            <div className="constructor__pinned-dots">
+              <div className="constructor__dots">
+                <div className="btn btn__more"><MoreSVG/></div>
+                <div className="constructor__dots-content">
+                  <a href="#" className="constructor__dots-link constructor__dots-link_del"
+                     onClick={ e => { e.preventDefault(); e.stopPropagation(); removePinned( item ) } }>Delete</a>
+                </div>
+              </div>
+            </div> }
+          <Region item={ item } form={ form } step={ step } setStep={ setStep } openSettings={ () => editField( item.id ) }/>
+        </div>
+      )
+      : null
+  } )
+
   return (
     <section className="constructor form-fields-react-grid">
-      {/*<Steps />*/}
+      { pinnedRegion( 'Header' ) }
       <GridLayout { ...gridLayoutProps }>
         { getGridItems() }
       </GridLayout>
+      { pinnedRegion( 'Footer' ) }
       <div className="constructor__add-component tour-add-component" onClick={ e => addField() }>
         <span>Add Field</span>
       </div>

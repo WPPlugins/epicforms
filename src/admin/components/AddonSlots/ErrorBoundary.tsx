@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
+  fallback?: ReactNode                  // shown instead of the default note
 }
 
 interface State {
@@ -23,7 +24,7 @@ export default class AddonSlotErrorBoundary extends Component<Props, State> {
 
   render() {
     if ( this.state.hasError ) {
-      return (
+      return this.props.fallback ?? (
         <div className="component-settings__description component-settings__description_error">
           This add-on section could not be displayed.
         </div>

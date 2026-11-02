@@ -130,3 +130,13 @@ export const updateFormDescription = description => ({ type: UPDATE_FORM_DESCRIP
 /* Swaps in a whole form built elsewhere (an add-on's editor panel); the form being edited keeps its id */
 export const REPLACE_FORM = 'scenes/Builder/data/form/REPLACE_FORM'
 export const replaceForm = form => ({ type: REPLACE_FORM, form })
+
+/* Form-level components an add-on pins outside the step grid, on every step */
+export const ADD_PINNED = 'scenes/Builder/data/form/ADD_PINNED'
+export const addPinned = ( id, component, properties ) => ({ type: ADD_PINNED, id, component, properties })
+
+export const REMOVE_PINNED = 'scenes/Builder/data/form/REMOVE_PINNED'
+export const removePinned = id => ({ type: REMOVE_PINNED, id })
+
+export const UPDATE_PINNED_PROPERTY = 'scenes/Builder/data/form/UPDATE_PINNED_PROPERTY'
+export const updatePinnedProperty = ( id, property, value ) => ({ type: UPDATE_PINNED_PROPERTY, id, property, value })

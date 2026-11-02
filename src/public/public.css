@@ -1301,7 +1301,10 @@
 
         /* SUBMIT */
 
-        input[type="submit"] {
+        /* input[type="button"]: add-on navigation (e.g. a multi-step form's
+           Back/Next) looks and reacts like the Submit button. */
+        input[type="submit"],
+        input[type="button"] {
             border-width: var(--button-border-width);
             border-style: var(--button-border-style);
             border-radius: var(--button-border-radius);

@@ -1,4 +1,6 @@
-export type PopupTypes = 'none' | 'create-form' | 'copy-form' | 'edit-form' | 'delete-form' | 'delete-submission' | 'info' | 'export-progress' | 'embed-form'
+import type { ComponentType } from 'react'
+
+export type PopupTypes = 'none' | 'create-form' | 'copy-form' | 'edit-form' | 'delete-form' | 'delete-submission' | 'info' | 'export-progress' | 'embed-form' | 'panel'
 
 export interface NonePopup {
   type: 'none',
@@ -56,6 +58,17 @@ interface ExportProgressPopup {
   progress: number|null
 }
 
+// A settings window over the form editor, opened by add-ons. The editor's
+// <SettingsWindow/> draws it inside the editor's store; the App-level
+// <Popup/> ignores it.
+export interface PanelPopup {
+  type: 'panel'
+  title: string
+  subtitle?: string
+  width?: 'medium' | 'wide'
+  Component: ComponentType<{ close: () => void }>
+}
+
 export type AnyPopup =
     | NonePopup
     | InfoPopup
@@ -66,6 +79,7 @@ export type AnyPopup =
     | DeleteSubmissionPopup
     | ExportProgressPopup
     | EmbedFormPopup
+    | PanelPopup
 
 export type Popups = {
   none: NonePopup
@@ -77,4 +91,5 @@ export type Popups = {
   "delete-submission": DeleteSubmissionPopup,
   "export-progress": ExportProgressPopup,
   "embed-form": EmbedFormPopup,
+  "panel": PanelPopup,
 }

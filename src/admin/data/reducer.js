@@ -45,15 +45,16 @@ const progressReducer = (state = progress, action) => {
 
     case REQUEST_SAVE:
       return Object.assign({}, state, { savingAndPublishing: SAVING })
+    /* Still SAVE when a request succeeds means the form was edited while it was in flight: that edit isn't stored yet */
     case RESPONSE_SAVE_SUCCESS:
-      return Object.assign({}, state, { savingAndPublishing: PUBLISH })
+      return SAVE === state.savingAndPublishing ? state : Object.assign({}, state, { savingAndPublishing: PUBLISH })
     case RESPONSE_SAVE_ERROR:
       return Object.assign({}, state, { savingAndPublishing: FAILED_SAVING })
 
     case REQUEST_PUBLISH:
       return Object.assign({}, state, { savingAndPublishing: PUBLISHING })
     case RESPONSE_PUBLISH_SUCCESS:
-      return Object.assign({}, state, { savingAndPublishing: PUBLISHED })
+      return SAVE === state.savingAndPublishing ? state : Object.assign({}, state, { savingAndPublishing: PUBLISHED })
     case RESPONSE_PUBLISH_ERROR:
       return Object.assign({}, state, { savingAndPublishing: FAILED_PUBLISHING })
 

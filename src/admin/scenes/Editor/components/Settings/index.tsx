@@ -1,5 +1,5 @@
-import React from 'react'
-import { useSelector } from 'react-redux'
+import React, { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 
 // Field Settings
 import Title              from '@epicformbuilder/admin/editor/components/Title/Settings'
@@ -35,9 +35,10 @@ import Notification       from '@epicformbuilder/admin/editor/components/Notific
 
 import CloseSVG from '@epicformbuilder/admin/images/close.svg?react'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
-import { getFieldSettingsSelector, getActionSettingsSelector } from '@epicformbuilder/admin/data'
+import { getFieldSettingsSelector, getActionSettingsSelector, getFormSelector, replaceForm } from '@epicformbuilder/admin/data'
 import useStep from '@epicformbuilder/admin/hooks/Step'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
+import { AddonComponentSettings } from '../../../../components/AddonSlots'
 import MissingAddonSettings from '@epicformbuilder/admin/editor/components/MissingAddon/Settings'
 
 // Core components only. Add-on settings come from the add-on registry.
@@ -74,18 +75,19 @@ export default function Settings() {
   const { step } = useStep()
   const { sidebar, close: closeSidebar } = useSidebar()
 
-  // Find Field or Action settings
-  let settings = null
-  if ( sidebar.settings.fields ) {
-    settings = useSelector( getFieldSettingsSelector( step, sidebar.settings.id ) )
-  }
+  // Find Field (or pinned component) or Action settings
+  const fieldSettings  = useSelector( getFieldSettingsSelector( step, sidebar.settings.id ) )
+  const actionSettings = useSelector( getActionSettingsSelector( sidebar.settings.id ) )
+  const settings = ( sidebar.settings.fields && fieldSettings ) || ( sidebar.settings.actions && actionSettings ) || null
+  const form = useSelector( getFormSelector )
+  const dispatch = useDispatch()
 
-  if ( sidebar.settings.actions ) {
-    settings = useSelector( getActionSettingsSelector( sidebar.settings.id ) )
-  }
+  // The component can disappear while its Settings are open (an add-on's
+  // removePinned or replaceForm): close the panel rather than blank the editor.
+  useEffect( () => { if ( ! settings ) closeSidebar() }, [ settings ] )
 
   if ( ! settings ) {
-    throw new Error( `${ sidebar.settings.id } component settings not found.` )
+    return null
   }
 
   const Component = getComponent( settings.component )
@@ -103,6 +105,12 @@ export default function Settings() {
         </div>
       </div>
       <Component { ...settings } />
+      <AddonComponentSettings
+        item={ settings }
+        kind={ sidebar.settings.fields ? 'field' : 'action' }
+        form={ form }
+        replaceForm={ next => dispatch( replaceForm( next ) ) }
+      />
     </div>
   )
 }

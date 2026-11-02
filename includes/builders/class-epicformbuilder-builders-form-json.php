@@ -68,6 +68,124 @@ class Epicformbuilder_Builders_Form_Json implements Epicformbuilder_Builder {
 		return $this;
 	}
 
+	/**
+	 * Whether a top-level form JSON key is one this version understands.
+	 *
+	 * @param string $key Top-level key from the stored or posted form JSON.
+	 */
+	public function accepts( string $key ): bool {
+		$key = strtolower( $key );
+
+		return method_exists( $this, 'with_' . $key ) || property_exists( $this->json, $key );
+	}
+
+	/**
+	 * Hydrates the form-level pinned components. An add-on registers its own
+	 * model (a subclass of Epicformbuilder_Models_Form_Json_Pinned) per
+	 * component; anything else keeps every key through the base model.
+	 *
+	 * @param mixed $data Raw `pinned` value from the form JSON.
+	 */
+	public function with_pinned( $data = [] ): Epicformbuilder_Builders_Form_Json {
+		$this->json->pinned = [];
+
+		if ( ! is_array( $data ) ) {
+			return $this;
+		}
+
+		/**
+		 * Filters the component => model class map used to hydrate pinned components.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<string, string> $models Component name => class name (a subclass of Epicformbuilder_Models_Form_Json_Pinned).
+		 */
+		$models = (array) apply_filters( 'epicforms_pinned_models', [] );
+
+		foreach ( $data as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+
+			$class = $models[ (string) ( $item['component'] ?? '' ) ] ?? Epicformbuilder_Models_Form_Json_Pinned::class;
+			if ( ! is_string( $class ) || ! is_a( $class, Epicformbuilder_Models_Form_Json_Pinned::class, true ) ) {
+				$class = Epicformbuilder_Models_Form_Json_Pinned::class;
+			}
+
+			$this->json->pinned[] = $class::from_array( $item );
+		}
+
+		return $this;
+	}
+
+	/**
+	 * Hydrates the form's `logic` list. Core never interprets it: an add-on
+	 * stores rules there, one entry per `target` (a field or action id).
+	 * Entries are kept opaque but sanitized. Strings keep their text exactly
+	 * (a rule compares it with an option's text, e.g. "<10 employees"), so
+	 * whoever renders them must escape them, as with field options.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $data Raw `logic` value from the form JSON.
+	 */
+	public function with_logic( $data = [] ): Epicformbuilder_Builders_Form_Json {
+		$this->json->logic = [];
+
+		if ( ! is_array( $data ) ) {
+			return $this;
+		}
+
+		foreach ( $data as $entry ) {
+			if ( ! is_array( $entry ) ) {
+				continue;
+			}
+
+			// An entry, its rules list, a rule and a rule's list value: four levels.
+			$entry = self::opaque( $entry, 3 );
+
+			if ( ! isset( $entry['target'] ) || ! is_string( $entry['target'] ) || '' === $entry['target'] ) {
+				continue;
+			}
+
+			$this->json->logic[] = $entry;
+		}
+
+		return $this;
+	}
+
+	/**
+	 * Sanitizes an add-on's opaque array: safe keys, valid single-line strings
+	 * of at most 1000 characters, scalars, bounded depth.
+	 *
+	 * @param array $data  Array to clean.
+	 * @param int   $depth Levels of nested arrays still allowed below this one.
+	 */
+	private static function opaque( array $data, int $depth ): array {
+		$out = [];
+
+		foreach ( $data as $key => $value ) {
+			if ( ! preg_match( '/^[A-Za-z0-9_]+$/', (string) $key ) ) {
+				continue;
+			}
+
+			if ( is_array( $value ) ) {
+				$value = $depth > 0 ? self::opaque( $value, $depth - 1 ) : [];
+			} elseif ( is_string( $value ) ) {
+				$value = mb_substr( (string) preg_replace( '/[\x00-\x1F\x7F]/u', '', wp_check_invalid_utf8( $value, true ) ), 0, 1000 );
+			} elseif ( ! is_int( $value ) && ! is_float( $value ) && ! is_bool( $value ) && null !== $value ) {
+				continue;
+			}
+
+			$out[ $key ] = $value;
+		}
+
+		// A list stays a list (core supports PHP 7.4, so no array_is_list()).
+		$is_list = [] === $data || array_keys( $data ) === range( 0, count( $data ) - 1 );
+
+		return $is_list ? array_values( $out ) : $out;
+	}
+
 	private function build( Epicformbuilder_Builder $builder, array $data = [] ): Epicformbuilder_Models_Form_Json_Part {
 		foreach ( $data as $key => $value ) {
 			$method_name = 'with_' . strtolower( Epicformbuilder_Builders_Abstract::convert_key_to_snake_case( $key ) );

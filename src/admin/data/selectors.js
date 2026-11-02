@@ -9,9 +9,15 @@ export const getStepLayout = (form, step) => form.steps[step] ? form.steps[step]
 
 export const getStepFields = (form, step) => form.steps[step] ? form.steps[step].fields : []
 
+/* Ids are unique per form, so look on every step (a field can move between
+   steps while its Settings are open) and then among the pinned components.
+   `step` is kept for callers; it no longer narrows the lookup. */
 export const getFieldSettingsSelector = (step, id) =>
         store =>
-            store.Editor.data.form.steps[step].fields.find( item => item.id === id )
+            store.Editor.data.form.steps.flatMap( s => s.fields ).find( item => item.id === id )
+            ?? ( store.Editor.data.form.pinned ?? [] ).find( item => item.id === id )
+
+export const getPinnedSelector = store => store.Editor.data.form.pinned ?? []
 
 export const getActionSettingsSelector = id =>
         store =>
@@ -121,15 +127,10 @@ export const getTypeTagsSelector = createSelector(
 
 export const getFormFieldComponentAmountsSelector = createSelector(
     [ getFormSelector ],
-    form => form.steps.reduce(
-          ( acc, step ) =>
-              step.fields.reduce(
-                  ( res, field ) => (
-                      {
-                        ...res,
-                        ...( ( res[field.component] && { [field.component]: res[field.component] + 1 } ) || { [field.component]: 1 } )
-                      }
-                  ), acc ), {} )
+    form => [ ...form.steps.flatMap( step => step.fields ), ...( form.pinned ?? [] ) ].reduce(
+        ( res, field ) => ( { ...res, [ field.component ]: ( res[ field.component ] ?? 0 ) + 1 } ),
+        {}
+    )
 )
 
 export const getFormActionComponentAmountsSelector = createSelector(

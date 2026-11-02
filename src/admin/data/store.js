@@ -12,8 +12,13 @@ const store = configureStore( {
   reducer: rootReducer,
 } )
 
+/* Only a change to what gets saved is an edit: not re-measuring a field to the same height,
+   nor the form.published stamp that publishing adds for the Preview button */
+const toSave = form => JSON.stringify( { ...form, published: null } )
+const sameForm = ( a, b ) => a === b || toSave( a ) === toSave( b )
+
 let timer = 0
-store.subscribe( watch( store.getState, 'Editor.data.form' )( () => {
+store.subscribe( watch( store.getState, 'Editor.data.form', sameForm )( () => {
   store.dispatch( markFormChanged() )
 
   if ( timer ) {

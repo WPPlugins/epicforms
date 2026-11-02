@@ -9,8 +9,12 @@ require_once __DIR__ . '/class-epicformbuilder-models-form-payload.php';
 require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-step.php';
 require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-action.php';
 require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-logic.php';
+require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-pinned.php';
 
-class Epicformbuilder_Models_Form_Json implements Epicformbuilder_Models_Form_Payload {
+/**
+ * A form's JSON body: steps, actions, logic and form-level pinned components.
+ */
+class Epicformbuilder_Models_Form_Json implements Epicformbuilder_Models_Form_Payload, JsonSerializable {
 
 	public string $id;
 
@@ -24,8 +28,19 @@ class Epicformbuilder_Models_Form_Json implements Epicformbuilder_Models_Form_Pa
 	/** @var Epicformbuilder_Models_Form_Json_Action[] */
 	public array $actions = [];
 
-	/** @var Epicformbuilder_Form_Json_Logic_Model[]  */
+	/**
+	 * Opaque add-on rules, one entry per `target` (see the builder's with_logic()).
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
 	public array $logic = [];
+
+	/**
+	 * Form-level components rendered outside the step grid, on every step.
+	 *
+	 * @var Epicformbuilder_Models_Form_Json_Pinned[]
+	 */
+	public array $pinned = [];
 
 	/**
 	 * Unix timestamp of the currently published revision, set only by the
@@ -36,6 +51,23 @@ class Epicformbuilder_Models_Form_Json implements Epicformbuilder_Models_Form_Pa
 	 * @var int|null
 	 */
 	public ?int $published = null;
+
+	/**
+	 * The stored/public shape: every public property, except an empty `pinned`.
+	 * Core 1.0.0/1.0.1 throw on a top-level key they don't declare, so leaving
+	 * an unused `pinned` out keeps forms loadable after a rollback.
+	 *
+	 * @return array
+	 */
+	public function jsonSerialize(): array {
+		$data = get_object_vars( $this );
+
+		if ( empty( $this->pinned ) ) {
+			unset( $data['pinned'] );
+		}
+
+		return $data;
+	}
 
 	public function __construct() {
 		$this->steps = [

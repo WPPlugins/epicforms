@@ -2965,10 +2965,25 @@
 
             &_duplicate {
                 background-image: url("./images/duplicate-grey.svg");
+            }
+
+            // The last entry, Duplicate or an add-on's field action.
+            &:last-child {
                 border-bottom-left-radius: 5px;
                 border-bottom-right-radius: 5px;
             }
         }
+    }
+
+    // Add-on badges (AdminParts.fieldBadges) at a canvas field's top-left corner.
+    .constructor__badges {
+        position: absolute;
+        top: -9px;
+        left: 10px;
+        z-index: 5;
+        display: flex;
+        gap: 4px;
+        pointer-events: none;
     }
 
     .constructor__component-title {
@@ -3869,7 +3884,10 @@
 
     .components-panel .tabs {
         margin-top: 0px;
-        overflow: hidden;
+        /* Not overflow: hidden, which clipped a dropdown opened in the last
+           section; flow-root still contains the sections' margins. */
+        overflow: visible;
+        display: flow-root;
     }
 
     .components-panel .tabs .components-panel__section {
@@ -4649,6 +4667,94 @@
     font-size: 16px;
     margin: 12px 0 0 0;
     max-width: 500px;
+    }
+
+    /* A settings window an add-on opens over the editor (openPopup type
+       'panel'). The backdrop scrolls; the window grows with its content and
+       has no overflow of its own, so dropdown menus inside it aren't clipped. */
+    .settings-window-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        display: flex;
+        overflow-y: auto;
+        padding: 32px 16px;
+        background-color: rgba(48, 50, 63, 0.7);
+    }
+
+    // Auto margins centre the window in the viewport, and fall back to the
+    // top when it's taller, so the backdrop scrolls and nothing is cut off.
+    .settings-window {
+        margin: auto;
+        max-width: calc(100vw - 32px);
+        padding: 20px 24px 24px;
+        border-radius: 8px;
+        background-color: #323341;
+        color: #fff;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .settings-window:focus {
+        outline: none;
+    }
+
+    .settings-window_medium {
+        width: 640px;
+    }
+
+    .settings-window_wide {
+        width: 880px;
+    }
+
+    .settings-window__header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .settings-window__title {
+        margin: 0;
+        font-family: "IBM Plex Sans", sans-serif;
+        font-weight: 500;
+        font-size: 20px;
+        color: #fff;
+    }
+
+    .settings-window__subtitle {
+        font-size: 14px;
+        color: #9699ab;
+    }
+
+    .settings-window__close {
+        margin-left: auto;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 5px;
+        background-color: transparent;
+        color: #fff;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .settings-window__close:hover {
+        background-color: #3d3e4f;
+    }
+
+    .settings-window__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .settings-window__actions {
+        display: flex;
+        gap: 12px;
+        margin-left: auto;
     }
 }
 

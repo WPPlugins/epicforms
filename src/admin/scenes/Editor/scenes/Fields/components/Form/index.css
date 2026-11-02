@@ -19,6 +19,31 @@
     border-color: #fe544b;
 }
 
+/* Pinned parts (an add-on's bar above or below the grid) are framed like
+   grid items: same hover and selected borders, but not draggable. */
+:where(#epicforms) .constructor__pinned {
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    cursor: pointer;
+    padding: 18px 12px;
+}
+
+/* The three-dots menu, at the frame's top-right like a grid item's. */
+:where(#epicforms) .constructor__pinned-dots {
+    position: absolute;
+    top: 6px;
+    right: 26px;
+}
+
+:where(#epicforms) .constructor__pinned:hover {
+    border-color: #e9ebec;
+}
+
+:where(#epicforms) .constructor__pinned.active {
+    border-color: #fe544b;
+}
+
 :where(#epicforms) .react-resizable-handle {
     visibility: hidden;
     bottom: 6px !important;

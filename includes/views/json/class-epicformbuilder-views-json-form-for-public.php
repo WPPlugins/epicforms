@@ -76,6 +76,18 @@ class Epicformbuilder_Views_Json_Form_For_Public implements JsonSerializable {
 			$data['actions'] ?? []
 		);
 
+		$data['pinned'] = array_map(
+			/**
+			 * Filters one pinned component as sent to the public form renderer.
+			 *
+			 * @since 1.1.0
+			 *
+			 * @param array $item Pinned component data with credential-like keys removed.
+			 */
+			fn( $item ) => (array) apply_filters( 'epicforms_public_pinned', self::strip_secrets( (array) $item ) ),
+			$data['pinned'] ?? []
+		);
+
 		return $data;
 	}
 }

@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { useParams } from 'react-router'
 
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
-import type { EditorPanelProps } from '@epicformbuilder/common/types/addon'
+import type { ComponentSettingsProps, EditorPanelProps, FieldActionProps, FieldBadgeProps } from '@epicformbuilder/common/types/addon'
 import ErrorBoundary from './ErrorBoundary'
 
 // Renders every add-on-contributed header item as a <li className="navbar__item">,
@@ -103,5 +103,61 @@ export function AddonEditorPanels( { openPanel, setOpenPanel, form, replaceForm 
         } )
       ) }
     </Fragment>
+  )
+}
+
+// Renders every add-on-contributed entry for one field's three-dots menu,
+// each in its own error boundary so a throwing entry leaves Delete and
+// Duplicate working.
+export function AddonFieldActions( props: FieldActionProps ): JSX.Element {
+  return (
+    <Fragment>
+      { PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
+        ( part.fieldActions ?? [] ).map( ( { id, Component } ) => (
+          <ErrorBoundary key={ `${ partIndex }-${ id }` }>
+            <Component { ...props } />
+          </ErrorBoundary>
+        ) )
+      ) }
+    </Fragment>
+  )
+}
+
+// Renders every add-on-contributed section at the bottom of a field's or an
+// action's Settings panel, each in its own error boundary.
+export function AddonComponentSettings( props: ComponentSettingsProps ): JSX.Element {
+  return (
+    <Fragment>
+      { PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
+        ( part.componentSettings ?? [] ).map( ( { id, Component } ) => (
+          <ErrorBoundary key={ `${ partIndex }-${ id }` }>
+            <Component { ...props } />
+          </ErrorBoundary>
+        ) )
+      ) }
+    </Fragment>
+  )
+}
+
+// Renders every add-on-contributed badge for one canvas field in a single
+// strip at its top-left corner. With no add-on badges it renders nothing, so
+// the canvas is unchanged.
+export function AddonFieldBadges( props: FieldBadgeProps ): JSX.Element | null {
+  const badges = PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
+    ( part.fieldBadges ?? [] ).map( ( { id, Component } ) => ( { key: `${ partIndex }-${ id }`, Component } ) )
+  )
+
+  if ( 0 === badges.length ) {
+    return null
+  }
+
+  return (
+    <div className="constructor__badges">
+      { badges.map( ( { key, Component } ) => (
+        <ErrorBoundary key={ key }>
+          <Component { ...props } />
+        </ErrorBoundary>
+      ) ) }
+    </div>
   )
 }

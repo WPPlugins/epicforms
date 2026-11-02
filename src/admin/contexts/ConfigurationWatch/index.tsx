@@ -19,7 +19,7 @@ type ConfigurationWatchContextProviderProps = {
 }
 
 type FormComponent = { component: string }
-type EditorForm = { steps: Array<{ fields: FormComponent[] }>, actions: FormComponent[] }
+type EditorForm = { steps: Array<{ fields: FormComponent[] }>, pinned?: FormComponent[], actions: FormComponent[] }
 
 /** Runs one component's add-on `validate()`, surfacing a throw as a message instead of blanking the editor. */
 const validateAddon = ( form: EditorForm, component: string ): string | null => {
@@ -35,7 +35,7 @@ const validateAddon = ( form: EditorForm, component: string ): string | null => 
 
 /** Runs each add-on component's own validation against the whole form. */
 export const getAddonErrors = ( form: EditorForm ): string[] =>
-    [ ...form.steps.flatMap( s => s.fields ), ...form.actions ]
+    [ ...form.steps.flatMap( s => s.fields ), ...( form.pinned ?? [] ), ...form.actions ]
         .map( c => validateAddon( form, c.component ) )
         .filter( Boolean ) as string[]
 

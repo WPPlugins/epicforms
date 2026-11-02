@@ -10,7 +10,7 @@ export default function({ className, label = 'Create Form' }) {
 
   return (
     <button className={ className } onClick={ (e) => openPopup( { type: 'create-form' }) }>
-      <span>{ label }</span>
+      <span><PlusSVG/> { label }</span>
     </button>
   )
 }

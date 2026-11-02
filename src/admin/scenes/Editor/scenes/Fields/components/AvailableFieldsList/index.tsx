@@ -9,9 +9,8 @@ import { getDefaults } from '@epicformbuilder/admin/editor/components/defaults'
 import AddonTeaserTile from '@epicformbuilder/admin/editor/components/AddonTeaserTile'
 import AddonTeaserNote from '@epicformbuilder/admin/editor/components/AddonTeaserTile/Note'
 
-import { addComponent } from '@epicformbuilder/admin/data'
-
 import { maxPerForm } from '../../../../data/limits'
+import { addComponentAction } from '../../../../data/steps'
 import { addonCatalog, CatalogEntry } from '../../../../data/addonCatalog'
 import { buildPaletteSections, interleaveWithCore, CoreTileSpec, PaletteTile } from '../../../../data/addonPalette'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
@@ -44,8 +43,8 @@ function Button( componentAmounts: Record<string, number> ) {
 
   const handleAddField = useCallback(
       ( component: string ) => {
-        const { properties, layout } = getDefaults( component )
-        dispatch( addComponent( step, uuid4(), component, properties, layout ) )
+        const defaults = getDefaults( component )
+        dispatch( addComponentAction( step, uuid4(), component, PluginsLoader.getEditorPart( component ), defaults ) )
       },
       [step, dispatch]
   )
@@ -139,7 +138,7 @@ export default function AvailableActionsList() {
   const activePluginSlugs = Object.keys( ( window as any ).__EPICFORMBUILDER__?.__PLUGINS__ ?? {} )
   const sections = buildPaletteSections( 'fields', PluginsLoader.editorParts(), addonCatalog, activePluginSlugs )
   const byTitle = Object.fromEntries( sections.map( s => [ s.title, s.tiles ] ) )
-  const knownTitles = new Set( [ 'Basic Fields', 'Files Upload', 'E-commerce product cards', 'payment gateways' ] )
+  const knownTitles = new Set( [ 'layout', 'Basic Fields', 'Files Upload', 'E-commerce product cards', 'payment gateways' ] )
   const extraSections = sections.filter( s => ! knownTitles.has( s.title ) )
 
   // The catalog entry backing the currently open teaser's note, and which
@@ -168,7 +167,11 @@ export default function AvailableActionsList() {
             <Field name="Subtitle"/>
             <Field name="Blank"/>
             <Field name="FreeText" label="Free Text"/>
+            { ( byTitle['layout'] ?? [] ).map( item =>
+              <TileView key={ item.name } item={ item } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/>
+            ) }
           </div>
+          { 'layout' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
         </div>
         <div className="components-panel__section">
           <div className="components-panel__section-title">

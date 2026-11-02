@@ -4,7 +4,7 @@ Tags: contact form, form builder, forms, custom form, elementor form
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,16 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.1.0 =
+* Added: new ways for add-ons to extend forms: multi-step layouts, conditional fields and larger settings windows
+* Improved: show a plus icon on the Create Form button
+* Improved: give form buttons the Submit button's hover and pressed shades
+* Fixed: keep edits made while a save or publish is in progress
+* Fixed: keep the Publish button disabled until the form changes
+* Fixed: open a form saved by a newer version instead of failing
+* Fixed: stop clipping dropdowns in the last settings section
+
 
 = 1.0.1 =
 * Added: let add-ons dock a panel beside the form editor

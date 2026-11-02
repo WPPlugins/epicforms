@@ -19,6 +19,11 @@ abstract class Epicformbuilder_Builders_Abstract {
 	public function with_json( array $data = [] ) {
 		$this->builder->create();
 		foreach ( $data as $key => $value ) {
+			// A key from a newer core (e.g. after a rollback) is dropped, not
+			// fatal: the form still opens; the newer data is lost on re-save.
+			if ( ! $this->builder->accepts( (string) $key ) ) {
+				continue;
+			}
 			$method_name = 'with_' . strtolower( $key );
 			$this->builder->{$method_name}( $value );
 		}

@@ -17,6 +17,9 @@ import {
   UPDATE_FORM_TITLE,
   UPDATE_FORM_DESCRIPTION,
   REPLACE_FORM,
+  ADD_PINNED,
+  REMOVE_PINNED,
+  UPDATE_PINNED_PROPERTY,
 } from '@epicformbuilder/admin/data'
 
 const initialState = {
@@ -24,8 +27,15 @@ const initialState = {
   title: null,
   description: null,
   steps: [],
-  actions: []
+  actions: [],
+  pinned: []
 }
+
+/* A form saved before pinned components existed (or built by an add-on) has no `pinned` */
+const withPinned = form => form && ! Array.isArray( form.pinned ) ? { ...form, pinned: [] } : form
+
+/* form.logic is opaque to core; entries are keyed by `target` (a field or action id) and go with it. */
+const withoutLogicFor = ( state, id ) => Array.isArray( state.logic ) ? { logic: state.logic.filter( entry => entry?.target !== id ) } : {}
 
 export const reducer = (state = initialState, action) =>
   typeof action === 'undefined'
@@ -33,7 +43,7 @@ export const reducer = (state = initialState, action) =>
     : (() => {
       switch (action.type) {
         case RESPONSE_LOAD_SUCCESS:
-          return action.form
+          return withPinned( action.form )
 
         case RESPONSE_PUBLISH_SUCCESS:
           return Object.assign({}, state, { published: Math.floor( Date.now() / 1000 ) })
@@ -64,7 +74,7 @@ export const reducer = (state = initialState, action) =>
                 fields: step.fields.filter(field => field.id !== action.id)
               })
             })
-          })
+          }, withoutLogicFor(state, action.id))
 
         case DUPLICATE_COMPONENT:
           /*
@@ -217,7 +227,7 @@ export const reducer = (state = initialState, action) =>
         case REMOVE_ACTION:
           return Object.assign({}, state, {
             actions: state.actions.filter(item => item.id !== action.id)
-          })
+          }, withoutLogicFor(state, action.id))
 
         case UPDATE_ACTION_PROPERTY:
           return Object.assign({}, state, {
@@ -244,7 +254,28 @@ export const reducer = (state = initialState, action) =>
           return { ...state, description: action.description }
 
         case REPLACE_FORM:
-          return { ...action.form, id: state.id }
+          /* The edited form keeps its id, and keeps its pinned components and its
+             logic when the replacement doesn't mention them (an add-on that rebuilds
+             the form without knowing about pinned parts or rules must not drop them;
+             pass `pinned: []` or `logic: []` to clear them) */
+          return {
+            ...action.form,
+            id: state.id,
+            pinned: Array.isArray( action.form?.pinned ) ? action.form.pinned : ( state.pinned ?? [] ),
+            ...( ! Array.isArray( action.form?.logic ) && Array.isArray( state.logic ) ? { logic: state.logic } : {} ),
+          }
+
+        case ADD_PINNED:
+          return { ...state, pinned: ( state.pinned ?? [] ).concat( [ { id: action.id, component: action.component, ...action.properties } ] ) }
+
+        case REMOVE_PINNED:
+          return { ...state, pinned: ( state.pinned ?? [] ).filter( item => item.id !== action.id ) }
+
+        case UPDATE_PINNED_PROPERTY:
+          return {
+            ...state,
+            pinned: ( state.pinned ?? [] ).map( item => item.id === action.id ? { ...item, [ action.property ]: action.value } : item )
+          }
 
         default:
           return state

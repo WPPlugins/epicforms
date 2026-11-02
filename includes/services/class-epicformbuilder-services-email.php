@@ -60,7 +60,22 @@ class Epicformbuilder_Services_Email {
 				$submission,
 				$form
 			),
-			array_filter( $notifications, fn ( $notification ) => $notification->active )
+			array_filter(
+				$notifications,
+				/**
+				 * Filters whether a form action runs for this submission. Core's
+				 * notification email asks before sending; add-on actions should ask
+				 * too. An add-on (e.g. conditional rules) returns false to skip it.
+				 *
+				 * @since 1.1.0
+				 *
+				 * @param bool                              $applies    Whether the action runs. Default true.
+				 * @param object                            $action     The form action.
+				 * @param Epicformbuilder_Models_Submission $submission The stored submission.
+				 * @param Epicformbuilder_Models_Form       $form       The form.
+				 */
+				fn ( $notification ) => $notification->active && (bool) apply_filters( 'epicforms_action_applies', true, $notification, $submission, $form )
+			)
 		);
 	}
 

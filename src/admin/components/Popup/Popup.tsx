@@ -50,7 +50,7 @@ export default function Popup() {
 
       { 'embed-form' === type && <EmbedForm /> }
 
-      { 'none' !== type && <Overlay/> }
+      { 'none' !== type && 'panel' !== type && <Overlay/> }
     </>
   )
 }

@@ -12,6 +12,7 @@ import AvailableFieldsList from './scenes/Fields/components/AvailableFieldsList'
 import Settings from '@epicformbuilder/admin/editor/components/Settings'
 import AvailableActionsList from './scenes/Actions/components/AvailableActionsList'
 import { AddonEditorPanels } from '../../components/AddonSlots'
+import SettingsWindow from '../../components/SettingsWindow'
 import { PackageWatchContextProvider } from '../../contexts/PackageWatch'
 import { SidebarContextProvider } from '../../contexts/Sidebar'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
@@ -83,6 +84,8 @@ function Editor () {
           </Sidebar>
 
           <AddonEditorPanels openPanel={ openPanel } setOpenPanel={ openOrClosePanel } form={ form } replaceForm={ replace } />
+
+          <SettingsWindow />
         </div>
       )
     case FAILED:

@@ -7,6 +7,7 @@ import ComponentActions from './components/ComponentActions'
 import { updateLayoutHeight } from '@epicformbuilder/admin/data';
 import useStep from '@epicformbuilder/admin/hooks/Step'
 import { getFormSelector } from '@epicformbuilder/admin/data';
+import { AddonFieldBadges } from '../../../../components/AddonSlots'
 
 export default function Item( { id, component, children, className } ) {
 
@@ -48,6 +49,7 @@ export default function Item( { id, component, children, className } ) {
         </div>
         <ComponentActions id={ id } component={ component } />
       </div>
+      <AddonFieldBadges id={ id } form={ form } />
       { children }
     </div>
   )

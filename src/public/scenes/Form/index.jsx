@@ -20,6 +20,10 @@ import usePlugins from '@epicformbuilder/common/hooks/Plugins'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import { buildFormContext } from './formContext'
 import { runBeforeSubmit } from './runBeforeSubmit'
+import { stepCount, isLastStep, pinnedParts, firstErrorLocation } from './steps'
+import { stripHidden, useHidden } from './hidden'
+
+const NONE = new Set()
 
 export const getFormDefaults = form => form.steps.reduce((acc, s) => s.fields.reduce((acc, f) => {
   switch (f.component) {
@@ -85,8 +89,10 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
   const dispatch = useDispatch()
   const sendStatus = useSelector(store => store.sending)
   const sendErrorStatus = useSelector(getSendErrorStatusSelector)
-  const [step] = useState(0)
+  const [step, setStep] = useState(0)
   const plugins = usePlugins()
+  const count = stepCount( form )
+  const { headers, footers } = useMemo( () => pinnedParts( form, name => plugins.getPlugin( name ) ), [] )
   /* The signed submission token for the submission this form is about to
      create. Held here (not in Redux) because it is spent on use: once a
      submission succeeds, the next one needs a fresh token for the same form. */
@@ -113,6 +119,16 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     defaultValues: getFormDefaults( form )
   })
 
+  /* Add-ons (e.g. conditional rules) can hide fields and actions for the
+     current answers (PublicPart.hidden). A hidden field isn't rendered, is
+     unregistered (so its rules don't run) and isn't sent. Forms with no such
+     add-on don't watch their values at all. */
+  const hidingParts = useMemo( () => PluginsLoader.publicParts().filter( ( [ , part ] ) => 'function' === typeof part?.hidden ), [] )
+  const hidden = useHidden( form, reactHookForm, hidingParts )
+  /* What was hidden when the visitor submitted: decides which client-run
+     actions (messages, redirects) apply to this submission. */
+  const [submittedHidden, setSubmittedHidden] = useState(NONE)
+
   const submitHandler = async (data) => {
     // Prevent duplicate submission if request is already in progress or succeeded
     if ([SUCCEEDED, IN_PROGRESS].includes(sendStatus)) return;
@@ -121,7 +137,8 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     // it cannot later clear this new submission's own message.
     if ( dismissTimer.current ) { clearTimeout( dismissTimer.current ); dismissTimer.current = null }
 
-    const prepared = { ...data };
+    setSubmittedHidden( hidden )
+    const prepared = stripHidden( { ...data }, hidden );
     for (const key in prepared) {
       if (!Object.prototype.hasOwnProperty.call(prepared, key)) continue;
       if (typeof prepared[key]?.get === 'function') {
@@ -131,7 +148,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
       }
     }
 
-    await runBeforeSubmit( form, plugins, setLock, { submissionToken } )
+    await runBeforeSubmit( form, plugins, setLock, { submissionToken }, hidden )
 
     // Main API submission
     try {
@@ -190,7 +207,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
       case SUCCEEDED:
         try {
           const handled = form.actions
-            .filter(a => a.active)
+            .filter(a => a.active && ! submittedHidden.has(a.id))
             .some(a => plugins.getPlugin(a.component)?.afterSuccess?.(form, a) === true)
 
           if (!handled) {
@@ -208,6 +225,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
                 (React-Select, Quill, a canvas-based drawing input, etc.) need more than
                 that, so each complex field holds its own reset logic inside itself */
                 reactHookForm.reset(undefined, { keepIsSubmitSuccessful: true })
+                setStep(0)
               })
               .then(() => {
                 /* Give the visitor time to read the thank-you, then clear it so
@@ -225,13 +243,13 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     }
   }, [sendStatus])
 
-  const inputProperties = useMemo( () => form.steps[step].fields.reduce((acc, f) => {
-    acc = { ...acc, [f.id]: f }
-    return acc
-  }, {} ), [step])
+  /* Every step is rendered once and stays mounted; only the current one is
+     shown. Fields that hold client state (uploads, signatures, payments)
+     keep it when the visitor goes Back and forth. */
+  const stepInputs = useMemo( () => form.steps.map( ( { fields, layout } ) => {
+    const inputProperties = fields.reduce( ( acc, f ) => ( { ...acc, [f.id]: f } ), {} )
 
-  const inputs = useMemo( () =>
-    form.steps[step].layout
+    return layout
         .slice()
         /* sorting component by Y axis so they are layered properly on the layout */
         .sort((x, y) => {
@@ -259,20 +277,29 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
                 <FormComponent { ...inputProperties[component.i] }/>
               </div>
           )
-        } ),
-[step]
-  )
+        } )
+  } ), [] )
+
+  /* A final submit can fail on a field of a hidden step: show that step and
+     focus the field once it is visible. */
+  const onInvalid = errors => {
+    const at = firstErrorLocation( form, errors )
+    if ( ! at || at.step === step ) return
+    setStep( at.step )
+    setTimeout( () => reactHookForm.setFocus( at.id ), 0 )
+  }
 
   const notices = useMemo(() => form.actions
     .filter(item =>
       item.active &&
+      ! submittedHidden.has(item.id) &&
       ['SuccessMessage', 'FailureMessage', 'ProcessingMessage'].includes(item.component)
   ).map(item => {
     const FormComponent = getComponent( item.component, plugins )
-    return <FormComponent { ...item }/>
-  }), [])
+    return <FormComponent key={ item.id } { ...item }/>
+  }), [submittedHidden])
 
-  const formContext = buildFormContext( reactHookForm, submitHandler, form.id, submissionToken )
+  const formContext = buildFormContext( reactHookForm, submitHandler, form.id, submissionToken, { step, setStep, stepCount: count }, hidden )
 
   return (
     <>
@@ -288,10 +315,21 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
         <form
           action="#"
           method="POST"
-          onSubmit={ reactHookForm.handleSubmit( submitHandler ) }
+          onSubmit={ e => isLastStep( step, count )
+            ? reactHookForm.handleSubmit( submitHandler, onInvalid )( e )
+            : e.preventDefault() }
         >
 
-          { inputs }
+          { headers.map( ({ key, item, Component }) =>
+            <div key={ `h-${ key }` } className="col-span-12"><Component item={ item } form={ form }/></div> ) }
+
+          { stepInputs.map( ( nodes, i ) =>
+            <div key={ `step-${ i }` } data-epicforms-step={ i } style={ { display: i === step ? 'contents' : 'none' } }>
+              { nodes.filter( node => ! hidden.has( node.key ) ) }
+            </div> ) }
+
+          { footers.map( ({ key, item, Component }) =>
+            <div key={ `f-${ key }` } className="col-span-12"><Component item={ item } form={ form }/></div> ) }
 
           <div className={`col-span-12 flex flex-col`}>
             { notices }
