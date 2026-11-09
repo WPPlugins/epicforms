@@ -20,9 +20,7 @@ require_once __DIR__ . '/../class-epicformbuilder-models-form-json-part.php';
  *
  * Represents a phone field structure.
  *
- * @property string $mask               Mask.
- * @property string $mask_placeholder   Mask placeholder.
- * @property bool   $always_show_mask   Always show mask.
+ * @property string $mask Mask.
  */
 class Epicformbuilder_Models_Form_Json_Field_Phone extends Epicformbuilder_Models_Form_Json_Field {
 
@@ -34,18 +32,20 @@ class Epicformbuilder_Models_Form_Json_Field_Phone extends Epicformbuilder_Model
 	public string $mask;
 
 	/**
-	 * Mask placeholder.
+	 * Retired (#373): never had an editor control and the public form
+	 * ignores it. Forms saved before 1.1.1 still carry the key, and loading
+	 * rejects unknown keys, so it is accepted here and never sent out.
 	 *
-	 * @var string
+	 * @var mixed
 	 */
-	public string $mask_placeholder = '_';
+	public $mask_placeholder = null;
 
 	/**
-	 * Always show mask.
+	 * Retired (#373), as $mask_placeholder.
 	 *
-	 * @var bool
+	 * @var mixed
 	 */
-	public bool $always_show_mask = true;
+	public $always_show_mask = null;
 
 	/**
 	 * Frontend application uses SnakeCase variable notations,
@@ -57,9 +57,7 @@ class Epicformbuilder_Models_Form_Json_Field_Phone extends Epicformbuilder_Model
 		return array_merge(
 			parent::jsonSerialize(),
 			[
-				'mask'               => $this->mask,
-				'maskPlaceholder'    => $this->mask_placeholder,
-				'alwaysShowMask'     => $this->always_show_mask,
+				'mask' => $this->mask,
 			]
 		);
 	}

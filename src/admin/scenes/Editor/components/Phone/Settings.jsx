@@ -22,7 +22,7 @@ export default function Phone ({
   const dispatch = useDispatch()
 
   const onChange = (id, property) => event => {
-    const booleanProperties = ['showLabel', 'showHint', 'alwaysShowMask', 'required'];
+    const booleanProperties = ['showLabel', 'showHint', 'required'];
     const value = 0 <= booleanProperties.indexOf(property)
       ?event.target.checked
       :event.target.value

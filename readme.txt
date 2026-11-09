@@ -1,18 +1,18 @@
-=== Epic Forms – Contact Form & Drag and Drop Form Builder ===
+=== Epic Forms – Contact Form & Form Builder for Elementor and Gutenberg ===
 Contributors: epicforms
-Tags: contact form, form builder, forms, custom form, elementor form
+Tags: contact form, elementor form, form builder, elementor contact form, forms
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Contact form and drag and drop form builder for WordPress, with a submissions inbox, CSV export, Gutenberg block and Elementor widget.
+Contact form and form builder for Elementor and Gutenberg: drag and drop editor, submissions inbox, email notifications and CSV export.
 
 == Description ==
 
-Epic Forms lets you build forms with a visual drag-and-drop editor. No coding required.
+Epic Forms lets you build forms with a visual drag-and-drop editor, then add them to any page with the Elementor widget, the Gutenberg block or a shortcode. No coding required.
 
 **Features**
 
@@ -110,6 +110,11 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.1.1 =
+* Fixed: typing works after clicking past the end of a focused masked field
+* Fixed: no PHP warnings when a Notification has no valid To address
+* Improved: show a loader instead of a blank page while Epic Forms loads
 
 = 1.1.0 =
 * Added: new ways for add-ons to extend forms: multi-step layouts, conditional fields and larger settings windows

@@ -2,7 +2,7 @@ var $N = Object.defineProperty;
 var KN = (i, e, t) => e in i ? $N(i, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : i[e] = t;
 var qN = (i, e) => () => (e || i((e = { exports: {} }).exports, e), e.exports);
 var W = (i, e, t) => KN(i, typeof e != "symbol" ? e + "" : e, t);
-var Rge = qN((xo, wo) => {
+var Ige = qN((xo, wo) => {
   var q7;
   const m = (q7 = window.wp) == null ? void 0 : q7.element;
   if (!m) throw new Error("EpicForms: wp.element (WordPress React) must load before EpicForms bundles");
@@ -15135,8 +15135,6 @@ ${Q.current.stack}
     label: "Phone Number",
     showLabel: !0,
     mask: "+9 (999) 999-9999",
-    alwaysShowMask: !0,
-    maskPlaceholder: "_",
     hint: "Enter your phone number, including country code if applicable.",
     showHint: !0,
     tag: "",
@@ -40478,7 +40476,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       validation: !1,
       advanced: !1
     }, h = ct(), f = (g, p) => (C) => {
-      const v = 0 <= ["showLabel", "showHint", "alwaysShowMask", "required"].indexOf(p) ? C.target.checked : C.target.value;
+      const v = 0 <= ["showLabel", "showHint", "required"].indexOf(p) ? C.target.checked : C.target.value;
       h(St(g, p, v));
     };
     return /* @__PURE__ */ m.createElement("div", { className: "tabs" }, /* @__PURE__ */ m.createElement(
@@ -66257,23 +66255,34 @@ rect.legend-mouseover-inactive,
       react: { useSelector: on, useDispatch: ct, useStep: vl, usePopup: qn }
     };
   }
-  function Oge() {
-    const [i, e] = Te(!1), [t, n] = Te(!1);
+  function Oge(i) {
+    const [e, t] = Te({ status: "loading" });
     return Me(() => {
-      Dge.load("admin").then(() => (e(!0), Pge(), Nt.load())).then(() => {
-        n(!0);
-      });
-    }, []), i && t ? /* @__PURE__ */ m.createElement(kM, null, /* @__PURE__ */ m.createElement(cge, null, /* @__PURE__ */ m.createElement(Bhe, null, /* @__PURE__ */ m.createElement(JM, null, /* @__PURE__ */ m.createElement(tM, { path: "/" }, /* @__PURE__ */ m.createElement(si, { path: "editor/:uid", element: /* @__PURE__ */ m.createElement(p0e, null) }, /* @__PURE__ */ m.createElement(si, { path: "general", element: /* @__PURE__ */ m.createElement(y0e, null) }), /* @__PURE__ */ m.createElement(si, { path: "fields", element: /* @__PURE__ */ m.createElement(Nhe, null) }), /* @__PURE__ */ m.createElement(si, { path: "actions", element: /* @__PURE__ */ m.createElement(Ohe, null) }), /* @__PURE__ */ m.createElement(si, { path: "logic", element: /* @__PURE__ */ m.createElement("div", null, "Logic") })), /* @__PURE__ */ m.createElement(si, { element: /* @__PURE__ */ m.createElement(Ihe, null) }, /* @__PURE__ */ m.createElement(si, { path: "form/:uid", element: /* @__PURE__ */ m.createElement(Ghe, null) }, /* @__PURE__ */ m.createElement(si, { path: "responses", element: /* @__PURE__ */ m.createElement(Qhe, null) }), /* @__PURE__ */ m.createElement(si, { path: "statistics", element: /* @__PURE__ */ m.createElement(Dme, null) }), /* @__PURE__ */ m.createElement(si, { path: "export", element: /* @__PURE__ */ m.createElement(Lme, null) })), /* @__PURE__ */ m.createElement(si, { path: "templates", element: /* @__PURE__ */ m.createElement(Bme, null) }), /* @__PURE__ */ m.createElement(si, { path: "forms-and-responses", element: /* @__PURE__ */ m.createElement(Yme, null) }), /* @__PURE__ */ m.createElement(si, { path: "response/:uid", element: /* @__PURE__ */ m.createElement(ige, null) }), /* @__PURE__ */ m.createElement(si, { path: "settings", element: /* @__PURE__ */ m.createElement(sge, null) }), /* @__PURE__ */ m.createElement(si, { path: "logs", element: /* @__PURE__ */ m.createElement(rge, null) }), /* @__PURE__ */ m.createElement(si, { path: "addon/:path", element: /* @__PURE__ */ m.createElement(ose, null) }), /* @__PURE__ */ m.createElement(si, { index: !0, element: /* @__PURE__ */ m.createElement(uge, null) }))), /* @__PURE__ */ m.createElement(qB, null))))) : null;
+      i().then(
+        () => t({ status: "ready" }),
+        (n) => {
+          const o = n instanceof Error ? n : new Error(String(n));
+          console.error("Epic Forms: the admin failed to load", o), t({ status: "failed", error: o });
+        }
+      );
+    }, []), e;
+  }
+  async function Rge() {
+    await Dge.load("admin"), Pge(), await Nt.load();
+  }
+  function Lge() {
+    const i = Oge(Rge);
+    return i.status === "loading" ? /* @__PURE__ */ m.createElement("div", { className: "app-boot", role: "status" }, /* @__PURE__ */ m.createElement("span", { className: "app-boot__spinner", "aria-hidden": "true" }), /* @__PURE__ */ m.createElement("p", { className: "app-boot__text" }, "Loading Epic Forms…")) : i.status === "failed" ? /* @__PURE__ */ m.createElement("div", { className: "app-boot", role: "alert" }, /* @__PURE__ */ m.createElement("p", { className: "app-boot__title" }, "Epic Forms couldn’t load"), /* @__PURE__ */ m.createElement("p", { className: "app-boot__text" }, "Reload the page to try again. If this keeps happening, the browser console has the details."), /* @__PURE__ */ m.createElement("p", { className: "app-boot__error" }, i.error.message), /* @__PURE__ */ m.createElement("button", { type: "button", className: "button button-primary", onClick: () => window.location.reload() }, "Reload")) : /* @__PURE__ */ m.createElement(kM, null, /* @__PURE__ */ m.createElement(cge, null, /* @__PURE__ */ m.createElement(Bhe, null, /* @__PURE__ */ m.createElement(JM, null, /* @__PURE__ */ m.createElement(tM, { path: "/" }, /* @__PURE__ */ m.createElement(si, { path: "editor/:uid", element: /* @__PURE__ */ m.createElement(p0e, null) }, /* @__PURE__ */ m.createElement(si, { path: "general", element: /* @__PURE__ */ m.createElement(y0e, null) }), /* @__PURE__ */ m.createElement(si, { path: "fields", element: /* @__PURE__ */ m.createElement(Nhe, null) }), /* @__PURE__ */ m.createElement(si, { path: "actions", element: /* @__PURE__ */ m.createElement(Ohe, null) }), /* @__PURE__ */ m.createElement(si, { path: "logic", element: /* @__PURE__ */ m.createElement("div", null, "Logic") })), /* @__PURE__ */ m.createElement(si, { element: /* @__PURE__ */ m.createElement(Ihe, null) }, /* @__PURE__ */ m.createElement(si, { path: "form/:uid", element: /* @__PURE__ */ m.createElement(Ghe, null) }, /* @__PURE__ */ m.createElement(si, { path: "responses", element: /* @__PURE__ */ m.createElement(Qhe, null) }), /* @__PURE__ */ m.createElement(si, { path: "statistics", element: /* @__PURE__ */ m.createElement(Dme, null) }), /* @__PURE__ */ m.createElement(si, { path: "export", element: /* @__PURE__ */ m.createElement(Lme, null) })), /* @__PURE__ */ m.createElement(si, { path: "templates", element: /* @__PURE__ */ m.createElement(Bme, null) }), /* @__PURE__ */ m.createElement(si, { path: "forms-and-responses", element: /* @__PURE__ */ m.createElement(Yme, null) }), /* @__PURE__ */ m.createElement(si, { path: "response/:uid", element: /* @__PURE__ */ m.createElement(ige, null) }), /* @__PURE__ */ m.createElement(si, { path: "settings", element: /* @__PURE__ */ m.createElement(sge, null) }), /* @__PURE__ */ m.createElement(si, { path: "logs", element: /* @__PURE__ */ m.createElement(rge, null) }), /* @__PURE__ */ m.createElement(si, { path: "addon/:path", element: /* @__PURE__ */ m.createElement(ose, null) }), /* @__PURE__ */ m.createElement(si, { index: !0, element: /* @__PURE__ */ m.createElement(uge, null) }))), /* @__PURE__ */ m.createElement(qB, null)))));
   }
   window.__EPICFORMBUILDER__ = {
     __WP_API__: window == null ? void 0 : window.wpApiSettings
   };
   try {
     ty(document.getElementById("epicforms")).render(
-      /* @__PURE__ */ React.createElement(React.StrictMode, null, /* @__PURE__ */ React.createElement(Oge, null))
+      /* @__PURE__ */ React.createElement(React.StrictMode, null, /* @__PURE__ */ React.createElement(Lge, null))
     );
   } catch (i) {
     console.log(i), ty(document.getElementById("epicforms")).render(/* @__PURE__ */ React.createElement("div", null, "Application Error"));
   }
 });
-export default Rge();
+export default Ige();

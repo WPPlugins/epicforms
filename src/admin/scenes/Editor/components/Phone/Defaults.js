@@ -2,8 +2,6 @@ export const properties = {
   label: 'Phone Number',
   showLabel: true,
   mask: '+9 (999) 999-9999',
-  alwaysShowMask: true,
-  maskPlaceholder: '_',
   hint: 'Enter your phone number, including country code if applicable.',
   showHint: true,
   tag: '',

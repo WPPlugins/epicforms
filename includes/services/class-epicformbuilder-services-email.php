@@ -92,9 +92,10 @@ class Epicformbuilder_Services_Email {
 	private function send_email( Epicformbuilder_Models_Form_Json_Action $notification, Epicformbuilder_Models_Submission $submission, Epicformbuilder_Models_Form $form ) {
 		try {
 
-			$to = filter_var( $notification->to ? $notification->to : $notification->email, FILTER_VALIDATE_EMAIL );
+			// No "To", or one that isn't an address: nothing to send.
+			$to = filter_var( $notification->to, FILTER_VALIDATE_EMAIL );
 			if ( false === $to ) {
-				throw new Exception( "Email address $to did not pass email validation for the #{$submission->submission->uid} submission" );
+				return false;
 			}
 
 			$reply_to_addresses = array_filter(

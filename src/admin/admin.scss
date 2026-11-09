@@ -4819,3 +4819,54 @@
   }
 }
 
+
+// Shown while the admin loads its configuration and add-ons, or when that fails.
+#epicforms .app-boot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 120px 24px;
+    text-align: center;
+    color: #50525e;
+    font-family: "IBM Plex Sans", sans-serif;
+
+    .app-boot__spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #edeff5;
+        border-top-color: #fe544b;
+        border-radius: 50%;
+        animation: app-boot-spin 0.8s linear infinite;
+    }
+
+    .app-boot__title {
+        color: #393d56;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .app-boot__text {
+        max-width: 420px;
+        font-size: 14px;
+    }
+
+    .app-boot__error {
+        max-width: 420px;
+        color: #9699ab;
+        font-size: 12px;
+        word-break: break-word;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .app-boot__spinner {
+            animation-duration: 2.4s;
+        }
+    }
+}
+
+@keyframes app-boot-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

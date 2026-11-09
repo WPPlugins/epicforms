@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import { HashRouter, Routes, Route } from 'react-router'
 
 import './admin.scss'
@@ -27,30 +27,41 @@ import { PluginsContextProvider } from '@epicformbuilder/common/contexts/Plugins
 import ConfigurationLoader from '@epicformbuilder/common/services/ConfigurationLoader'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import { exposeEditorApi } from './editorApi'
+import { useBoot } from './useBoot'
+
+// Load the configuration, then the add-ons, which need it.
+async function boot () {
+  await ConfigurationLoader.load( "admin" )
+  // Add-on editor code imports its building blocks from this global.
+  exposeEditorApi()
+  await PluginsLoader.load()
+}
 
 export default function App () {
-  const [ configurationLoaded, setConfigurationLoaded ] = useState( false )
-  const [ pluginsLoaded, setPluginsLoaded ] = useState( false )
+  const state = useBoot( boot )
 
-  // Load configuration, plugins and the form (into Redux through dispatch).
-  useEffect(() => {
-    ConfigurationLoader.load( "admin" )
-    .then( () => {
-      setConfigurationLoaded( true )
-      // Add-on editor code imports its building blocks from this global.
-      exposeEditorApi()
-      return PluginsLoader.load()
-    } )
-    .then( () => {
-      setPluginsLoaded( true )
-    } )
-  }, [] );
+  if ( 'loading' === state.status ) {
+    return (
+      <div className="app-boot" role="status">
+        <span className="app-boot__spinner" aria-hidden="true" />
+        <p className="app-boot__text">Loading Epic Forms…</p>
+      </div>
+    )
+  }
 
-  const isApplicationReady = configurationLoaded
-      && pluginsLoaded
-
-  if ( ! isApplicationReady ) {
-    return null
+  if ( 'failed' === state.status ) {
+    return (
+      <div className="app-boot" role="alert">
+        <p className="app-boot__title">Epic Forms couldn’t load</p>
+        <p className="app-boot__text">
+          Reload the page to try again. If this keeps happening, the browser console has the details.
+        </p>
+        <p className="app-boot__error">{ state.error.message }</p>
+        <button type="button" className="button button-primary" onClick={ () => window.location.reload() }>
+          Reload
+        </button>
+      </div>
+    )
   }
 
   return (
