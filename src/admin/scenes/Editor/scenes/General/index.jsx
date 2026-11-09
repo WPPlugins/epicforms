@@ -3,13 +3,32 @@ import { useDispatch, useSelector } from 'react-redux'
 import {
   getFormSelector,
   updateFormTitle,
-  updateFormDescription
+  updateFormDescription,
+  updateFormTracking,
 } from '@epicformbuilder/admin/data'
+import { DEFAULT_EVENT, EVENT_NAME_MAX, trackingSettings } from '@epicformbuilder/common/services/ConversionTracking'
+import validateTracking from './validateTracking'
+
+/* One switch of the Conversion tracking section. */
+function TrackingSwitch( { id, checked, onChange, children } ) {
+  return (
+    <div className="general-tracking__switch">
+      <label className="switch" htmlFor={ id }>
+        <input id={ id } type="checkbox" checked={ checked } onChange={ e => onChange( e.target.checked ) }/>
+        <div className="slider round"/>
+      </label>
+      <label className="general-tracking__label" htmlFor={ id }>{ children }</label>
+    </div>
+  )
+}
 
 export default function General() {
 
   const form = useSelector( getFormSelector )
   const dispatch = useDispatch()
+  const tracking = trackingSettings( form )
+  const setTracking = property => value => dispatch( updateFormTracking( property, value ) )
+  const eventError = validateTracking( form )
 
   return (
     <div className="editor-wrapper">
@@ -24,7 +43,7 @@ export default function General() {
           onChange={ e => dispatch( updateFormTitle( e.target.value ) )}
         />
         <div className="constructor__component-description">
-          The name is for your reference only. The value is not ever displayed to your users.
+          The name is for your reference only and isn’t shown on the form. With conversion tracking on, your analytics tools receive it as the form title.
         </div>
 
         <br/>
@@ -40,6 +59,50 @@ export default function General() {
         </textarea>
         <div className="constructor__component-description">
            The description is place you could put additional notes to to better understand what the form is for.
+        </div>
+
+        <br/>
+
+        <div className="constructor__component-title">
+          Conversion tracking
+        </div>
+        <div className="constructor__component-description">
+          When a submission goes through, the form tells the tracking tools already on your site: the form’s ID and name, and for a payment the amount and currency. Never the visitor’s answers. Epic Forms doesn’t add any tracking code itself.
+        </div>
+
+        <TrackingSwitch id="tracking-data-layer" checked={ tracking.dataLayer } onChange={ setTracking( 'dataLayer' ) }>
+          Google Tag Manager: add an event to the dataLayer (and the <code>epicforms:submitted</code> page event for your own code)
+        </TrackingSwitch>
+        <TrackingSwitch id="tracking-gtag" checked={ tracking.gtag } onChange={ setTracking( 'gtag' ) }>
+          Google Analytics and Google Ads: send a <code>generate_lead</code> event when the page has the Google tag (gtag.js)
+        </TrackingSwitch>
+        <TrackingSwitch id="tracking-meta-pixel" checked={ tracking.metaPixel } onChange={ setTracking( 'metaPixel' ) }>
+          Meta Pixel: send a <code>Lead</code> event when the page has the Pixel
+        </TrackingSwitch>
+
+        <div className="constructor__component-description">
+          Count each lead once: if Google Tag Manager already sends this event to Google Analytics, turn off the Google tag switch.
+        </div>
+
+        <br/>
+
+        <div className="constructor__component-title">
+          <label htmlFor="tracking-event-name">dataLayer event name</label>
+        </div>
+        <input
+          id="tracking-event-name"
+          type="text"
+          className="input-default input-default_light"
+          value={ tracking.event }
+          placeholder={ DEFAULT_EVENT }
+          maxLength={ EVENT_NAME_MAX }
+          disabled={ ! tracking.dataLayer }
+          aria-invalid={ eventError ? 'true' : undefined }
+          onChange={ e => setTracking( 'event' )( e.target.value.trim() ) }
+        />
+        { eventError && <span className="input-error general-tracking__error">{ eventError }</span> }
+        <div className="constructor__component-description">
+          Leave empty to use <code>{ DEFAULT_EVENT }</code>. Letters, digits, underscores and dashes only. In Google Tag Manager, a Custom Event trigger with this name fires on each submission.
         </div>
       </section>
     </div>

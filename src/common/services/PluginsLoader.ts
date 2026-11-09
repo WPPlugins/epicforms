@@ -1,4 +1,4 @@
-import type { AdminPage, AdminParts, EditorPart, PublicPart, RegisteredAddon } from '../types/addon'
+import type { AdminPage, AdminParts, EditorPart, FileStoragePart, PublicPart, RegisteredAddon } from '../types/addon'
 
 interface AddonModule {
   register( cb: ( addon: RegisteredAddon ) => void ): void
@@ -80,6 +80,14 @@ export class PluginsLoader {
 
   adminParts(): AdminParts[] {
     return [ ...this.admin ]
+  }
+
+  /** The editor side of a file storage backend (the first add-on to register the id wins). Core 1.2.0+. */
+  fileStorage( id: string ): FileStoragePart | null {
+    for ( const part of this.admin ) for ( const storage of part.fileStorages ?? [] ) {
+      if ( storage.id === id ) return storage
+    }
+    return null
   }
 
   adminPages(): AdminPage[] {

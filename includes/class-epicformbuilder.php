@@ -26,17 +26,26 @@ require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-submissions-c
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-form-draft-controller.php';
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-logs-controller.php';
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-settings-controller.php';
+require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-ai-controller.php';
 require_once __DIR__ . '/../public/class-epicformbuilder-rest-public-config-controller.php';
 require_once __DIR__ . '/../public/class-epicformbuilder-rest-public-form-controller.php';
 
 require_once __DIR__ . '/actions/class-epicformbuilder-actions-update-form-statistics-on-submission.php';
 require_once __DIR__ . '/actions/class-epicformbuilder-actions-mark-submission-as-viewed.php';
 require_once __DIR__ . '/actions/class-epicformbuilder-actions-send-owner-notification-email.php';
+require_once __DIR__ . '/actions/class-epicformbuilder-actions-send-confirmation-email.php';
+require_once __DIR__ . '/actions/class-epicformbuilder-actions-send-alerts.php';
 
 require_once __DIR__ . '/services/class-epicformbuilder-services-settings.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-logger.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-uploads.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-addons.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-captcha-alert.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-action-log.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-files.php';
+require_once __DIR__ . '/handlers/class-epicformbuilder-handlers-file-download.php';
+require_once __DIR__ . '/abilities/class-epicformbuilder-abilities.php';
 
 require_once __DIR__ . '/class-epicformbuilder-vite.php';
 
@@ -114,6 +123,14 @@ class Epicformbuilder {
 	 * @access   private
 	 */
 	private function define_common_hooks() {
+		// Abilities for AI agents, where WordPress has the Abilities API (since 1.2.0).
+		add_action(
+			'plugins_loaded',
+			static function () {
+				Epicformbuilder_Abilities::init();
+			}
+		);
+
 		$this->loader->add_action(
 			'http_api_debug',
 			Epicformbuilder_Services_Logger::get_instance(),
@@ -166,7 +183,33 @@ class Epicformbuilder {
 				'switch_blog',
 				[ Epicformbuilder_Repositories_Submissions::class, 'reset_anonymized_column_cache' ]
 			);
+
+			// Same for the spam folder columns (since 1.2.0).
+			add_action(
+				'switch_blog',
+				[ Epicformbuilder_Repositories_Submissions::class, 'reset_spam_column_cache' ]
+			);
+
+			// And for the action log table (since 1.2.0).
+			add_action(
+				'switch_blog',
+				[ Epicformbuilder_Repositories_Action_Log::class, 'reset_table_cache' ]
+			);
 		}
+
+		// The per-submission action log (since 1.2.0): add-ons report their
+		// actions' results, and suspected spam gets "not sent" rows.
+		add_action( 'epicforms_action_result', [ Epicformbuilder_Services_Action_Log::class, 'report' ], 10, 4 );
+		add_action( 'epicforms_submission_marked_spam', [ Epicformbuilder_Services_Action_Log::class, 'record_spam' ], 10, 3 );
+
+		// The File field (since 1.2.0): uploads that never reach a submission
+		// are deleted, a spam entry's files go before the entry does, and
+		// administrators download files through admin-post.php (logged-out
+		// visitors are sent to the login screen first).
+		add_action( 'epicforms_pending_values_released', [ Epicformbuilder_Services_Files::class, 'released' ], 10, 1 );
+		add_filter( 'epicforms_submission_files_kept', [ Epicformbuilder_Services_Files::class, 'files_kept' ], 5, 3 );
+		add_action( 'admin_post_' . Epicformbuilder_Services_Files::DOWNLOAD_ACTION, [ Epicformbuilder_Handlers_File_Download::class, 'callback' ] );
+		add_action( 'admin_post_nopriv_' . Epicformbuilder_Services_Files::DOWNLOAD_ACTION, [ Epicformbuilder_Handlers_File_Download::class, 'login' ] );
 	}
 
 	/**
@@ -192,6 +235,12 @@ class Epicformbuilder {
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'menu' );
 
 		$this->loader->add_action( 'admin_post_epicforms_protected_download', $plugin_admin, 'protected_download' );
+
+		// The captcha problem alert (since 1.2.0).
+		add_action( 'admin_notices', [ Epicformbuilder_Services_Captcha_Alert::class, 'render' ] );
+
+		// The failed emails notice (since 1.2.0).
+		add_action( 'admin_notices', [ Epicformbuilder_Services_Action_Alert::class, 'render' ] );
 
 		/* Initialise config endpoint to fetch Admin application configuration */
 		$rest_api_admin_config = new Epicformbuilder_REST_Admin_Config_Controller();
@@ -220,6 +269,10 @@ class Epicformbuilder {
 
 		$rest_api_logs = new Epicformbuilder_REST_Admin_Logs_Controller();
 		$this->loader->add_action( 'rest_api_init', $rest_api_logs, 'register_routes' );
+
+		// The form editor's AI Assistant (since 1.2.0).
+		$rest_api_ai = new Epicformbuilder_REST_Admin_AI_Controller();
+		$this->loader->add_action( 'rest_api_init', $rest_api_ai, 'register_routes' );
 	}
 
 	/**
@@ -258,6 +311,13 @@ class Epicformbuilder {
 
 		$send_owner_notification_email = new Epicformbuilder_Actions_Send_Owner_Notification_Email();
 		$this->loader->add_action( 'epicforms_submission_after_create', $send_owner_notification_email, 'do', 10, 2 );
+
+		$send_confirmation_email = new Epicformbuilder_Actions_Send_Confirmation_Email();
+		$this->loader->add_action( 'epicforms_submission_after_create', $send_confirmation_email, 'do', 10, 2 );
+
+		// Telegram, Slack and Discord alerts, after the emails (since 1.2.0).
+		$send_alerts = new Epicformbuilder_Actions_Send_Alerts();
+		$this->loader->add_action( 'epicforms_submission_after_create', $send_alerts, 'do', 10, 2 );
 
 		$submission_view = new Epicformbuilder_Actions_Mark_Submission_As_Viewed();
 		$this->loader->add_action( 'epicforms_submission_view', $submission_view, 'do' );

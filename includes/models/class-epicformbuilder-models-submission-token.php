@@ -39,16 +39,28 @@ class Epicformbuilder_Models_Submission_Token {
 	public int $expires_at;
 
 	/**
+	 * When the token was issued, as a Unix timestamp. Null for a token issued
+	 * before 1.2.0, which did not carry it.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var int|null
+	 */
+	public ?int $issued_at;
+
+	/**
 	 * Constructs the value object from already-verified claims.
 	 *
-	 * @param string $uid        Submission UID.
-	 * @param string $form_uid   Form UID.
-	 * @param int    $expires_at Expiry timestamp.
+	 * @param string   $uid        Submission UID.
+	 * @param string   $form_uid   Form UID.
+	 * @param int      $expires_at Expiry timestamp.
+	 * @param int|null $issued_at  Issue timestamp, when the token carries one.
 	 */
-	public function __construct( string $uid, string $form_uid, int $expires_at ) {
+	public function __construct( string $uid, string $form_uid, int $expires_at, ?int $issued_at = null ) {
 		$this->uid        = $uid;
 		$this->form_uid   = $form_uid;
 		$this->expires_at = $expires_at;
+		$this->issued_at  = $issued_at;
 	}
 
 	/**

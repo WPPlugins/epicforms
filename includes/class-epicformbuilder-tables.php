@@ -19,6 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Epicformbuilder_Tables {
 
+	/**
+	 * What last happened to each form action of each submission (since 1.2.0).
+	 */
+	public const ACTION_LOG = 'epicforms_action_log';
+
 	public const EXPORTS = 'epicforms_exports';
 
 	public const FORM_DRAFTS = 'epicforms_form_drafts';
@@ -40,6 +45,7 @@ class Epicformbuilder_Tables {
 	 * @var string[]
 	 */
 	public const ALL = [
+		self::ACTION_LOG,
 		self::EXPORTS,
 		self::FORM_DRAFTS,
 		self::FORMS,

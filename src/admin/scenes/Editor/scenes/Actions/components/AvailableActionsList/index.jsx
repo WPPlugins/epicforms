@@ -9,7 +9,7 @@ import { getDefaults } from '@epicformbuilder/admin/editor/components/defaults'
 import AddonTeaserTile from '@epicformbuilder/admin/editor/components/AddonTeaserTile'
 import AddonTeaserNote from '@epicformbuilder/admin/editor/components/AddonTeaserTile/Note'
 
-import { maxPerForm } from '../../../../data/limits'
+import { maxPerForm, exclusiveGroup } from '../../../../data/limits'
 import { addonCatalog } from '../../../../data/addonCatalog'
 import { buildPaletteSections, interleaveWithCore } from '../../../../data/addonPalette'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
@@ -18,11 +18,28 @@ import useAddonTeaserNote from '@epicformbuilder/admin/hooks/AddonTeaserNote'
 import { addAction } from '@epicformbuilder/admin/data'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 
-// Core "email" tiles, as an ordered list rather than one-by-one JSX, so the
-// Autoresponder teaser (`after: 'Notification'`, matching the old
-// pre-extraction palette) can be interleaved without special-casing the
-// markup. (Confirmation is defined elsewhere but not yet enabled.)
-const EMAIL_CORE = [ { name: 'Notification' } ]
+// Core "email" tiles, as an ordered list rather than one-by-one JSX, so an
+// add-on tile can be interleaved without special-casing the markup. The
+// Confirmation email is stored as `Autoresponder`, its name as an add-on.
+const EMAIL_CORE = [ { name: 'Notification' }, { name: 'Autoresponder', label: 'Confirmation email' } ]
+// Core "other" tiles; an add-on's tiles for the section follow.
+const OTHER_CORE = [ { name: 'Redirect', twinSize: true } ]
+
+// Core "spam protection" tiles, Turnstile first since it's the one we
+// suggest. A form takes one of them (exclusive group `captcha`).
+const SPAM_CORE = [
+  { name: 'Turnstile', label: 'Turnstile' },
+  { name: 'HCaptcha', label: 'hCaptcha' },
+  { name: 'ReCaptchaV3', label: 'reCAPTCHA v3' },
+]
+
+// Core "instant alerts" tiles: a message in a chat app for each new entry.
+// A form can have several of each.
+const ALERTS_CORE = [
+  { name: 'Telegram', label: 'Telegram' },
+  { name: 'Slack', label: 'Slack' },
+  { name: 'Discord', label: 'Discord' },
+]
 
 function Button( componentAmounts ) {
 
@@ -42,9 +59,9 @@ function Button( componentAmounts ) {
     let exceeded = ( componentAmounts[name] ?? 0 ) >= max
 
     // At most one component per exclusive group per form.
-    const exclusiveGroup = registeredPart?.exclusiveGroup
-    exceeded ||= !! exclusiveGroup && Object.keys( componentAmounts ).some(
-      c => c !== name && ( componentAmounts[c] ?? 0 ) > 0 && PluginsLoader.getEditorPart( c )?.exclusiveGroup === exclusiveGroup
+    const group = exclusiveGroup( name )
+    exceeded ||= !! group && Object.keys( componentAmounts ).some(
+      c => c !== name && ( componentAmounts[c] ?? 0 ) > 0 && exclusiveGroup( c ) === group
     )
 
     function classNameFor(twinSize, exceeded) {
@@ -84,7 +101,7 @@ function TileView( { item, Action, openTeaser, toggle } ) {
       />
     )
   }
-  const twinSize = 'kind' in item ? item.twinSize : undefined
+  const twinSize = item.twinSize
   return <Action key={ item.name } name={ item.name } label={ item.label } twinSize={ twinSize }/>
 }
 
@@ -114,7 +131,7 @@ export default function Components() {
   const activePluginSlugs = Object.keys( window.__EPICFORMBUILDER__?.__PLUGINS__ ?? {} )
   const sections = buildPaletteSections( 'actions', PluginsLoader.editorParts(), addonCatalog, activePluginSlugs )
   const byTitle = Object.fromEntries( sections.map( s => [ s.title, s.tiles ] ) )
-  const knownTitles = new Set( [ 'email', 'integrations', 'other' ] )
+  const knownTitles = new Set( [ 'email', 'instant alerts', 'spam protection', 'integrations', 'other' ] )
   const extraSections = sections.filter( s => ! knownTitles.has( s.title ) )
 
   // The catalog entry backing the currently open teaser's note, and which
@@ -145,8 +162,40 @@ export default function Components() {
         </div>
         { 'email' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
       </div>
+      <div className="components-panel__section">
+        <div className="components-panel__section-title">
+          instant alerts
+        </div>
+        <div className="components-panel__item-box">
+          { interleaveWithCore( ALERTS_CORE, byTitle[ 'instant alerts' ] ?? [] ).map( item =>
+            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
+          ) }
+        </div>
+        { 'instant alerts' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
+      </div>
+      <div className="components-panel__section">
+        <div className="components-panel__section-title">
+          spam protection
+        </div>
+        <div className="components-panel__item-box">
+          { interleaveWithCore( SPAM_CORE, byTitle[ 'spam protection' ] ?? [] ).map( item =>
+            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
+          ) }
+        </div>
+        { 'spam protection' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
+      </div>
       <AddonSection title="integrations" tiles={ byTitle.integrations ?? [] } Action={ Action } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
-      <AddonSection title="other" tiles={ byTitle.other ?? [] } Action={ Action } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
+      <div className="components-panel__section">
+        <div className="components-panel__section-title">
+          other
+        </div>
+        <div className="components-panel__item-box">
+          { interleaveWithCore( OTHER_CORE, byTitle.other ?? [] ).map( item =>
+            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
+          ) }
+        </div>
+        { 'other' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
+      </div>
       { extraSections.map( section => (
         <AddonSection key={ section.title } title={ section.title } tiles={ section.tiles } Action={ Action } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
       ) ) }

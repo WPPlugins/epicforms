@@ -21,6 +21,12 @@ class Epicformbuilder_Services_Settings {
 	public const SETTING_DELETE_DATA_ON_UNINSTALL = 'delete_data_on_uninstall';
 
 	/**
+	 * Site-wide switch for the honeypot spam check (since 1.2.0). Absent
+	 * means on: every form, existing ones included, has it by default.
+	 */
+	public const SETTING_HONEYPOT = 'honeypot';
+
+	/**
 	 * Holds the settings array.
 	 *
 	 * @since 1.0.0

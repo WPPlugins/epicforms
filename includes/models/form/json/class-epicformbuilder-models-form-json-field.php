@@ -40,7 +40,13 @@ class Epicformbuilder_Models_Form_Json_Field implements Epicformbuilder_Models_F
 	public const TYPE_SELECT        = 'Select';
 	public const TYPE_FILE          = 'File';
 	public const TYPE_SIGNATURE     = 'Signature';
-	public const TYPE_CONFIRM       = 'Confirm';
+	/**
+	 * Consent checkbox. Stored as `Confirm`, its original name, in every saved
+	 * form, draft, revision and submission: never change the value.
+	 *
+	 * @since 1.2.0
+	 */
+	public const TYPE_CONSENT = 'Confirm';
 	public const TYPE_SUBMIT        = 'Submit';
 	public const TYPE_FULL_NAME     = 'FullName';
 	public const TYPE_FIRST_NAME    = 'FirstName';
@@ -61,11 +67,6 @@ class Epicformbuilder_Models_Form_Json_Field implements Epicformbuilder_Models_F
 	public const TYPE_DATE          = 'Date';
 	public const TYPE_TIME          = 'Time';
 	public const TYPE_HIDDEN        = 'Hidden';
-	public const TYPE_AWS_S3_UPLOAD = 'AWSS3Upload';
-
-	public const TYPE_CLOUDFLARE_R2_UPLOAD = 'CloudflareR2Upload';
-
-	public const TYPE_GOOGLE_CLOUD_STORAGE = 'GoogleCloudStorage';
 
 	public string $id = '';
 

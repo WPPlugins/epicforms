@@ -12,6 +12,7 @@ require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
 require_once __DIR__ . '/../models/class-epicformbuilder-models-no-form.php';
 require_once __DIR__ . '/../models/class-epicformbuilder-models-no-submission.php';
 require_once __DIR__ . '/../privacy/class-epicformbuilder-privacy-classifier.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-action-log.php';
 
 class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Repository {
 
@@ -34,6 +35,24 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @var bool|null
 	 */
 	private static ?bool $anonymized_column_exists = null;
+
+	/**
+	 * Cached per-request result of {@see self::spam_columns_exist()}.
+	 *
+	 * @since 1.2.0
+	 * @var bool|null
+	 */
+	private static ?bool $spam_columns_exist = null;
+
+	/**
+	 * How an inbox entry's `spam_reason` column notes that its captcha
+	 * couldn't be checked: this prefix and the provider's slug.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var string
+	 */
+	public const UNCHECKED_PREFIX = 'unchecked_';
 
 	/**
 	 * @param Epicformbuilder_Factories_Form        $form_factory
@@ -104,6 +123,98 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	}
 
 	/**
+	 * Whether the submissions table has the spam folder columns yet.
+	 *
+	 * Same reasoning as {@see self::anonymized_column_exists()}: the release
+	 * that adds the columns must keep working until its migration has run.
+	 * Until then nothing can be put in the spam folder, so every read is an
+	 * inbox read and every submission goes to the inbox as before.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return bool
+	 */
+	public static function spam_columns_exist(): bool {
+		if ( null !== self::$spam_columns_exist ) {
+			return self::$spam_columns_exist;
+		}
+
+		global $wpdb;
+
+		$table = $wpdb->prefix . self::$table;
+
+		// Table name cannot be bound; it is a plugin-authored constant,
+		// never request input. Backticked to survive reserved words.
+		$found = $wpdb->get_col(
+			$wpdb->prepare( "SHOW COLUMNS FROM `{$table}` LIKE %s", 'spam\\_%' ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+
+		// All three, so a migration that stopped halfway reads as not applied.
+		self::$spam_columns_exist = 3 === count( array_intersect( (array) $found, [ 'spam_utc', 'spam_reason', 'spam_files_kept_utc' ] ) );
+
+		return self::$spam_columns_exist;
+	}
+
+	/**
+	 * Clears the cached spam column check.
+	 *
+	 * Registered on `switch_blog` for the same reason as
+	 * {@see self::reset_anonymized_column_cache()}, and called by the
+	 * migration that adds the columns.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return void
+	 */
+	public static function reset_spam_column_cache(): void {
+		self::$spam_columns_exist = null;
+	}
+
+	/**
+	 * Extra SELECT columns for the spam state, or nothing on the old schema.
+	 *
+	 * @return string
+	 */
+	private static function spam_select(): string {
+		return self::spam_columns_exist()
+			? ', rsp.spam_utc AS response_spam_utc, rsp.spam_reason AS response_spam_reason, rsp.spam_files_kept_utc AS response_spam_files_kept_utc'
+			: '';
+	}
+
+	/**
+	 * Predicate that keeps spam out of an inbox read, or nothing on the old
+	 * schema (where nothing can be spam).
+	 *
+	 * @return string
+	 */
+	private static function inbox_predicate(): string {
+		return self::spam_columns_exist() ? ' AND rsp.spam_utc IS NULL' : '';
+	}
+
+	/**
+	 * Copies the spam state of a row onto its submission model.
+	 *
+	 * @param Epicformbuilder_Models_Submission $submission Submission built from the row.
+	 * @param array                             $row        Row selected with spam_select().
+	 *
+	 * @return Epicformbuilder_Models_Submission
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	private static function hydrate_spam( Epicformbuilder_Models_Submission $submission, array $row ): Epicformbuilder_Models_Submission {
+		$utc = new DateTimeZone( 'UTC' );
+
+		$submission->spam_utc            = empty( $row['response_spam_utc'] ) ? null : new DateTime( $row['response_spam_utc'], $utc );
+		$submission->spam_reason         = $submission->spam_utc && isset( $row['response_spam_reason'] ) ? (string) $row['response_spam_reason'] : null;
+		$submission->spam_files_kept_utc = empty( $row['response_spam_files_kept_utc'] ) ? null : new DateTime( $row['response_spam_files_kept_utc'], $utc );
+
+		// An inbox entry's note that its captcha couldn't be checked.
+		$note                          = ! $submission->spam_utc && isset( $row['response_spam_reason'] ) ? (string) $row['response_spam_reason'] : '';
+		$submission->captcha_unchecked = 0 === strpos( $note, self::UNCHECKED_PREFIX ) ? substr( $note, strlen( self::UNCHECKED_PREFIX ) ) : null;
+
+		return $submission;
+	}
+
+	/**
 	 * @param string $uid
 	 *
 	 * @return array{"form": Epicformbuilder_Models_Form, "submission": Epicformbuilder_Models_Submission}
@@ -114,7 +225,10 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$table_submissions = $wpdb->prefix . self::$table;
 		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
+		$spam              = self::spam_select();
 
+		// Spam entries are included: the entry page shows them, and the
+		// create handler's replay guard must see them too.
 		$sql = /** @lang MySQL SQL */ "
 			SELECT
 				rsp.uid,
@@ -129,6 +243,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				frm.is_deleted AS form_is_deleted,
 				frm.created_utc AS form_created_utc,
 				frm.updated_utc AS form_updated_utc
+				{$spam}
 			FROM {$table_submissions} AS rsp
 			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
 			WHERE rsp.uid = %s AND rsp.is_deleted = 0
@@ -156,6 +271,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				intval( $data['serial_monthly_form_total'] ),
 				intval( $data['serial_monthly_total'] )
 			);
+
+			self::hydrate_spam( $submission, $data );
 
 			$form = $this->form_factory->form(
 				$data['form_uid'],
@@ -247,6 +364,10 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$anonymized_predicate = self::anonymized_column_exists() ? 'rsp.anonymized_utc IS NULL AND ' : '';
 
+		// No spam predicate: a spam entry is still stored personal data, so
+		// privacy exports and erasures must find it.
+		$spam = self::spam_select();
+
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
 			SELECT
@@ -262,6 +383,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				frm.is_deleted AS form_is_deleted,
 				frm.created_utc AS form_created_utc,
 				frm.updated_utc AS form_updated_utc
+				{$spam}
 			FROM {$table_submissions} AS rsp
 			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
 			WHERE {$anonymized_predicate}rsp.json LIKE %s
@@ -313,6 +435,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				intval( $row['serial_monthly_form_total'] ),
 				intval( $row['serial_monthly_total'] )
 			);
+
+			self::hydrate_spam( $submission, $row );
 
 			if ( null === $row['form_json'] ) {
 				// The revision is gone. Hand it back with a No_Form so the
@@ -381,18 +505,112 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	}
 
 	/**
-	 * @param string    $form_uid
-	 * @param int       $start
-	 * @param int       $limit
+	 * Inbox submissions of one form, newest first. Spam is left out.
 	 *
-	 * @return array
-	 * @throws Exception
+	 * @param string $form_uid Form UID.
+	 * @param int    $start    Offset.
+	 * @param int    $limit    Page size.
+	 *
+	 * @return array uid => [ 'form' => ..., 'submission' => ... ]
+	 * @throws Exception If a stored date cannot be parsed.
 	 */
 	public function all( string $form_uid, int $start = 0, int $limit = self::DEFAULT_LIMIT ) : array {
+		return $this->page( $form_uid, false, $start, $limit );
+	}
+
+	/**
+	 * Inbox submissions of every form, newest first. Spam is left out.
+	 *
+	 * @param int $start Offset.
+	 * @param int $limit Page size.
+	 *
+	 * @return array uid => [ 'form' => ..., 'submission' => ... ]
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	public function get_recent( int $start, int $limit ) {
+		return $this->page( null, false, $start, $limit );
+	}
+
+	/**
+	 * The spam folder, newest first: one form's, or every form's.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string|null $form_uid Form UID, or null for every form.
+	 * @param int         $start    Offset.
+	 * @param int         $limit    Page size.
+	 *
+	 * @return array uid => [ 'form' => ..., 'submission' => ... ]
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	public function spam( ?string $form_uid, int $start = 0, int $limit = self::DEFAULT_LIMIT ): array {
+		if ( ! self::spam_columns_exist() ) {
+			return [];
+		}
+
+		return $this->page( $form_uid, true, $start, $limit );
+	}
+
+	/**
+	 * How many entries the spam folder holds: one form's, or every form's.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string|null $form_uid Form UID, or null for every form.
+	 *
+	 * @return int
+	 */
+	public function count_spam( ?string $form_uid = null ): int {
+		global $wpdb;
+
+		if ( ! self::spam_columns_exist() ) {
+			return 0;
+		}
+
+		$table = $wpdb->prefix . self::$table;
+		$where = 'rsp.spam_utc IS NOT NULL AND rsp.is_deleted = 0';
+		$args  = [];
+
+		if ( null !== $form_uid ) {
+			$where .= ' AND rsp.form_uid = %s';
+			$args[] = $form_uid;
+		}
+
+		$sql = "SELECT COUNT(*) FROM {$table} AS rsp WHERE {$where}";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->get_var( empty( $args ) ? $sql : $wpdb->prepare( $sql, $args ) );
+	}
+
+	/**
+	 * One page of submissions with their forms, newest first.
+	 *
+	 * @param string|null $form_uid Form UID, or null for every form.
+	 * @param bool        $spam     True for the spam folder, false for the inbox.
+	 * @param int         $start    Offset.
+	 * @param int         $limit    Page size.
+	 *
+	 * @return array uid => [ 'form' => ..., 'submission' => ... ]
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	private function page( ?string $form_uid, bool $spam, int $start, int $limit ): array {
 		global $wpdb;
 
 		$table       = $wpdb->prefix . self::$table;
 		$table_forms = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
+		$columns     = self::spam_select();
+
+		$where = 'rsp.is_deleted = 0';
+		$args  = [];
+
+		if ( null !== $form_uid ) {
+			$where .= ' AND rsp.form_uid = %s';
+			$args[] = $form_uid;
+		}
+
+		$where .= $spam ? ' AND rsp.spam_utc IS NOT NULL' : self::inbox_predicate();
+
+		array_push( $args, $start, $limit );
 
 		$sql = /** @lang MySQL SQL */ "
 			SELECT
@@ -408,22 +626,20 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			    frm.is_deleted AS form_is_deleted,
 			    frm.created_utc AS form_created_utc,
 			    frm.updated_utc AS form_updated_utc
+			    {$columns}
 			FROM {$table} AS rsp
 			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
-			WHERE rsp.form_uid = %s AND rsp.is_deleted = 0
+			WHERE {$where}
 			ORDER BY rsp.created_utc DESC
 			LIMIT %d, %d
 		";
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $form_uid, $start, $limit );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $query, ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
 
 		$submissions = [];
 
-		foreach ( $rows as $data ) {
+		foreach ( (array) $rows as $data ) {
 			$submission = $this->submission_factory->create(
 				$data['uid'],
 				$data['form_uid'],
@@ -434,71 +650,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				intval( $data['serial_monthly_form_total'] ),
 				intval( $data['serial_monthly_total'] )
 			);
-			$form = $this->form_factory->form(
-				$data['form_uid'],
-				intval( $data['revision'] ),
-				$data['form_json'],
-				intval( $data['form_is_deleted'] ),
-				$data['form_created_utc'],
-				$data['form_updated_utc']
-			);
-			$submissions[ $data['uid'] ] = [
-				'form'       => $form,
-				'submission' => $submission,
-			];
-		}
 
-		return $submissions;
-	}
-
-	/**
-	 * @param int $start
-	 * @param int $limit
-	 * @return array
-	 * @throws Exception
-	 */
-	public function get_recent( int $start, int $limit ) {
-		global $wpdb;
-
-		$table_submissions = $wpdb->prefix . self::$table;
-		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$sql               = /** @lang MySQL SQL */ "
-				SELECT
-					rsp.uid,
-					rsp.form_uid,
-					rsp.revision,
-					rsp.`json` AS response_json,
-					rsp.created_utc AS response_created_utc,
-					rsp.viewed_utc AS response_viewed_utc,
-					rsp.serial_monthly_form_total,
-					rsp.serial_monthly_total,
-					frm.json AS form_json,
-					frm.is_deleted AS form_is_deleted,
-					frm.created_utc AS form_created_utc,
-					frm.updated_utc AS form_updated_utc
-				FROM {$table_submissions} AS rsp
-				LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
-				WHERE rsp.is_deleted = 0
-				ORDER BY rsp.created_utc DESC
-				LIMIT %d, %d
-			";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $start, $limit );
-
-		$submissions = [];
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		foreach ( $wpdb->get_results( $query, ARRAY_A ) as $data ) {
-			$submission = $this->submission_factory->create(
-				$data['uid'],
-				$data['form_uid'],
-				intval( $data['revision'] ),
-				$data['response_json'],
-				$data['response_created_utc'],
-				$data['response_viewed_utc'],
-				intval( $data['serial_monthly_form_total'] ),
-				intval( $data['serial_monthly_total'] )
-			);
+			self::hydrate_spam( $submission, $data );
 
 			$form = $this->form_factory->form(
 				$data['form_uid'],
@@ -538,6 +691,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$form_uid = $form; // $form is reused for each row's form model below.
 		$batch    = 500;
 		$cursor   = null;
+		$inbox    = self::inbox_predicate(); // Exports never include spam.
 
 		// Read in keyset-paginated batches, newest first, so a large export
 		// never holds every row in memory. The (created_utc, uid) cursor stays
@@ -573,6 +727,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 					rsp.form_uid = %s
 					AND rsp.created_utc BETWEEN %s AND %s
 					AND rsp.is_deleted = 0
+					{$inbox}
 					{$after}
 				ORDER BY rsp.created_utc DESC, rsp.uid DESC
 				LIMIT %d
@@ -612,12 +767,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 							$step->fields,
 							function ( $acc, Epicformbuilder_Models_Form_Json_Field $field ) use ( $submission ) {
 								$data = [
-									'id'        => $field->id,
-									'component' => $field->component,
-									'label'     => $field->label,
-									'required'  => $field->required,
-									'options'   => $field->options ?? [],
-									'value'     => $submission->json[ $field->id ] ?? '',
+									'id'         => $field->id,
+									'component'  => $field->component,
+									'label'      => $field->label,
+									'required'   => $field->required,
+									'options'    => $field->options ?? [],
+									'value'      => $submission->json[ $field->id ] ?? '',
+									// Since 1.2.0: lets the export link uploaded files.
+									'submission' => $submission->uid,
 								];
 
 								if ( Epicformbuilder_Models_Form_Json_Field::TYPE_DATE === $field->component ) {
@@ -652,6 +809,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		global $wpdb;
 
 		$table_submissions = $wpdb->prefix . self::$table;
+		$inbox             = self::inbox_predicate();
 
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
@@ -662,6 +820,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				rsp.form_uid = %s
 				AND rsp.created_utc BETWEEN %s AND %s
 				AND rsp.is_deleted = 0
+				{$inbox}
 		";
 		$statement = $wpdb->prepare(
 			$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -697,6 +856,29 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$month_start = ( new DateTimeImmutable( $data->created_utc->format( 'Y-m-01 00:00:00' ), new DateTimeZone( 'UTC' ) ) );
 		$month_end   = $month_start->modify( '+1 month' );
 
+		/*
+		 * A new row can be born in the spam folder. Never touched on the
+		 * duplicate-key path: moving an entry in or out of the folder is
+		 * mark_spam() / clear_spam(), not a re-save. Both values go through
+		 * prepare() below; on the old schema the columns are left out and
+		 * the submission lands in the inbox, as before this release.
+		 */
+		$spam_columns = '';
+		$spam_values  = '';
+		$spam_args    = [];
+
+		if ( null !== $data->spam_utc && self::spam_columns_exist() ) {
+			$spam_columns = ', `spam_utc`, `spam_reason`';
+			$spam_values  = ', %s, %s';
+			$spam_args    = [ $data->spam_utc->format( 'Y-m-d H:i:s' ), (string) $data->spam_reason ];
+		} elseif ( null !== $data->captcha_unchecked && '' !== $data->captcha_unchecked && self::spam_columns_exist() ) {
+			// An inbox entry whose captcha couldn't be checked keeps a note
+			// in the reason column; spam_utc stays null, so it is no spam.
+			$spam_columns = ', `spam_reason`';
+			$spam_values  = ', %s';
+			$spam_args    = [ substr( self::UNCHECKED_PREFIX . sanitize_key( $data->captcha_unchecked ), 0, 32 ) ];
+		}
+
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
 			INSERT INTO {$table}
@@ -710,6 +892,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				`created_utc`,
 				`serial_monthly_form_total`,
 				`serial_monthly_total`
+				{$spam_columns}
 			)
 			SELECT
 				%s,
@@ -721,6 +904,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				%s,
 				1 + COALESCE(SUM(CASE WHEN form_uid = %s THEN 1 ELSE 0 END), 0),
 				1 + COUNT(*)
+				{$spam_values}
 			FROM {$table}
 			WHERE
 				created_utc >= %s
@@ -745,18 +929,25 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$sql    = $wpdb->prepare(
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 			$sql,
-			$data->uid,
-			$data->form_uid,
-			$data->revision,
-			$json,
-			0,
-			$viewed,
-			$data->created_utc->format( 'Y-m-d H:i:s' ),
-			$data->form_uid,
-			$month_start->format( 'Y-m-d H:i:s' ),
-			$month_end->format( 'Y-m-d H:i:s' ),
-			$json,
-			$viewed
+			array_merge(
+				[
+					$data->uid,
+					$data->form_uid,
+					$data->revision,
+					$json,
+					0,
+					$viewed,
+					$data->created_utc->format( 'Y-m-d H:i:s' ),
+					$data->form_uid,
+				],
+				$spam_args,
+				[
+					$month_start->format( 'Y-m-d H:i:s' ),
+					$month_end->format( 'Y-m-d H:i:s' ),
+					$json,
+					$viewed,
+				]
+			)
 		);
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -788,7 +979,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			$uid
 		);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return 1 === $wpdb->query( $sql );
+		$deleted = 1 === $wpdb->query( $sql );
+
+		if ( $deleted ) {
+			// Its email status rows go with it (since 1.2.0).
+			Epicformbuilder_Services_Action_Log::forget( $uid );
+		}
+
+		return $deleted;
 	}
 
 	/**
@@ -878,5 +1076,191 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			$uid
 		);
 		return 1 === $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Moves an inbox entry to the spam folder.
+	 *
+	 * Conditional on the entry not already being spam, so a second call
+	 * cannot overwrite the first reason.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string $uid    Submission UID.
+	 * @param string $reason Why (at most 32 characters are kept).
+	 *
+	 * @return bool True when the entry moved.
+	 */
+	public function mark_spam( string $uid, string $reason ): bool {
+		global $wpdb;
+
+		if ( ! self::spam_columns_exist() ) {
+			return false;
+		}
+
+		$table = $wpdb->prefix . static::$table;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql = "UPDATE {$table} SET spam_utc = %s, spam_reason = %s, spam_files_kept_utc = NULL WHERE uid = %s AND spam_utc IS NULL AND is_deleted = 0";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$moved = 1 === $wpdb->query( $wpdb->prepare( $sql, gmdate( 'Y-m-d H:i:s' ), substr( $reason, 0, 32 ), $uid ) );
+
+		wp_cache_delete( $uid, 'epicforms_submissions' );
+
+		return $moved;
+	}
+
+	/**
+	 * Moves a spam entry back to the inbox.
+	 *
+	 * Conditional on the entry being spam, and reports whether this call is
+	 * the one that moved it: two "Not spam" clicks at once must not both go
+	 * on to send the notifications.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string $uid Submission UID.
+	 *
+	 * @return bool True when this call moved the entry.
+	 */
+	public function clear_spam( string $uid ): bool {
+		global $wpdb;
+
+		if ( ! self::spam_columns_exist() ) {
+			return false;
+		}
+
+		$table = $wpdb->prefix . static::$table;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql = "UPDATE {$table} SET spam_utc = NULL, spam_reason = NULL, spam_files_kept_utc = NULL WHERE uid = %s AND spam_utc IS NOT NULL";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$moved = 1 === $wpdb->query( $wpdb->prepare( $sql, $uid ) );
+
+		wp_cache_delete( $uid, 'epicforms_submissions' );
+
+		return $moved;
+	}
+
+	/**
+	 * Records that removing a spam entry left uploaded files behind.
+	 *
+	 * Such an entry stays (it is the only record of where the files are)
+	 * and drops out of the retention purge, so it cannot block the rest.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string $uid Submission UID.
+	 *
+	 * @return bool
+	 */
+	public function mark_spam_files_kept( string $uid ): bool {
+		global $wpdb;
+
+		if ( ! self::spam_columns_exist() ) {
+			return false;
+		}
+
+		$table = $wpdb->prefix . static::$table;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql = "UPDATE {$table} SET spam_files_kept_utc = %s WHERE uid = %s AND spam_utc IS NOT NULL";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return false !== $wpdb->query( $wpdb->prepare( $sql, gmdate( 'Y-m-d H:i:s' ), $uid ) );
+	}
+
+	/**
+	 * Permanently deletes a row. Unlike delete(), nothing is kept.
+	 *
+	 * Only for the spam folder, through Epicformbuilder_Services_Spam_Folder,
+	 * which deals with the entry's uploaded files first.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string $uid Submission UID.
+	 *
+	 * @return bool True when a row was deleted.
+	 */
+	public function remove( string $uid ): bool {
+		global $wpdb;
+
+		$removed = 1 === $wpdb->delete( $wpdb->prefix . static::$table, [ 'uid' => $uid ], [ '%s' ] );
+
+		wp_cache_delete( $uid, 'epicforms_submissions' );
+
+		if ( $removed ) {
+			Epicformbuilder_Services_Action_Log::forget( $uid );
+		}
+
+		return $removed;
+	}
+
+	/**
+	 * Spam entries that went to the folder before a moment, oldest first.
+	 *
+	 * Entries whose files could not be removed are left out, so a stuck row
+	 * can never fill every batch.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param DateTimeInterface $before Cut-off (UTC).
+	 * @param int               $limit  Batch size.
+	 *
+	 * @return string[] Submission UIDs.
+	 */
+	public function expired_spam_uids( DateTimeInterface $before, int $limit ): array {
+		global $wpdb;
+
+		if ( ! self::spam_columns_exist() ) {
+			return [];
+		}
+
+		$table = $wpdb->prefix . static::$table;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql = "SELECT uid FROM {$table} WHERE spam_utc IS NOT NULL AND spam_utc < %s AND spam_files_kept_utc IS NULL ORDER BY spam_utc ASC LIMIT %d";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $before->format( 'Y-m-d H:i:s' ), $limit ) ) );
+	}
+
+	/**
+	 * Spam entries of one form, or of every form, oldest first, leaving out
+	 * entries whose files could not be removed last time (the owner retries
+	 * those one by one).
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string|null $form_uid Form UID, or null for every form.
+	 * @param int         $limit    Batch size.
+	 *
+	 * @return string[] Submission UIDs.
+	 */
+	public function spam_uids( ?string $form_uid, int $limit ): array {
+		global $wpdb;
+
+		if ( ! self::spam_columns_exist() ) {
+			return [];
+		}
+
+		$table = $wpdb->prefix . static::$table;
+		$where = 'spam_utc IS NOT NULL AND spam_files_kept_utc IS NULL';
+		$args  = [];
+
+		if ( null !== $form_uid ) {
+			$where .= ' AND form_uid = %s';
+			$args[] = $form_uid;
+		}
+
+		$args[] = $limit;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql = "SELECT uid FROM {$table} WHERE {$where} ORDER BY spam_utc ASC LIMIT %d";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $args ) ) );
 	}
 }

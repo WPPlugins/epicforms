@@ -7,19 +7,26 @@ import TrashSVG from '../../../../../../images/trash.svg?react'
 
 import usePopup from '../../../../../../hooks/Popup'
 import useBackLocation from '@epicformbuilder/admin/hooks/BackLocation'
+import { confirmDeleteSpam } from '../../../components/SubmissionsFolder/spam'
 
 type BreadcrumbsProps = {
   uid: string
   name: string
+  spam?: { reason: string } | null
 }
 
-export default function Breadcrumbs ( { uid, name }: BreadcrumbsProps ) {
+export default function Breadcrumbs ( { uid, name, spam = null }: BreadcrumbsProps ) {
   const { from } = useBackLocation()
   const navigate = useNavigate()
   const { openPopup } = usePopup()
 
   const handleDelete = ( e: React.MouseEvent<HTMLAnchorElement> ) => {
     e.preventDefault()
+    if ( spam ) {
+      // A spam entry is deleted for good, with its uploaded files.
+      confirmDeleteSpam( openPopup, uid, () => navigate( from ) )
+      return
+    }
     openPopup({
       type: 'delete-submission',
       uid,

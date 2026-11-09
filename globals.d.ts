@@ -51,6 +51,8 @@ declare global {
       __NAMED_ROUTES__: Map<string, string>
       __ROUTER__: any
       __PLUGINS__: Array<EpicFormBuilderPlugin>
+      __FILE_STORAGES__?: Array<{ id: string, label: string }>
+      __MAX_UPLOAD__?: number
       __REACTHOOKFORM__: any
       __REACTREDUX__: any
       __COMPONENTS__?: Map<string, ReactElement>

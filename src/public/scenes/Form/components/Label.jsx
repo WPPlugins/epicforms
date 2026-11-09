@@ -17,7 +17,7 @@ export default function Label ({ id, label, group, general, errorEmptyData, erro
   // The group container carries role + aria-label instead (see Radio/Checkbox).
   if ( group ) {
     return (
-        <span className="block font-medium mb-2">
+        <span className="epicforms-label block font-medium mb-2">
           { label }
         </span>
     )
@@ -26,7 +26,7 @@ export default function Label ({ id, label, group, general, errorEmptyData, erro
   return (
       <label
           htmlFor={ id }
-          className="block font-medium mb-2"
+          className="epicforms-label block font-medium mb-2"
       >
         { label }
       </label>

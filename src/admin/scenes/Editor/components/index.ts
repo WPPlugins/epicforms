@@ -12,7 +12,7 @@ import Checkbox             from '@epicformbuilder/admin/editor/components/Check
 import Radio                from '@epicformbuilder/admin/editor/components/Radio/Field'
 import Date                 from '@epicformbuilder/admin/editor/components/Date/Field'
 import Time                 from '@epicformbuilder/admin/editor/components/Time/Field'
-import Confirm              from '@epicformbuilder/admin/editor/components/Confirm/Field'
+import Consent              from '@epicformbuilder/admin/editor/components/Consent/Field'
 import Submit               from '@epicformbuilder/admin/editor/components/Submit/Field'
 import FullName             from '@epicformbuilder/admin/editor/components/FullName/Field'
 import FirstName            from '@epicformbuilder/admin/editor/components/FirstName/Field'
@@ -23,6 +23,7 @@ import Country              from '@epicformbuilder/admin/editor/components/Count
 import State                from '@epicformbuilder/admin/editor/components/State/Field'
 import City                 from '@epicformbuilder/admin/editor/components/City/Field'
 import PostCode             from '@epicformbuilder/admin/editor/components/PostCode/Field'
+import File                 from '@epicformbuilder/admin/editor/components/File/Field'
 
 // Actions
 import SuccessMessage       from '@epicformbuilder/admin/editor/components/SuccessMessage/Field'
@@ -30,6 +31,10 @@ import FailureMessage       from '@epicformbuilder/admin/editor/components/Failu
 import ProcessingMessage    from '@epicformbuilder/admin/editor/components/ProcessingMessage/Field'
 
 import Notification         from '@epicformbuilder/admin/editor/components/Notification/Field'
+import ConfirmationEmail    from '@epicformbuilder/admin/editor/components/ConfirmationEmail/Field'
+import Redirect             from '@epicformbuilder/admin/editor/components/Redirect/Field'
+import Captcha              from '@epicformbuilder/admin/editor/components/Captcha/Field'
+import Alert                from '@epicformbuilder/admin/editor/components/Alert/Field'
 
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import MissingAddonField from '@epicformbuilder/admin/editor/components/MissingAddon/Field'
@@ -37,16 +42,26 @@ import MissingAddonField from '@epicformbuilder/admin/editor/components/MissingA
 // Core components only. Add-on components resolve through the add-on registry
 // (PluginsLoader editor parts); anything unknown renders a placeholder so a
 // form that uses an inactive add-on still opens and keeps its stored settings.
+// Consent is stored as the `Confirm` component (its name before 1.2.0): saved
+// forms and submissions carry that key, so it stays the key here.
 const registry: Record<string, any> = {
     // Fields
     Title, Subtitle, Blank, FreeText,
     Text, Email, Phone, Paragraph, Select, Checkbox, Radio,
-    Date, Time, Confirm, Submit,
+    Date, Time, Confirm: Consent, Submit,
     FullName, FirstName, LastName, Address1, Address2, Country, State, City, PostCode,
+    File,
 
     // Actions
     SuccessMessage, FailureMessage, ProcessingMessage,
     Notification,
+    // Stored as `Autoresponder`, its name as an add-on (see ConfirmationEmail/validate.ts).
+    Autoresponder: ConfirmationEmail,
+    Redirect,
+    // Spam protection. `ReCaptchaV3` keeps the name it had as an add-on.
+    Turnstile: Captcha, HCaptcha: Captcha, ReCaptchaV3: Captcha,
+    // Instant alerts.
+    Telegram: Alert, Slack: Alert, Discord: Alert,
 }
 
 export const getComponent = ( name: string ) =>

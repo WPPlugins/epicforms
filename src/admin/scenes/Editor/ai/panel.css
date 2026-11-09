@@ -1,0 +1,633 @@
+/* ============================================================
+   AI Assistant panel, matching core's .components-panel sidebar
+   ============================================================ */
+
+/* ---- Toggle button — fixed bottom-right ---- */
+.ai-toggle-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  color: #fff;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+  transition: all 300ms ease-in-out;
+}
+
+.ai-toggle-btn:hover {
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+.ai-toggle-btn svg {
+  color: #fbbf24;
+}
+
+/* ---- Base state: hidden off-screen right ---- */
+.ai-panel {
+  position: fixed;
+  width: 572px;
+  /* Below the WordPress admin bar and the editor header, like core's settings sidebar, so Publish stays reachable. */
+  top: 92px;
+  height: calc(100vh - 92px);
+  max-height: calc(100vh - 92px);
+  background-color: #323341;
+  border: 0;
+  right: -700px;
+  visibility: hidden;
+  opacity: 0;
+  -webkit-transition: right 300ms ease-in-out, visibility 300ms ease-in-out, opacity 300ms ease-in-out;
+  -moz-transition: right 300ms ease-in-out, visibility 300ms ease-in-out, opacity 300ms ease-in-out;
+  transition: right 300ms ease-in-out, visibility 300ms ease-in-out, opacity 300ms ease-in-out;
+  padding: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  font-family: "IBM Plex Sans", sans-serif;
+  overflow: hidden;
+}
+
+/* ---- Open state ---- */
+.ai-panel.ai-panel--open {
+  right: 0;
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Core narrows the canvas itself while an editor panel is open (.editor-panel-open). */
+
+/* ---- Header ---- */
+.ai-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px 15px;
+  border-bottom: 1px solid rgba(205, 207, 222, 0.1);
+  flex-shrink: 0;
+}
+
+.ai-panel__title {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  color: #fff;
+}
+
+.ai-panel__close {
+  background: none;
+  border: none;
+  color: #9699ab;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 5px;
+  transition: all 200ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-panel__close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---- Credits badge in header ---- */
+#epicforms .ai-panel__credits {
+  font-size: 12px;
+  color: #9699ab;
+  background: rgba(150, 153, 171, 0.15);
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-left: auto;
+  margin-right: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+#epicforms .ai-panel__credits:hover {
+  background: rgba(99, 102, 241, 0.2);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ---- Messages area ---- */
+.ai-panel__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* Scrollbar styling for dark theme */
+.ai-panel__messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-panel__messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ai-panel__messages::-webkit-scrollbar-thumb {
+  background: rgba(150, 153, 171, 0.3);
+  border-radius: 3px;
+}
+
+.ai-panel__messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 153, 171, 0.5);
+}
+
+/* ---- Setup screen (AI not configured) ---- */
+.ai-panel__setup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+}
+
+.ai-panel__setup-icon {
+  color: #9699ab;
+  margin-bottom: 20px;
+}
+
+.ai-panel__setup-title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.ai-panel__setup-text {
+  color: #9699ab;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 32px;
+}
+
+.ai-panel__setup-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: "IBM Plex Sans", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 200ms ease;
+  margin-top: 8px;
+}
+
+.ai-panel__setup-link:hover {
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ---- Welcome screen (usage instructions) ---- */
+.ai-panel__welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.ai-panel__welcome-icon {
+  color: #9699ab;
+  margin-bottom: 16px;
+}
+
+#epicforms .ai-panel__welcome-title {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 24px;
+}
+
+.ai-panel__welcome-tips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-panel__welcome-tips li {
+  color: #9699ab;
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-panel__welcome-tips li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: #6366f1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---- Suggestion cards (above input, ChatGPT style) ---- */
+.ai-panel__suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ai-panel__suggestions button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid rgba(205, 207, 222, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: "IBM Plex Sans", sans-serif;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.ai-panel__suggestions button:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(205, 207, 222, 0.25);
+}
+
+.ai-panel__suggestion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+  flex-shrink: 0;
+}
+
+.ai-panel__suggestion-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-panel__suggestion-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #cdcfde;
+  line-height: 1.3;
+}
+
+.ai-panel__suggestion-desc {
+  font-size: 12px;
+  color: #6b6e82;
+  line-height: 1.3;
+}
+
+.ai-panel__suggestions button:hover .ai-panel__suggestion-title {
+  color: #fff;
+}
+
+/* ---- Messages ---- */
+.ai-panel__message {
+  display: flex;
+  max-width: 90%;
+}
+
+.ai-panel__message--user {
+  align-self: flex-end;
+}
+
+.ai-panel__message--assistant,
+.ai-panel__message--error {
+  align-self: flex-start;
+}
+
+.ai-panel__message-content {
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+/* User bubble */
+.ai-panel__message--user .ai-panel__message-content {
+  background: #6366f1;
+  color: #fff;
+  border-bottom-right-radius: 2px;
+  white-space: pre-wrap;
+}
+
+/* Assistant bubble */
+.ai-panel__message--assistant .ai-panel__message-content {
+  background: #3b3d50;
+  color: #cdcfde;
+  border-bottom-left-radius: 2px;
+}
+
+/* Error bubble */
+.ai-panel__message--error .ai-panel__message-content {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-bottom-left-radius: 2px;
+}
+
+/* ---- Markdown styles inside assistant messages ---- */
+.ai-panel__message--assistant .ai-panel__message-content p {
+  margin: 0 0 8px;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content em {
+  font-style: italic;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 12px;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content pre {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 10px 12px;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content pre code {
+  background: none;
+  padding: 0;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content ul,
+.ai-panel__message--assistant .ai-panel__message-content ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content li {
+  margin-bottom: 3px;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content h1,
+.ai-panel__message--assistant .ai-panel__message-content h2,
+.ai-panel__message--assistant .ai-panel__message-content h3 {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content h1:first-child,
+.ai-panel__message--assistant .ai-panel__message-content h2:first-child,
+.ai-panel__message--assistant .ai-panel__message-content h3:first-child {
+  margin-top: 0;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content th,
+.ai-panel__message--assistant .ai-panel__message-content td {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content th {
+  color: #fff;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ai-panel__message--assistant .ai-panel__message-content a {
+  color: #818cf8;
+  text-decoration: underline;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 8px 0;
+}
+
+.ai-panel__message--assistant .ai-panel__message-content blockquote {
+  border-left: 3px solid rgba(255, 255, 255, 0.15);
+  padding-left: 10px;
+  margin: 6px 0;
+  color: #9699ab;
+}
+
+/* Loading state */
+.ai-panel__message--loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #9699ab;
+}
+
+.ai-panel__dots span {
+  animation: ai-dot-bounce 1.4s infinite ease-in-out;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.ai-panel__dots span:nth-child(1) { animation-delay: 0s; }
+.ai-panel__dots span:nth-child(2) { animation-delay: 0.2s; }
+.ai-panel__dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes ai-dot-bounce {
+  0%, 80%, 100% { opacity: 0.3; }
+  40% { opacity: 1; }
+}
+
+/* ---- Disclaimer ---- */
+#epicforms .ai-panel__disclaimer {
+  font-size: 11px;
+  color: #6b6e82;
+  text-align: center;
+  margin: 12px 0 0;
+  line-height: 1.4;
+}
+
+/* ---- Input area ---- */
+.ai-panel__input-area {
+  padding: 15px 40px 14px;
+  border-top: 1px solid rgba(205, 207, 222, 0.1);
+  flex-shrink: 0;
+}
+
+.ai-panel__input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.ai-panel__input {
+  flex: 1;
+  padding: 8px 12px;
+  background: #3b3d50;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  font-size: 13px;
+  color: #fff;
+  resize: none;
+  font-family: "IBM Plex Sans", sans-serif;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 200ms ease;
+  min-height: 38px;
+  max-height: 120px;
+}
+
+.ai-panel__input::placeholder {
+  color: #9699ab;
+}
+
+.ai-panel__input:focus {
+  border-color: #6366f1;
+}
+
+.ai-panel__input:disabled {
+  opacity: 0.5;
+}
+
+.ai-panel__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 200ms ease;
+}
+
+.ai-panel__send:hover:not(:disabled) {
+  background: #4f46e5;
+}
+
+.ai-panel__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Spinner */
+.ai-panel__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ai-spin 0.6s linear infinite;
+}
+
+@keyframes ai-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Which AI service answers (core 1.2.0) ---- */
+.ai-panel__provider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 40px;
+  border-bottom: 1px solid rgba(205, 207, 222, 0.1);
+  color: #9699ab;
+  font-size: 12px;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+
+#epicforms .ai-panel__provider select {
+  width: auto;
+  min-height: 0;
+  padding: 2px 24px 2px 8px;
+  background-color: #262735;
+  color: #fff;
+  border: 1px solid rgba(205, 207, 222, 0.2);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.ai-panel__provider-note {
+  flex: 1 1 200px;
+}
+
+#epicforms .ai-panel__provider a {
+  color: #a5b4fc;
+  text-decoration: underline;
+}
+
+.ai-panel__setup-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 420px;
+  text-align: left;
+}
+
+.ai-panel__setup-option-title {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+
+.ai-panel__setup-option .ai-panel__setup-text {
+  margin: 0 0 8px;
+}

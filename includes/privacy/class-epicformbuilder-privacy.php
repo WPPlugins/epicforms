@@ -6,6 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/class-epicformbuilder-privacy-exporter.php';
 require_once __DIR__ . '/class-epicformbuilder-privacy-eraser.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-alerts.php';
 
 /**
  * Connects Epic Forms to the WordPress privacy tools.
@@ -73,7 +75,8 @@ class Epicformbuilder_Privacy {
 	 * Suggests privacy policy text for the site owner.
 	 *
 	 * The third-party paragraph lists only addons that are actually active,
-	 * so a site without Stripe is not told it shares data with Stripe.
+	 * and captcha and alert providers only once a published form uses them, so a site
+	 * without Stripe is not told it shares data with Stripe.
 	 *
 	 * @since 1.0.0
 	 *
@@ -144,6 +147,20 @@ class Epicformbuilder_Privacy {
 			if ( is_plugin_active( $plugin ) ) {
 				$active[] = $name;
 			}
+		}
+
+		// Captcha providers, only where some published form uses one (since 1.2.0).
+		try {
+			$active = array_merge( $active, Epicformbuilder_Services_Captcha::configured_provider_names() );
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log( 'Captcha providers could not be listed for the privacy policy text: ' . $e->getMessage(), Epicformbuilder_Services_Logger::LEVEL_ERROR );
+		}
+
+		// Telegram, Slack and Discord, only where some published form sends alerts there (since 1.2.0).
+		try {
+			$active = array_merge( $active, Epicformbuilder_Services_Alerts::configured_provider_names() );
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log( 'Alert providers could not be listed for the privacy policy text: ' . $e->getMessage(), Epicformbuilder_Services_Logger::LEVEL_ERROR );
 		}
 
 		/**

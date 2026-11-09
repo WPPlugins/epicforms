@@ -38,9 +38,7 @@ class Epicformbuilder_REST_Admin_Form_Export_Controller extends Epicformbuilder_
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Export_Realtime::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Export_Realtime::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 			true

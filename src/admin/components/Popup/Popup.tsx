@@ -7,6 +7,7 @@ import Progress from './components/Progress'
 import Delete from './components/Delete'
 import Info from './components/Info'
 import EmbedForm from './components/EmbedForm'
+import Confirm from './components/Confirm'
 
 import usePopup from '../../hooks/Popup'
 
@@ -49,6 +50,8 @@ export default function Popup() {
       { 'info' === type && <Info /> }
 
       { 'embed-form' === type && <EmbedForm /> }
+
+      { 'confirm' === type && <Confirm /> }
 
       { 'none' !== type && 'panel' !== type && <Overlay/> }
     </>

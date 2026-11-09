@@ -66,7 +66,11 @@ export async function fetchPublishedForms (): Promise<FormType[]> {
     return body
 }
 
-export function sendSubmission(form, submission, data) {
+/**
+ * @param headers  Extra request headers, e.g. the spam honeypot's flag. They
+ *                 can't replace the content type or the submission token.
+ */
+export function sendSubmission(form, submission, data, headers: Record<string, string> = {}) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
 
@@ -81,6 +85,7 @@ export function sendSubmission(form, submission, data) {
       ...fetchInit(),
       method: 'POST',
       headers: {
+        ...headers,
         'Content-Type': 'application/json;charset=utf-8',
         'X-Epicforms-Submission': submission,
       },
@@ -100,4 +105,41 @@ export function sendSubmission(form, submission, data) {
 
       return body
     })
+}
+
+/**
+ * Hands a captcha token to the server, which checks it with the provider and
+ * records the result for this submission. Never throws and never says what
+ * the provider thought: whatever happens, the form goes on to submit, and the
+ * server's spam verdict decides.
+ *
+ * @since 1.2.0
+ */
+export async function verifyCaptcha(token: string, submission: string, timeoutMs = 10000): Promise<void> {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const controller = 'function' === typeof AbortController ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
+
+  try {
+    await window.fetch(
+      router.urlFor(wpApi.root, 'api.public.captcha.verify', {}, {}),
+      {
+        ...fetchInit(),
+        method: 'POST',
+        credentials: 'same-origin',
+        signal: controller?.signal,
+        headers: {
+          ...fetchInit().headers,
+          'Content-Type': 'application/json;charset=utf-8',
+          'X-Epicforms-Submission': submission,
+        },
+        body: JSON.stringify({ token }),
+      }
+    )
+  } catch {
+    // Unreachable or timed out: nothing recorded, the verdict says so.
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
 }

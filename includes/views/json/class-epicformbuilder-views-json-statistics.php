@@ -40,13 +40,15 @@ class Epicformbuilder_Views_Json_Statistics implements JsonSerializable {
 			'donuts'      => [],
 		];
 
+		// Answers to choice fields, added up over every day of the period.
+		$donuts = [];
+
 		do {
 			$date = $start->format( 'Y-m-d' );
 			if ( ! isset( $this->statistics[ $date ] ) ) {
 				$output['submissions'][ $date ] = 0;
 			} else {
 				$output['submissions'][ $date ] = array_sum( $this->statistics[ $date ]->json['submissions'] );
-				$donuts = [];
 				foreach ( $this->statistics[ $date ]->json['fields'] as $key => $value ) {
 					if ( ! isset( $donuts[ $key ] ) ) {
 						$donuts[ $key ] = $value;
@@ -61,10 +63,11 @@ class Epicformbuilder_Views_Json_Statistics implements JsonSerializable {
 						}
 					}
 				}
-				$output['donuts'] = array_values( $donuts );
 			}
 			$start->add( $step );
 		} while ( $start <= $this->end );
+
+		$output['donuts'] = array_values( $donuts );
 
 		return $output;
 	}

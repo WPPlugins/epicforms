@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/../class-epicformbuilder-builder.php';
+require_once __DIR__ . '/class-epicformbuilder-builders-opaque.php';
 require_once __DIR__ . '/../models/form/class-epicformbuilder-models-form-json.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-generic.php';
 
@@ -21,6 +22,14 @@ class Epicformbuilder_Builders_Form_Json implements Epicformbuilder_Builder {
 		Epicformbuilder_Models_Form_Json_Action::TYPE_FAILURE_MESSAGE    => Epicformbuilder_Models_Form_Json_Action_Failure_Message::class,
 		Epicformbuilder_Models_Form_Json_Action::TYPE_PROCESSING_MESSAGE => Epicformbuilder_Models_Form_Json_Action_Processing_Message::class,
 		Epicformbuilder_Models_Form_Json_Action::TYPE_NOTIFICATION       => Epicformbuilder_Models_Form_Json_Action_Notification::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_CONFIRMATION_EMAIL => Epicformbuilder_Models_Form_Json_Action_Confirmation_Email::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_REDIRECT           => Epicformbuilder_Models_Form_Json_Action_Redirect_After_Submit::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_RECAPTCHA_V3       => Epicformbuilder_Models_Form_Json_Action_Captcha_Recaptcha::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_TURNSTILE          => Epicformbuilder_Models_Form_Json_Action_Captcha_Turnstile::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_HCAPTCHA           => Epicformbuilder_Models_Form_Json_Action_Captcha_Hcaptcha::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_TELEGRAM           => Epicformbuilder_Models_Form_Json_Action_Alert_Telegram::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_SLACK              => Epicformbuilder_Models_Form_Json_Action_Alert_Slack::class,
+		Epicformbuilder_Models_Form_Json_Action::TYPE_DISCORD            => Epicformbuilder_Models_Form_Json_Action_Alert_Discord::class,
 	];
 
 	public function __construct( Epicformbuilder_Builders_Step $step_builder, Epicformbuilder_Builders_Action $action_builder ) {
@@ -119,6 +128,20 @@ class Epicformbuilder_Builders_Form_Json implements Epicformbuilder_Builder {
 	}
 
 	/**
+	 * Hydrates the form's conversion tracking settings, every key present
+	 * and checked (see Epicformbuilder_Models_Form_Json_Tracking::sanitize()).
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param mixed $data Raw `tracking` value from the form JSON.
+	 */
+	public function with_tracking( $data = [] ): Epicformbuilder_Builders_Form_Json {
+		$this->json->tracking = Epicformbuilder_Models_Form_Json_Tracking::sanitize( $data );
+
+		return $this;
+	}
+
+	/**
 	 * Hydrates the form's `logic` list. Core never interprets it: an add-on
 	 * stores rules there, one entry per `target` (a field or action id).
 	 * Entries are kept opaque but sanitized. Strings keep their text exactly
@@ -142,7 +165,7 @@ class Epicformbuilder_Builders_Form_Json implements Epicformbuilder_Builder {
 			}
 
 			// An entry, its rules list, a rule and a rule's list value: four levels.
-			$entry = self::opaque( $entry, 3 );
+			$entry = Epicformbuilder_Builders_Opaque::clean( $entry, 3 );
 
 			if ( ! isset( $entry['target'] ) || ! is_string( $entry['target'] ) || '' === $entry['target'] ) {
 				continue;
@@ -152,38 +175,6 @@ class Epicformbuilder_Builders_Form_Json implements Epicformbuilder_Builder {
 		}
 
 		return $this;
-	}
-
-	/**
-	 * Sanitizes an add-on's opaque array: safe keys, valid single-line strings
-	 * of at most 1000 characters, scalars, bounded depth.
-	 *
-	 * @param array $data  Array to clean.
-	 * @param int   $depth Levels of nested arrays still allowed below this one.
-	 */
-	private static function opaque( array $data, int $depth ): array {
-		$out = [];
-
-		foreach ( $data as $key => $value ) {
-			if ( ! preg_match( '/^[A-Za-z0-9_]+$/', (string) $key ) ) {
-				continue;
-			}
-
-			if ( is_array( $value ) ) {
-				$value = $depth > 0 ? self::opaque( $value, $depth - 1 ) : [];
-			} elseif ( is_string( $value ) ) {
-				$value = mb_substr( (string) preg_replace( '/[\x00-\x1F\x7F]/u', '', wp_check_invalid_utf8( $value, true ) ), 0, 1000 );
-			} elseif ( ! is_int( $value ) && ! is_float( $value ) && ! is_bool( $value ) && null !== $value ) {
-				continue;
-			}
-
-			$out[ $key ] = $value;
-		}
-
-		// A list stays a list (core supports PHP 7.4, so no array_is_list()).
-		$is_list = [] === $data || array_keys( $data ) === range( 0, count( $data ) - 1 );
-
-		return $is_list ? array_values( $out ) : $out;
 	}
 
 	private function build( Epicformbuilder_Builder $builder, array $data = [] ): Epicformbuilder_Models_Form_Json_Part {

@@ -1,0 +1,626 @@
+{
+  "Title": {
+    "properties": {
+      "label": "Your Form Title",
+      "showLabel": true,
+      "hint": "Optional Subtitle",
+      "showHint": true
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "Subtitle": {
+    "properties": {
+      "label": "Form Subtitle",
+      "showLabel": true,
+      "hint": "Optional hint text",
+      "showHint": true
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "Blank": {
+    "properties": {},
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "FreeText": {
+    "properties": {
+      "label": "Your Section Title",
+      "showLabel": true,
+      "text": "This is a free text block. You can use it to add additional information, instructions, or context for your users between form fields.",
+      "hint": "Optional hint text",
+      "showHint": true
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "Text": {
+    "properties": {
+      "label": "Your Text Field",
+      "showLabel": true,
+      "placeholder": "Enter your text here",
+      "hint": "Add a short hint to help users understand what to enter.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "This field is required. Please enter a value before submitting."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Email": {
+    "properties": {
+      "label": "Email Address",
+      "showLabel": true,
+      "placeholder": "Enter your email address",
+      "hint": "We’ll use this email to contact you or send confirmation messages.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your email address before submitting.",
+      "errorWrongData": "The email address you entered is not valid. Please check and try again."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Phone": {
+    "properties": {
+      "label": "Phone Number",
+      "showLabel": true,
+      "mask": "+9 (999) 999-9999",
+      "hint": "Enter your phone number, including country code if applicable.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your phone number before submitting.",
+      "errorWrongData": "The phone number you entered doesn’t look valid. Please check and try again."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Paragraph": {
+    "properties": {
+      "label": "Your Message",
+      "showLabel": true,
+      "showRich": true,
+      "hint": "Write your message, comment, or additional information here.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your message before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 60,
+      "i": null,
+      "minH": 60
+    }
+  },
+  "Checkbox": {
+    "properties": {
+      "label": "Select Options",
+      "showLabel": true,
+      "showOther": false,
+      "inline": false,
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C"
+      ],
+      "defaults": [],
+      "hint": "Select one or more options that apply.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please select at least one option before submitting."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "Radio": {
+    "properties": {
+      "label": "Choose an Option",
+      "showLabel": true,
+      "showOther": false,
+      "inline": false,
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C"
+      ],
+      "defaults": [],
+      "hint": "Select one option from the list below.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please select one option before submitting."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "Select": {
+    "properties": {
+      "label": "Select an Option",
+      "showLabel": true,
+      "placeholder": "Choose an option...",
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C"
+      ],
+      "defaults": [],
+      "hint": "Select one value from the dropdown list.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please select an option before submitting the form.",
+      "errorWrongData": "The selected option is invalid. Please choose a valid one."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Date": {
+    "properties": {
+      "label": "Date",
+      "showLabel": true,
+      "placeholder": "Select a date",
+      "format": "MM/dd/yyyy",
+      "hint": "Choose a date from the calendar.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please select a date before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Time": {
+    "properties": {
+      "label": "Time",
+      "showLabel": true,
+      "placeholder": "Select a time",
+      "format": "h:mm aa",
+      "hint": "Choose a specific time from the picker.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please select a time before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Confirm": {
+    "properties": {
+      "label": "Consent",
+      "showLabel": true,
+      "legal": "<p>Please read and accept the following terms before continuing.</p><p>By checking this box, you agree to our <strong>Terms and Conditions</strong> and <strong>Privacy Policy</strong>.</p>",
+      "confirm": "I agree to the terms",
+      "hint": "Check the box to confirm your consent.",
+      "showHint": true,
+      "tag": "",
+      "required": true,
+      "errorEmptyData": "You must confirm your consent before proceeding."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 30,
+      "i": null,
+      "minH": 30
+    }
+  },
+  "Submit": {
+    "properties": {
+      "label": "Submit"
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 10,
+      "i": null,
+      "minH": 10
+    }
+  },
+  "FullName": {
+    "properties": {
+      "label": "Full Name",
+      "showLabel": true,
+      "placeholder": "Enter your full name",
+      "hint": "Please provide your first and last name.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your full name before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "FirstName": {
+    "properties": {
+      "label": "First Name",
+      "showLabel": true,
+      "placeholder": "Enter your first name",
+      "hint": "Please provide your given name.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your first name before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "LastName": {
+    "properties": {
+      "label": "Last Name",
+      "showLabel": true,
+      "placeholder": "Enter your last name",
+      "hint": "Please provide your family name or surname.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your last name before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Address1": {
+    "properties": {
+      "label": "Address Line 1",
+      "showLabel": true,
+      "placeholder": "Enter your street address",
+      "hint": "Include street name and house or apartment number.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your street address before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Address2": {
+    "properties": {
+      "label": "Address Line 2",
+      "showLabel": true,
+      "placeholder": "Apartment, suite, unit, etc. (optional)",
+      "hint": "You can specify additional address details such as apartment or suite number.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please provide additional address details if applicable."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "Country": {
+    "properties": {
+      "label": "Country",
+      "showLabel": true,
+      "placeholder": "Select your country",
+      "showPlaceholder": true,
+      "options": [],
+      "defaults": [],
+      "hint": "Choose the country where you currently reside.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please select your country from the list before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "State": {
+    "properties": {
+      "label": "State / Region",
+      "showLabel": true,
+      "placeholder": "Enter your state or region",
+      "showPlaceholder": true,
+      "showSelect": false,
+      "fixed": true,
+      "source": "",
+      "options": {},
+      "defaults": {},
+      "hint": "Enter the name of your state, province, or region.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter or select your state or region before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "City": {
+    "properties": {
+      "label": "City",
+      "showLabel": true,
+      "placeholder": "Enter your city",
+      "hint": "Please provide the name of the city where you live.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your city before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "PostCode": {
+    "properties": {
+      "label": "Postal Code",
+      "showLabel": true,
+      "placeholder": "Enter your postal or ZIP code",
+      "hint": "Provide the postal or ZIP code for your address.",
+      "showHint": true,
+      "tag": "",
+      "required": false,
+      "errorEmptyData": "Please enter your postal or ZIP code before submitting the form."
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 27,
+      "i": null,
+      "minH": 27
+    }
+  },
+  "File": {
+    "properties": {
+      "label": "Upload files",
+      "showLabel": true,
+      "placeholder": "Drop files here or click to add them",
+      "hint": "You can upload up to 10 files, 10 MB each.",
+      "showHint": false,
+      "multiple": true,
+      "maxFileSize": 10485760,
+      "maxTotalFileSize": 104857600,
+      "maxNumberOfFiles": 10,
+      "minNumberOfFiles": 0,
+      "allowedFileTypes": [],
+      "storage": "local",
+      "storageSettings": {},
+      "tag": "",
+      "required": false,
+      "uploadedFilesViewType": "list",
+      "errorTextRequired": "Please upload a file.",
+      "errorTextYouCanOnlyUploadX": "You can only upload %{smart_count} files",
+      "errorTextAggregateExceedsSize": "You selected %{size} of files, but the most you can upload is %{sizeAllowed}",
+      "errorTextExceedsSize": "%{file} is larger than %{size}, the most this field accepts",
+      "errorTextYouCanOnlyUploadFileTypes": "You can only upload: %{types}",
+      "errorTextNoMoreFilesAllowed": "No more files can be added",
+      "errorTextNoDuplicates": "'%{fileName}' is already added"
+    },
+    "layout": {
+      "x": 0,
+      "y": 99999,
+      "w": 24,
+      "h": 35,
+      "i": null,
+      "minH": 35
+    }
+  },
+  "SuccessMessage": {
+    "properties": {
+      "label": "Successful submission",
+      "message": "Thank you. Your submission has been sent!",
+      "active": true
+    }
+  },
+  "FailureMessage": {
+    "properties": {
+      "label": "Failed submission",
+      "message": "Submission save failed. Please try again later.",
+      "active": true
+    }
+  },
+  "ProcessingMessage": {
+    "properties": {
+      "label": "Processing submission",
+      "message": "The form is being processed...",
+      "active": true
+    }
+  },
+  "Notification": {
+    "properties": {
+      "label": "Notification to",
+      "to": "",
+      "subject": "A new submission has arrived",
+      "body": "Exciting news! A new submission has arrived",
+      "active": true
+    }
+  },
+  "Autoresponder": {
+    "properties": {
+      "label": "Confirmation email to",
+      "to": "",
+      "replyTo": "",
+      "subject": "We have received your submission!",
+      "body": "Thank you for your submission! We have received your form and will get back to you soon.",
+      "active": true
+    }
+  },
+  "Redirect": {
+    "properties": {
+      "label": "Redirect to",
+      "url": "",
+      "hook": "ON_SUCCESSFUL_SUBMIT",
+      "active": false
+    }
+  },
+  "Turnstile": {
+    "properties": {
+      "label": "Cloudflare Turnstile",
+      "siteKey": "",
+      "siteSecret": "",
+      "hook": "ON_SUBMIT",
+      "active": true
+    }
+  },
+  "HCaptcha": {
+    "properties": {
+      "label": "hCaptcha",
+      "siteKey": "",
+      "siteSecret": "",
+      "hook": "ON_SUBMIT",
+      "active": true
+    }
+  },
+  "ReCaptchaV3": {
+    "properties": {
+      "label": "reCAPTCHA v3",
+      "siteKey": "",
+      "siteSecret": "",
+      "threshold": 0.5,
+      "hook": "ON_SUBMIT",
+      "active": true
+    }
+  },
+  "Telegram": {
+    "properties": {
+      "label": "Telegram alert",
+      "botToken": "",
+      "chatId": "",
+      "message": "",
+      "active": true
+    }
+  },
+  "Slack": {
+    "properties": {
+      "label": "Slack alert",
+      "webhookUrl": "",
+      "message": "",
+      "active": true
+    }
+  },
+  "Discord": {
+    "properties": {
+      "label": "Discord alert",
+      "webhookUrl": "",
+      "message": "",
+      "active": true
+    }
+  }
+}

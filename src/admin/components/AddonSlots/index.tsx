@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { useParams } from 'react-router'
 
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
-import type { ComponentSettingsProps, EditorPanelProps, FieldActionProps, FieldBadgeProps } from '@epicformbuilder/common/types/addon'
+import type { ComponentSettingsProps, EditorPanelProps, EntryActionProps, FieldActionProps, FieldBadgeProps } from '@epicformbuilder/common/types/addon'
 import ErrorBoundary from './ErrorBoundary'
 
 // Renders every add-on-contributed header item as a <li className="navbar__item">,
@@ -159,5 +159,21 @@ export function AddonFieldBadges( props: FieldBadgeProps ): JSX.Element | null {
         </ErrorBoundary>
       ) ) }
     </div>
+  )
+}
+
+// Renders every add-on-contributed control for one entry's page (a download
+// button, say), each in its own error boundary.
+export function AddonEntryActions( props: EntryActionProps ): JSX.Element {
+  return (
+    <Fragment>
+      { PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
+        ( part.entryActions ?? [] ).map( ( { id, Component } ) => (
+          <ErrorBoundary key={ `${ partIndex }-${ id }` }>
+            <Component { ...props } />
+          </ErrorBoundary>
+        ) )
+      ) }
+    </Fragment>
   )
 }

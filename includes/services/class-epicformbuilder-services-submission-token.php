@@ -65,11 +65,17 @@ class Epicformbuilder_Services_Submission_Token {
 		 */
 		$ttl = (int) apply_filters( 'epicforms_submission_token_ttl', self::DEFAULT_TTL, $form_uid );
 
+		$now = time();
+
+		// `iat` (since 1.2.0) is signed with the rest, so the spam verdict can
+		// tell how soon after loading the form a submission was sent without
+		// trusting the browser's clock.
 		$payload = wp_json_encode(
 			[
 				'uid'  => Uuid::v4()->toRfc4122(),
 				'form' => $form_uid,
-				'exp'  => time() + $ttl,
+				'exp'  => $now + $ttl,
+				'iat'  => $now,
 			]
 		);
 
@@ -120,7 +126,8 @@ class Epicformbuilder_Services_Submission_Token {
 		return new Epicformbuilder_Models_Submission_Token(
 			(string) $claims['uid'],
 			(string) $claims['form'],
-			(int) $claims['exp']
+			(int) $claims['exp'],
+			isset( $claims['iat'] ) && is_int( $claims['iat'] ) ? $claims['iat'] : null
 		);
 	}
 

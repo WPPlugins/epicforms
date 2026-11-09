@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import ReactApexChart from 'react-apexcharts'
-import { useResolvedPath } from 'react-router'
 
 import {
   fetchForms,
   fetchRecentStatistics,
   fetchRecentSubmissions,
-  more
 } from '../../../../services/api'
-import Section from '../components/Section'
+import SubmissionsFolder from '../components/SubmissionsFolder'
 import CreateForm from '../../components/CreateForm'
 import WelcomePage from '../../../../components/WelcomePage'
 
@@ -17,22 +15,13 @@ export default function Index () {
   const [forms, setForms] = useState([]);
   const [formsLoading, setFormsLoading] = useState(true);
 
-  const { pathname } = useResolvedPath('')
-
-  /* @TODO: implement preloader since STATE::preloader is present, but is not used */
   const [state, setState] = useState({
-    submissions: {},
     statistics: [
       { name: 'Today', data: [] },
       { name: 'Yesterday', data: [] },
       { name: 'Two days ago', data: [] }
     ],
-    preloader: true,
-    start: 0,
-    more: true
   })
-
-  const submissionsPerRequest = 10
 
   const options = {
     grid: {
@@ -67,18 +56,11 @@ export default function Index () {
       setFormsLoading(false);
     });
 
-    // load recent submissions
-    const submissions = more(fetchRecentSubmissions, state.start, submissionsPerRequest)
-
     // load recent statistics
-    const statistics = fetchRecentStatistics()
-
-    Promise.all([submissions, statistics])
-      .then(fullfilled => {
-        const [submissions, statistics] = fullfilled
+    fetchRecentStatistics()
+      .then(statistics => {
         setState({
           ...state,
-          submissions,
           statistics: Object.values(statistics).reduce(
             (acc, s) => {
               acc.push({
@@ -89,31 +71,9 @@ export default function Index () {
             },
             []
           ).reverse(),
-          preloader: false,
-          start: submissionsPerRequest,
-          more: Object.values(submissions).reduce((acc, s) => { acc += s.length; return acc; }, 0) === submissionsPerRequest
         })
       })
   }, [])
-
-  function handleLoadMore(limit) {
-    more(fetchRecentSubmissions, state.start, limit)
-      .then(submissions =>
-        setState({
-          ...state,
-          submissions: Object.keys(submissions).reduce((acc, s) => {
-            if (state.submissions.hasOwnProperty(s)) {
-              acc = Object.assign({}, acc, { [s]: state.submissions[s].concat(submissions[s]) })
-            } else {
-              acc = Object.assign({}, acc, { [s]: submissions[s] })
-            }
-            return acc;
-          }, state.submissions),
-          preloader: false,
-          start: state.start + limit,
-          more: Object.values(submissions).reduce((acc, s) => { acc += s.length; return acc; }, 0) === submissionsPerRequest
-        }))
-  }
 
   if (formsLoading) {
     return null;
@@ -182,48 +142,26 @@ export default function Index () {
           </div>
         </div>
       </section>
-      <section className="ac-container">
-        <div className="tabs">
-          {
-            Object.keys(state.submissions).length === 0 ? (
-              <div style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                padding: '60px 0', background: '#fff', borderRadius: 12, border: '1px solid #e3e8ee',
-                margin: '32px 0', boxShadow: '0 2px 8px 0 rgba(60,60,60,0.04)'
-              }}>
-                <svg width="48" height="48" fill="none" viewBox="0 0 48 48" style={{ marginBottom: 16 }}>
-                  <rect width="48" height="48" rx="12" fill="#e3e8ee"/>
-                  <path d="M16 22h16M16 28h10" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round"/>
-                  <rect x="12" y="14" width="24" height="20" rx="4" stroke="#94a3b8" strokeWidth="2"/>
-                </svg>
-                <h3 style={{ color: '#334155', fontWeight: 600, fontSize: 22, margin: 0 }}>No submissions yet</h3>
-                <p style={{ color: '#64748b', fontSize: 16, margin: '12px 0 0 0', maxWidth: 500, textAlign: 'center' }}>
-                  When users submit your forms, their responses will appear here.
-                </p>
-              </div>
-            ) : (
-              Object.keys(state.submissions).map((date, index) => {
-                return (
-                  <Section key={ `tab${index}` } index={ index } title={ date } from={ pathname }>
-                    { state.submissions[date] }
-                  </Section>
-                )
-              })
-            )
-          }
-        </div>
-        <div className="load-more">
-          {
-            state.more
-              ? <button onClick={ e => handleLoadMore(submissionsPerRequest) }>Load More</button>
-              : (
-                0 < Object.keys(state.submissions).length
-                  ? <span>The End</span>
-                  : null
-              )
-          }
-        </div>
-      </section>
+      <SubmissionsFolder
+        fetchInbox={ fetchRecentSubmissions }
+        emptyInbox={
+          <div style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            padding: '60px 0', background: '#fff', borderRadius: 12, border: '1px solid #e3e8ee',
+            margin: '32px 0', boxShadow: '0 2px 8px 0 rgba(60,60,60,0.04)'
+          }}>
+            <svg width="48" height="48" fill="none" viewBox="0 0 48 48" style={{ marginBottom: 16 }}>
+              <rect width="48" height="48" rx="12" fill="#e3e8ee"/>
+              <path d="M16 22h16M16 28h10" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round"/>
+              <rect x="12" y="14" width="24" height="20" rx="4" stroke="#94a3b8" strokeWidth="2"/>
+            </svg>
+            <h3 style={{ color: '#334155', fontWeight: 600, fontSize: 22, margin: 0 }}>No submissions yet</h3>
+            <p style={{ color: '#64748b', fontSize: 16, margin: '12px 0 0 0', maxWidth: 500, textAlign: 'center' }}>
+              When users submit your forms, their responses will appear here.
+            </p>
+          </div>
+        }
+      />
     </div>
   )
 }

@@ -6,6 +6,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-files.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-confirmation-email.php';
+require_once __DIR__ . '/../../models/form/json/action/class-epicformbuilder-models-form-json-action-redirect-after-submit.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-alerts.php';
+
 class Epicformbuilder_Views_Json_Form_For_Public implements JsonSerializable {
 
 	/** Keys that look like credentials are never sent to visitors, whatever the component. */
@@ -40,6 +46,32 @@ class Epicformbuilder_Views_Json_Form_For_Public implements JsonSerializable {
 	}
 
 	/**
+	 * Core's own narrowing of one action for the public form, before add-ons
+	 * get their look through `epicforms_public_action`: the captcha core
+	 * checks, the alerts and the Confirmation email lose their settings, a
+	 * Redirect keeps only a safe URL.
+	 *
+	 * @param array       $action     The action, credential-like keys already removed.
+	 * @param string|null $captcha_id The id of the one captcha core checks, if any.
+	 *
+	 * @return array
+	 */
+	private static function core_for_public( array $action, ?string $captcha_id ): array {
+		if ( null !== $captcha_id && ( $action['id'] ?? null ) === $captcha_id ) {
+			return Epicformbuilder_Services_Captcha::for_public( $action );
+		}
+
+		// Telegram, Slack and Discord alerts: the form needs none of their settings.
+		if ( isset( Epicformbuilder_Services_Alerts::components()[ (string) ( $action['component'] ?? '' ) ] ) ) {
+			return Epicformbuilder_Services_Alerts::for_public( $action );
+		}
+
+		return Epicformbuilder_Models_Form_Json_Action_Redirect_After_Submit::for_public(
+			Epicformbuilder_Services_Confirmation_Email::minimise_for_public( $action )
+		);
+	}
+
+	/**
 	 * Serialize data
 	 *
 	 * @return array
@@ -59,20 +91,29 @@ class Epicformbuilder_Views_Json_Form_For_Public implements JsonSerializable {
 				 *
 				 * @param array $field Field data with credential-like keys removed.
 				 */
-				fn( $field ) => (array) apply_filters( 'epicforms_public_field', self::strip_secrets( $field ) ),
+				fn( $field ) => (array) apply_filters( 'epicforms_public_field', Epicformbuilder_Services_Files::for_public( self::strip_secrets( $field ) ) ),
 				$step['fields'] ?? []
 			);
 		}
+
+		// The one captcha core checks (none when an add-on owns the form's
+		// captcha component): the public form runs it, and only it.
+		$captcha    = Epicformbuilder_Services_Captcha::core_action( is_array( $this->json->actions ?? null ) ? $this->json->actions : [] );
+		$captcha_id = null !== $captcha ? $captcha->id : null;
 
 		$data['actions'] = array_map(
 			/**
 			 * Filters one action as sent to the public form renderer.
 			 *
+			 * A Redirect's `url` is already narrowed to a safe http(s) address
+			 * (or '') by then. Add-ons' `addons` settings are left out (since
+			 * 1.2.0): put back what your public part needs.
+			 *
 			 * @since 1.0.0
 			 *
 			 * @param array $action Action data with credential-like keys removed.
 			 */
-			fn( $action ) => (array) apply_filters( 'epicforms_public_action', self::strip_secrets( $action ) ),
+			fn( $action ) => (array) apply_filters( 'epicforms_public_action', self::core_for_public( self::strip_secrets( array_diff_key( $action, [ 'addons' => true ] ) ), $captcha_id ) ),
 			$data['actions'] ?? []
 		);
 

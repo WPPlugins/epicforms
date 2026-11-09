@@ -207,6 +207,41 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	}
 
 	/**
+	 * Returns the raw JSON of published forms of the latest revision,
+	 * without hydrating them, oldest first.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param int $start Offset to start from.
+	 * @param int $limit Number of forms to return.
+	 *
+	 * @return array<string, string> Form uid => stored JSON.
+	 */
+	public function published_json( int $start = 0, int $limit = 100 ): array {
+		global $wpdb;
+
+		$table = $wpdb->prefix . self::$table;
+		// phpcs:ignore Generic.Commenting.DocComment.MissingShort, Generic.Formatting.MultipleStatementAlignment
+		$sql = /** @lang MySQL SQL */ "
+			SELECT
+				ef.uid,
+				ef.json
+			FROM {$table} ef
+			INNER JOIN (
+				SELECT uid, MAX(revision) AS max_revision
+				FROM {$table}
+				GROUP BY uid
+			) ef_recents ON ef_recents.uid = ef.uid AND ef_recents.max_revision = ef.revision AND ef.is_deleted = 0
+			ORDER BY ef.uid ASC
+			LIMIT %d, %d
+		";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $start, $limit ), ARRAY_A );
+
+		return array_column( (array) $rows, 'json', 'uid' );
+	}
+
+	/**
 	 * Returns published forms of the latest revision.
 	 *
 	 * @since 1.1.0

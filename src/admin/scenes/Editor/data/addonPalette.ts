@@ -109,6 +109,7 @@ export function buildPaletteSections(
 export interface CoreTileSpec {
   name: string
   label?: string
+  twinSize?: boolean
 }
 
 /**

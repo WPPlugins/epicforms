@@ -33,8 +33,14 @@ const BASIC_FIELDS: CoreTileSpec[] = [
   { name: 'Select' },
   { name: 'Date' },
   { name: 'Time' },
-  { name: 'Confirm' },
+  // Consent is stored as the `Confirm` component (its name before 1.2.0).
+  { name: 'Confirm', label: 'Consent' },
   { name: 'Submit', label: 'Submit Button' },
+]
+
+// Core "Files Upload" tiles; add-on upload tiles join them.
+const FILE_FIELDS: CoreTileSpec[] = [
+  { name: 'File', label: 'File Upload' },
 ]
 
 function Button( componentAmounts: Record<string, number> ) {
@@ -184,7 +190,17 @@ export default function AvailableActionsList() {
           </div>
           { 'Basic Fields' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
         </div>
-        <AddonSection title="Files Upload" tiles={ byTitle['Files Upload'] ?? [] } Field={ Field } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
+        <div className="components-panel__section">
+          <div className="components-panel__section-title">
+            Files Upload
+          </div>
+          <div className="components-panel__item-box">
+            { interleaveWithCore( FILE_FIELDS, byTitle['Files Upload'] ?? [] ).map( item =>
+              <TileView key={ item.name } item={ item } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/>
+            ) }
+          </div>
+          { 'Files Upload' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
+        </div>
         <div className="components-panel__section">
           <div className="components-panel__section-title">
             address

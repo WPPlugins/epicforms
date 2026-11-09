@@ -45,12 +45,6 @@ export const addonCatalog: CatalogEntry[] = [
   // Fields — Basic Fields
   { component: 'Signature', label: 'Signature', addon: 'epicforms-signature', addonName: 'Signature', url: `${ base }signature`, category: 'fields', section: 'Basic Fields', after: 'Paragraph' },
 
-  // Fields — Files Upload
-  { component: 'File', label: 'Local Upload', addon: 'epicforms-file', addonName: 'File Upload', url: `${ base }file-upload`, category: 'fields', section: 'Files Upload' },
-  { component: 'AWSS3Upload', label: 'Amazon S3', addon: 'epicforms-awss3upload', addonName: 'Amazon S3 Upload', url: `${ base }file-upload-s3`, category: 'fields', section: 'Files Upload' },
-  { component: 'CloudflareR2Upload', label: 'Cloudflare R2', addon: 'epicforms-cloudflarer2upload', addonName: 'Cloudflare R2 Upload', url: `${ base }file-upload-r2`, category: 'fields', section: 'Files Upload' },
-  { component: 'GoogleCloudStorage', label: 'Google Storage', addon: 'epicforms-googlecloudstorage', addonName: 'Google Cloud Storage Upload', url: `${ base }file-upload-gcs`, category: 'fields', section: 'Files Upload' },
-
   // Fields — E-commerce product cards
   { component: 'Pricing', label: 'Pricing', addon: 'epicforms-pricing', addonName: 'Pricing', url: `${ base }pricing-fields`, category: 'fields', section: 'E-commerce product cards' },
   { component: 'PriceCustom', label: 'Custom Price', addon: 'epicforms-pricecustom', addonName: 'Custom Price', url: `${ base }custom-price`, category: 'fields', section: 'E-commerce product cards' },
@@ -61,15 +55,8 @@ export const addonCatalog: CatalogEntry[] = [
   { component: 'Stripe', label: 'Stripe', addon: 'epicforms-stripe', addonName: 'Stripe', url: `${ base }stripe`, category: 'fields', section: 'payment gateways', twinSize: true },
   { component: 'AuthorizeNet', label: 'Authorize.Net', addon: 'epicforms-authorizenet', addonName: 'Authorize.Net', url: `${ base }authorize-net`, category: 'fields', section: 'payment gateways', twinSize: true },
 
-  // Actions — email
-  { component: 'Autoresponder', label: 'Autoresponder', addon: 'epicforms-autoresponder', addonName: 'Autoresponder', url: `${ base }autoresponder`, category: 'actions', section: 'email', after: 'Notification' },
-
   // Actions — integrations
   { component: 'Mailchimp', label: 'Mailchimp', addon: 'epicforms-mailchimp', addonName: 'Mailchimp', url: `${ base }mailchimp`, category: 'actions', section: 'integrations' },
   { component: 'Zapier', label: 'Zapier', addon: 'epicforms-zapier', addonName: 'Zapier', url: `${ base }zapier`, category: 'actions', section: 'integrations' },
   { component: 'GoogleSheets', label: 'Google Sheets', addon: 'epicforms-googlesheets', addonName: 'Google Sheets', url: `${ base }google-sheets`, category: 'actions', section: 'integrations' },
-
-  // Actions — other
-  { component: 'ReCaptchaV3', label: 'reCaptcha V3', addon: 'epicforms-recaptchav3', addonName: 'reCAPTCHA v3', url: `${ base }recaptcha`, category: 'actions', section: 'other', twinSize: true },
-  { component: 'Redirect', label: 'Redirect', addon: 'epicforms-redirect', addonName: 'Redirect', url: `${ base }redirect`, category: 'actions', section: 'other', twinSize: true },
 ]

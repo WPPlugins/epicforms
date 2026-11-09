@@ -127,6 +127,10 @@ export const updateFormTitle = title => ({ type: UPDATE_FORM_TITLE, title })
 export const UPDATE_FORM_DESCRIPTION = 'scenes/Builder/data/form/UPDATE_FORM_DESCRIPTION'
 export const updateFormDescription = description => ({ type: UPDATE_FORM_DESCRIPTION, description })
 
+/* One conversion tracking setting (form.tracking: dataLayer, gtag, metaPixel, event) */
+export const UPDATE_FORM_TRACKING = 'scenes/Builder/data/form/UPDATE_FORM_TRACKING'
+export const updateFormTracking = ( property, value ) => ({ type: UPDATE_FORM_TRACKING, property, value })
+
 /* Swaps in a whole form built elsewhere (an add-on's editor panel); the form being edited keeps its id */
 export const REPLACE_FORM = 'scenes/Builder/data/form/REPLACE_FORM'
 export const replaceForm = form => ({ type: REPLACE_FORM, form })

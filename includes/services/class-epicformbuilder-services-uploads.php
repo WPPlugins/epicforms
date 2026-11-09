@@ -7,10 +7,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin uploads directory management.
  *
- * Exports and logs are written under wp-content/uploads/epicforms/ and may
- * contain personal data, so the directories must never be browsable or
- * directly fetchable. This service owns creating those directories and
- * writing the files that keep them off the web.
+ * Exports, logs and (since 1.2.0) the File field's uploads are written under
+ * wp-content/uploads/epicforms/ and may contain personal data, so the
+ * directories must never be browsable or directly fetchable. This service
+ * owns creating those directories and writing the files that keep them off
+ * the web: an `.htaccess` denying every request (Apache) and an `index.php`
+ * in every directory (no listing where .htaccess is ignored). nginx ignores
+ * .htaccess; there the uploads stay unlisted and unguessable (random names),
+ * and docs/file-uploads.md has the `location` rule that denies them outright.
  *
  * @since      1.0.0
  * @package    Epicformbuilder
@@ -24,7 +28,16 @@ class Epicformbuilder_Services_Uploads {
 	 *
 	 * @var string[]
 	 */
-	private const SUBDIRECTORIES = [ 'exports', 'logs' ];
+	private const SUBDIRECTORIES = [ 'exports', 'logs', self::FILES ];
+
+	/**
+	 * Subdirectory holding the File field's uploads (since 1.2.0). Never
+	 * public: files are only served through the administrators' download
+	 * link (Epicformbuilder_Handlers_File_Download).
+	 *
+	 * @var string
+	 */
+	public const FILES = 'files';
 
 	/**
 	 * Body of the .htaccess denying direct web access.
@@ -158,6 +171,10 @@ class Epicformbuilder_Services_Uploads {
 			self::write_file( $directory . 'index.php', self::INDEX_CONTENT );
 		}
 
+		// The uploads folder carries its own deny rule as well, so it stays
+		// closed even if the base directory's .htaccess is lost.
+		self::write_file( $base_dir . self::FILES . '/.htaccess', self::HTACCESS_CONTENT );
+
 		foreach ( self::public_subdirectories() as $subdirectory ) {
 			$directory = $base_dir . $subdirectory . '/';
 
@@ -165,6 +182,29 @@ class Epicformbuilder_Services_Uploads {
 			self::write_file( $directory . '.htaccess', self::PUBLIC_HTACCESS_CONTENT );
 			self::write_directory_index( $directory );
 		}
+	}
+
+	/**
+	 * Creates a directory below the private uploads tree with its own
+	 * index.php, so a host that lists directories shows nothing. For the
+	 * per-form folders the File field writes into.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string $directory Absolute directory path.
+	 *
+	 * @return bool Whether the directory exists afterwards.
+	 */
+	public static function ensure_private_directory( string $directory ): bool {
+		$directory = trailingslashit( $directory );
+
+		if ( ! is_dir( $directory ) && ! wp_mkdir_p( $directory ) ) {
+			return false;
+		}
+
+		self::write_file( $directory . 'index.php', self::INDEX_CONTENT );
+
+		return is_dir( $directory );
 	}
 
 	/**

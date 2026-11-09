@@ -67,9 +67,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Forms_Get::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Forms_Get::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);
@@ -83,9 +81,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Forms_List_Published::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Forms_List_Published::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);
@@ -99,9 +95,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Get_Published_Number::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Get_Published_Number::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);
@@ -115,9 +109,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Create::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Create::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);
@@ -131,9 +123,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Change_Name::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Change_Name::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 		);
@@ -147,9 +137,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Exports_Get::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Exports_Get::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 		);
@@ -163,9 +151,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Submissions_Get::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Submissions_Get::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 		);
@@ -179,9 +165,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Get_Last_Revision::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Get_Last_Revision::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);
@@ -195,9 +179,7 @@ class Epicformbuilder_REST_Admin_Forms_Controller extends Epicformbuilder_REST_A
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Delete::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Delete::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);

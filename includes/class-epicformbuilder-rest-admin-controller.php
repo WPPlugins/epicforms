@@ -22,4 +22,18 @@ class Epicformbuilder_REST_Admin_Controller extends Epicformbuilder_REST_Control
 		parent::__construct();
 		$this->namespace .= '/admin';
 	}
+
+	/**
+	 * Who may use the admin endpoints: whoever may use the Epic Forms admin
+	 * pages. Also the permission check of every Epic Forms ability
+	 * (Epicformbuilder_Abilities), so agents can do nothing an administrator
+	 * couldn't do in the dashboard.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return bool
+	 */
+	public static function can_manage(): bool {
+		return current_user_can( 'manage_options' );
+	}
 }

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-export type PopupTypes = 'none' | 'create-form' | 'copy-form' | 'edit-form' | 'delete-form' | 'delete-submission' | 'info' | 'export-progress' | 'embed-form' | 'panel'
+export type PopupTypes = 'none' | 'create-form' | 'copy-form' | 'edit-form' | 'delete-form' | 'delete-submission' | 'info' | 'export-progress' | 'embed-form' | 'panel' | 'confirm'
 
 export interface NonePopup {
   type: 'none',
@@ -38,6 +38,16 @@ interface DeleteSubmissionPopup {
   type: 'delete-submission'
   uid: string
   onSuccess: (uid: string ) => void
+}
+
+// A yes/no question before something that can't be undone.
+interface ConfirmPopup {
+  type: 'confirm'
+  title: string
+  description: string
+  confirmLabel: string
+  cancelLabel?: string
+  onConfirm: () => void | Promise<void>
 }
 
 interface InfoPopup {
@@ -80,6 +90,7 @@ export type AnyPopup =
     | ExportProgressPopup
     | EmbedFormPopup
     | PanelPopup
+    | ConfirmPopup
 
 export type Popups = {
   none: NonePopup
@@ -92,4 +103,5 @@ export type Popups = {
   "export-progress": ExportProgressPopup,
   "embed-form": EmbedFormPopup,
   "panel": PanelPopup,
+  "confirm": ConfirmPopup,
 }

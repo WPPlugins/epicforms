@@ -2723,6 +2723,31 @@
         text-transform: uppercase;
     }
 
+    .general-tracking__switch {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .general-tracking__switch .switch {
+        flex: none;
+    }
+
+    .general-tracking__label {
+        font-family: "IBM Plex Sans", sans-serif;
+        font-size: 14px;
+        color: #393d56;
+        cursor: pointer;
+    }
+
+    .general-tracking__error {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        color: #fe544b;
+    }
+
     .switch__text-email {
         color: #fe544b;
         text-decoration: underline;

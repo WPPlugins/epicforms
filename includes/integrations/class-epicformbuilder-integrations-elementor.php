@@ -5,6 +5,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Elementor\Controls_Manager;
+use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
+use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
+use Elementor\Group_Control_Border;
+use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Typography;
 use Elementor\Widget_Base;
 
@@ -15,9 +19,56 @@ use Elementor\Widget_Base;
  * It extends the base Widget_Base class provided by Elementor and implements
  * various methods to define the widget's properties, controls, and rendering logic.
  *
+ * A classic (Widget_Base) widget, not an Atomic element. Tested with
+ * Elementor 3.32 and with Elementor 4.3 with the Atomic editor (Editor V4) on:
+ * placing it (also inside the Atomic Div block / Flexbox), the canvas form
+ * picker, the panel's Content and Style tabs with live preview, Global
+ * Colors / Fonts, responsive values, undo / redo, publishing and the
+ * published page. In an Atomic Flexbox (a row by default) a classic widget is
+ * as wide as its content: Advanced > Layout > Width "Full Width" or
+ * Size "Grow" makes the form fill the row.
+ *
  * @since 1.0.0
  */
 class Epicformbuilder_Integrations_Elementor extends Widget_Base {
+	/**
+	 * The widget's form root, where the form reads its CSS custom properties.
+	 */
+	const ROOT = '{{WRAPPER}} .epicforms';
+
+	/**
+	 * The form box.
+	 */
+	const FORM = self::ROOT . ' form';
+
+	/**
+	 * Boxes a visitor types into or picks from.
+	 */
+	const FIELDS = self::FORM . ' :is(input[type="text"], textarea, .tw-select__control)';
+
+	/**
+	 * The same boxes while they have the focus.
+	 */
+	const FIELDS_FOCUSED = self::FORM . ' :is(input[type="text"]:focus, textarea:focus, .tw-select__control--is-focused, .Paragraph > div:focus-within)';
+
+	/**
+	 * Text a visitor types or picks: the boxes, drop-down options, rich text
+	 * and the words next to each checkbox / radio button.
+	 */
+	const FIELD_TEXT = self::FORM . ' :is(input[type="text"], textarea, .tw-select__control, .tw-select__menu, .ql-editor, [role="group"] label > span, [role="radiogroup"] label > span, .Confirm > label > span)';
+
+	/**
+	 * Submit and add-on buttons such as a multi-step form's Back / Next.
+	 */
+	const BUTTONS = self::FORM . ' :is(input[type="submit"], input[type="button"])';
+
+	/**
+	 * Whether the editor panel's style and script are hooked (once per request).
+	 *
+	 * @var bool
+	 */
+	private static $editor_hooked = false;
+
 	/**
 	 * Constructor method for the Epicformbuilder_Integrations_Elementor class.
 	 *
@@ -57,6 +108,12 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 			);
 		}
 
+		// Elementor builds a widget object per element: hook the panel assets once.
+		if ( self::$editor_hooked ) {
+			return;
+		}
+		self::$editor_hooked = true;
+
 		add_action(
 			'elementor/editor/after_enqueue_styles',
 			function () {
@@ -70,7 +127,14 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 					. 'height: 28px;'
 					. "background: url('" . $logo_url . "') no-repeat center center / contain;"
 					. '}'
+					. '.elementor-panel .epicforms-elementor-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }'
 				);
+			}
+		);
+		add_action(
+			'elementor/editor/after_enqueue_scripts',
+			function () {
+				wp_add_inline_script( 'elementor-editor', self::panel_script() );
 			}
 		);
 	}
@@ -145,7 +209,7 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 	 */
 	public function get_keywords(): array {
 		/** This filter is documented in docs/hooks.md */
-		$keywords = (array) apply_filters( 'epicforms_search_keywords', [ 'epic', 'form', 'forms', 'contact', 'lead' ] );
+		$keywords = (array) apply_filters( 'epicforms_search_keywords', [ 'epic', 'form', 'forms', 'contact', 'lead', 'redirect', 'thank you page', 'captcha', 'recaptcha', 'spam protection', 'file upload', 'upload', 'attachment' ] );
 
 		return array_values( array_unique( array_map( 'strval', $keywords ) ) );
 	}
@@ -162,17 +226,25 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 	/**
 	 * Register the widget controls.
 	 *
-	 * Adds different input fields to allow the user to change and customize the widget settings.
+	 * Style controls set the form's CSS custom properties on the widget's
+	 * `.epicforms` root where the form already reads one (colours, sizes the
+	 * fields' inner parts share), and plain properties on the rendered element
+	 * otherwise (typography, padding, borders). Selectors reach the React-rendered
+	 * form directly: it renders in the page, with no shadow DOM or iframe.
 	 */
 	protected function register_controls(): void {
 		// Content Tab.
 		$this->form_settings();
 
-		// Styles Tab.
-		$this->field_styles();
+		// Style Tab.
+		$this->form_styles();
 		$this->label_styles();
+		$this->field_styles();
+		$this->hint_styles();
 		$this->button_styles();
-		$this->block_styles();
+		$this->heading_styles();
+		$this->text_styles();
+		$this->message_styles();
 	}
 
 	/**
@@ -197,133 +269,119 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 				'default' => '',
 			]
 		);
+
+		// The form editor is an admin page: only people who can open it get the links.
+		if ( current_user_can( 'manage_options' ) ) {
+			$this->add_control(
+				'form_edit_link',
+				[
+					'type'      => Controls_Manager::RAW_HTML,
+					'raw'       => self::panel_link( self::editor_url( '' ), __( 'Edit form', 'epicforms' ), true ),
+					'condition' => [ 'form_id!' => '' ],
+				]
+			);
+			$this->add_control(
+				'form_create_link',
+				[
+					'type'            => Controls_Manager::RAW_HTML,
+					'raw'             => self::panel_link( admin_url( 'admin.php?page=epicforms#/templates' ), __( 'Create new form', 'epicforms' ), false ),
+					'content_classes' => 'elementor-descriptor',
+				]
+			);
+			$this->add_control(
+				'form_links_note',
+				[
+					'type'            => Controls_Manager::RAW_HTML,
+					'raw'             => esc_html__( 'Opens Epic Forms in a new tab. A new form shows up in this list once it is published and you reload this page.', 'epicforms' ),
+					'content_classes' => 'elementor-descriptor',
+				]
+			);
+		}
+
 		$this->end_controls_section();
 	}
 
 	/**
-	 * Adds a section in the style tab of the Elementor editor to customize the appearance of form fields.
+	 * Style tab: the form box, its spacing between fields and its border.
 	 *
 	 * @return void
 	 */
-	private function field_styles(): void {
+	private function form_styles(): void {
 		$this->start_controls_section(
-			'field_styles',
+			'form_styles',
 			[
-				'label' => esc_html__( 'Field Styles', 'epicforms' ),
+				'label' => esc_html__( 'Form', 'epicforms' ),
 				'tab'   => Controls_Manager::TAB_STYLE,
 			]
 		);
 
-		$this->add_control(
-			'inputSize',
+		$this->add_responsive_control(
+			'formColumnGap',
 			[
-				'label'   => esc_html__( 'Size', 'epicforms' ),
-				'type'    => Controls_Manager::SELECT,
-				'options' => [
-					'small'  => esc_html__( 'Small', 'epicforms' ),
-					'medium' => esc_html__( 'Medium', 'epicforms' ),
-					'large'  => esc_html__( 'Large', 'epicforms' ),
-				],
-				'default' => 'medium',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--font-size: var(--font-size-{{VALUE}});',
-				],
+				'label'       => esc_html__( 'Columns Gap', 'epicforms' ),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => [ 'px', 'em', 'rem', 'custom' ],
+				'range'       => [ 'px' => [ 'max' => 60 ] ],
+				'selectors'   => [ self::ROOT => '--column-gap: {{SIZE}}{{UNIT}};' ],
+				'description' => esc_html__( 'Space between fields side by side. It stays within one twelfth of the form\'s width.', 'epicforms' ),
+			]
+		);
+
+		$this->add_responsive_control(
+			'formRowGap',
+			[
+				'label'      => esc_html__( 'Rows Gap', 'epicforms' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'range'      => [ 'px' => [ 'max' => 80 ] ],
+				'selectors'  => [ self::ROOT => '--row-gap: {{SIZE}}{{UNIT}};' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'formPadding',
+			[
+				'label'      => esc_html__( 'Padding', 'epicforms' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', 'em', 'rem', '%', 'custom' ],
+				'selectors'  => [ self::FORM => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
+				'separator'  => 'before',
 			]
 		);
 
 		$this->add_control(
-			'inputBorderStyle',
+			'blockBackgroundColor',
 			[
-				'label'     => esc_html__( 'Border Style', 'epicforms' ),
-				'type'      => Controls_Manager::SELECT,
-				'options'   => [
-					'none'   => esc_html__( 'None', 'epicforms' ),
-					'solid'  => esc_html__( 'Solid', 'epicforms' ),
-					'dashed' => esc_html__( 'Dashed', 'epicforms' ),
-					'dotted' => esc_html__( 'Dotted', 'epicforms' ),
-				],
-				'default'   => 'solid',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-border-style: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'inputBorderWidth',
-			[
-				'label'     => esc_html__( 'Border Size (px)', 'epicforms' ),
-				'type'      => Controls_Manager::NUMBER,
-				'default'   => '1',
-				'min'       => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-border-width: {{VALUE}}px;',
-				],
-			]
-		);
-
-		$this->add_control(
-			'inputBorderRadius',
-			[
-				'label'     => esc_html__( 'Border Radius (px)', 'epicforms' ),
-				'type'      => Controls_Manager::NUMBER,
-				'min'       => '0',
-				'default'   => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-border-radius: {{VALUE}}px;',
-				],
-			]
-		);
-
-		$this->add_control(
-			'inputBackgroundColor',
-			[
-				'label'     => esc_html__( 'Background', 'epicforms' ),
+				'label'     => esc_html__( 'Background Color', 'epicforms' ),
 				'type'      => Controls_Manager::COLOR,
-				'alpha'     => true,
-				'default'   => '#FFFFFF',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-background-color: {{VALUE}};',
-				],
+				'selectors' => [ self::ROOT => '--block-background-color: {{VALUE}};' ],
 			]
 		);
 
-		$this->add_control(
-			'inputBorderColor',
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
 			[
-				'label'     => esc_html__( 'Border', 'epicforms' ),
-				'type'      => Controls_Manager::COLOR,
-				'alpha'     => true,
-				'default'   => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-border-color: {{VALUE}};',
-				],
+				'name'      => 'formBorder',
+				'selector'  => self::FORM,
+				'separator' => 'before',
 			]
 		);
 
-		$this->add_control(
-			'inputTextColor',
+		$this->add_responsive_control(
+			'formBorderRadius',
 			[
-				'label'     => esc_html__( 'Text', 'epicforms' ),
-				'type'      => Controls_Manager::COLOR,
-				'alpha'     => true,
-				'default'   => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-text-color: {{VALUE}};',
-				],
+				'label'      => esc_html__( 'Border Radius', 'epicforms' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', 'em', 'rem', '%', 'custom' ],
+				'selectors'  => [ self::FORM => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
 			]
 		);
 
-		$this->add_control(
-			'inputPlaceholderColor',
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
 			[
-				'label'     => esc_html__( 'Placeholder', 'epicforms' ),
-				'type'      => Controls_Manager::COLOR,
-				'alpha'     => true,
-				'default'   => '#EFEFEF',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--input-placeholder-color: {{VALUE}};',
-				],
+				'name'     => 'formShadow',
+				'selector' => self::FORM,
 			]
 		);
 
@@ -331,7 +389,7 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 	}
 
 	/**
-	 * Adds a section in the style tab of the Elementor editor to customize the appearance of form labels.
+	 * Style tab: field labels.
 	 *
 	 * @return void
 	 */
@@ -339,76 +397,31 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 		$this->start_controls_section(
 			'label_styles',
 			[
-				'label' => esc_html__( 'Label Styles', 'epicforms' ),
+				'label' => esc_html__( 'Labels', 'epicforms' ),
 				'tab'   => Controls_Manager::TAB_STYLE,
 			]
 		);
 
-		$this->add_control(
-			'labelSize',
-			[
-				'label'   => esc_html__( 'Size', 'epicforms' ),
-				'type'    => Controls_Manager::SELECT,
-				'options' => [
-					'small'  => esc_html__( 'Small', 'epicforms' ),
-					'medium' => esc_html__( 'Medium', 'epicforms' ),
-					'large'  => esc_html__( 'Large', 'epicforms' ),
-				],
-				'default' => 'medium',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--hint-size: var(--hint-size-{{VALUE}}); --label-size: var(--label-size-{{VALUE}}); --subtitle-size: var(--subtitle-size-{{VALUE}}); --title-size: var(--title-size-{{VALUE}});',
-				],
-			]
-		);
+		$this->typography( 'labelTypography', self::ROOT . ' .epicforms-label', Global_Typography::TYPOGRAPHY_TEXT );
 
 		$this->add_control(
 			'labelColor',
 			[
-				'label'   => esc_html__( 'Label', 'epicforms' ),
-				'type'    => Controls_Manager::COLOR,
-				'alpha'   => true,
-				'default' => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--label-text-color: {{VALUE}};',
-				],
+				'label'     => esc_html__( 'Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'global'    => [ 'default' => Global_Colors::COLOR_TEXT ],
+				'selectors' => [ self::ROOT => '--label-text-color: {{VALUE}};' ],
 			]
 		);
 
-		$this->add_control(
-			'textColor',
+		$this->add_responsive_control(
+			'labelSpacing',
 			[
-				'label'   => esc_html__( 'Text', 'epicforms' ),
-				'type'    => Controls_Manager::COLOR,
-				'alpha'   => true,
-				'default' => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--text-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'hintColor',
-			[
-				'label'   => esc_html__( 'Hint', 'epicforms' ),
-				'type'    => Controls_Manager::COLOR,
-				'alpha'   => true,
-				'default' => '#888888',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--hint-text-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'errorColor',
-			[
-				'label'   => esc_html__( 'Error', 'epicforms' ),
-				'type'    => Controls_Manager::COLOR,
-				'default' => '#D00D00',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--error-text-color: {{VALUE}};',
-				],
+				'label'      => esc_html__( 'Spacing', 'epicforms' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'range'      => [ 'px' => [ 'max' => 60 ] ],
+				'selectors'  => [ self::ROOT . ' .epicforms-label' => 'margin-bottom: {{SIZE}}{{UNIT}};' ],
 			]
 		);
 
@@ -416,7 +429,205 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 	}
 
 	/**
-	 * Adds a section in the style tab of the Elementor editor to customize the appearance of form buttons.
+	 * Style tab: the fields (text inputs, text areas, drop-downs, choices),
+	 * with their Normal, Focus and Error states.
+	 *
+	 * @return void
+	 */
+	private function field_styles(): void {
+		$this->start_controls_section(
+			'field_styles',
+			[
+				'label' => esc_html__( 'Fields', 'epicforms' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Every field part (inputs, drop-down options, date picker days...) reads
+		// --font-size, so the size goes there; the rest styles the fields' text.
+		$this->typography( 'fieldTypography', self::FIELD_TEXT, Global_Typography::TYPOGRAPHY_TEXT, '--font-size' );
+
+		$this->add_responsive_control(
+			'fieldPadding',
+			[
+				'label'      => esc_html__( 'Padding', 'epicforms' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'selectors'  => [ self::FIELDS => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
+			]
+		);
+
+		$this->add_control(
+			'inputBorderStyle',
+			[
+				'label'     => esc_html__( 'Border Type', 'epicforms' ),
+				'type'      => Controls_Manager::SELECT,
+				'options'   => [
+					''       => esc_html__( 'Default', 'epicforms' ),
+					'none'   => esc_html__( 'None', 'epicforms' ),
+					'solid'  => esc_html__( 'Solid', 'epicforms' ),
+					'dashed' => esc_html__( 'Dashed', 'epicforms' ),
+					'dotted' => esc_html__( 'Dotted', 'epicforms' ),
+				],
+				'default'   => '',
+				'selectors' => [ self::ROOT => '--input-border-style: {{VALUE}};' ],
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'fieldBorderWidth',
+			[
+				'label'      => esc_html__( 'Border Width', 'epicforms' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px' ],
+				'range'      => [ 'px' => [ 'max' => 10 ] ],
+				'selectors'  => [ self::ROOT => '--input-border-width: {{SIZE}}{{UNIT}};' ],
+				'condition'  => [ 'inputBorderStyle!' => 'none' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'fieldBorderRadius',
+			[
+				'label'      => esc_html__( 'Border Radius', 'epicforms' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'max' => 50 ] ],
+				'selectors'  => [ self::ROOT => '--input-border-radius: {{SIZE}}{{UNIT}};' ],
+			]
+		);
+
+		$this->start_controls_tabs( 'fieldStates', [ 'separator' => 'before' ] );
+
+		$this->start_controls_tab( 'fieldNormal', [ 'label' => esc_html__( 'Normal', 'epicforms' ) ] );
+		$this->add_control(
+			'inputTextColor',
+			[
+				'label'     => esc_html__( 'Text Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'global'    => [ 'default' => Global_Colors::COLOR_TEXT ],
+				'selectors' => [ self::ROOT => '--input-text-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_control(
+			'inputPlaceholderColor',
+			[
+				'label'     => esc_html__( 'Placeholder Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-placeholder-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_control(
+			'inputBackgroundColor',
+			[
+				'label'     => esc_html__( 'Background Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-background-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_control(
+			'inputBorderColor',
+			[
+				'label'     => esc_html__( 'Border Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-border-color: {{VALUE}};' ],
+			]
+		);
+		$this->end_controls_tab();
+
+		$this->start_controls_tab( 'fieldFocus', [ 'label' => esc_html__( 'Focus', 'epicforms' ) ] );
+		$this->add_control(
+			'fieldFocusBackgroundColor',
+			[
+				'label'     => esc_html__( 'Background Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-focus-background-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_control(
+			'fieldFocusBorderColor',
+			[
+				'label'     => esc_html__( 'Border Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-focus-border-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'fieldFocusShadow',
+				'selector' => self::FIELDS_FOCUSED,
+			]
+		);
+		$this->end_controls_tab();
+
+		$this->start_controls_tab( 'fieldError', [ 'label' => esc_html__( 'Error', 'epicforms' ) ] );
+		$this->add_control(
+			'fieldErrorBackgroundColor',
+			[
+				'label'     => esc_html__( 'Background Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-error-background-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_control(
+			'fieldErrorBorderColor',
+			[
+				'label'     => esc_html__( 'Border Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--input-error-border-color: {{VALUE}};' ],
+			]
+		);
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style tab: help text under a field.
+	 *
+	 * @return void
+	 */
+	private function hint_styles(): void {
+		$this->start_controls_section(
+			'hint_styles',
+			[
+				'label' => esc_html__( 'Help Text', 'epicforms' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		$this->typography( 'hintTypography', self::ROOT . ' .epicforms-hint', Global_Typography::TYPOGRAPHY_TEXT );
+
+		$this->add_control(
+			'hintColor',
+			[
+				'label'     => esc_html__( 'Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--hint-text-color: {{VALUE}};' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'hintSpacing',
+			[
+				'label'      => esc_html__( 'Spacing', 'epicforms' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'range'      => [ 'px' => [ 'max' => 60 ] ],
+				'selectors'  => [ self::ROOT . ' :is(.epicforms-hint, .field-error)' => 'margin-top: {{SIZE}}{{UNIT}};' ],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style tab: the Submit button and other form buttons (an add-on's Back /
+	 * Next), with Normal, Hover and Focus states.
 	 *
 	 * @return void
 	 */
@@ -424,106 +635,185 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 		$this->start_controls_section(
 			'button_styles',
 			[
-				'label' => esc_html__( 'Button Styles', 'epicforms' ),
+				'label' => esc_html__( 'Buttons', 'epicforms' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		$this->typography( 'buttonTypography', self::BUTTONS, Global_Typography::TYPOGRAPHY_ACCENT );
+
+		$this->add_responsive_control(
+			'buttonAlign',
+			[
+				'label'                => esc_html__( 'Alignment', 'epicforms' ),
+				'type'                 => Controls_Manager::CHOOSE,
+				'options'              => [
+					'start'   => [
+						'title' => esc_html__( 'Start', 'epicforms' ),
+						'icon'  => 'eicon-h-align-left',
+					],
+					'center'  => [
+						'title' => esc_html__( 'Center', 'epicforms' ),
+						'icon'  => 'eicon-h-align-center',
+					],
+					'end'     => [
+						'title' => esc_html__( 'End', 'epicforms' ),
+						'icon'  => 'eicon-h-align-right',
+					],
+					'stretch' => [
+						'title' => esc_html__( 'Full Width', 'epicforms' ),
+						'icon'  => 'eicon-h-align-stretch',
+					],
+				],
+				'selectors_dictionary' => [
+					'start'   => 'flex-start',
+					'center'  => 'center',
+					'end'     => 'flex-end',
+					'stretch' => 'stretch',
+				],
+				'selectors'            => [ self::ROOT => '--button-align: {{VALUE}};' ],
+				'description'          => esc_html__( 'Applies to the Submit button.', 'epicforms' ),
+			]
+		);
+
+		$this->add_responsive_control(
+			'buttonPadding',
+			[
+				'label'      => esc_html__( 'Padding', 'epicforms' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'selectors'  => [ self::BUTTONS => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'      => 'buttonBorder',
+				'selector'  => self::BUTTONS,
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'buttonRadius',
+			[
+				'label'      => esc_html__( 'Border Radius', 'epicforms' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', 'em', 'rem', '%', 'custom' ],
+				'selectors'  => [ self::BUTTONS => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
+			]
+		);
+
+		$this->start_controls_tabs( 'buttonStates', [ 'separator' => 'before' ] );
+
+		$this->start_controls_tab( 'buttonNormal', [ 'label' => esc_html__( 'Normal', 'epicforms' ) ] );
+		$this->add_control(
+			'buttonTextColor',
+			[
+				'label'     => esc_html__( 'Text Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--button-text-color: {{VALUE}};' ],
+			]
+		);
+		$this->add_control(
+			'buttonBackgroundColor',
+			[
+				'label'     => esc_html__( 'Background Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--button-background-color: {{VALUE}};' ],
+			]
+		);
+		$this->end_controls_tab();
+
+		foreach ( [
+			'Hover' => [ esc_html__( 'Hover', 'epicforms' ), ':hover' ],
+			'Focus' => [ esc_html__( 'Focus', 'epicforms' ), ':focus-visible' ],
+		] as $state => [ $label, $pseudo ] ) {
+			$selector = self::BUTTONS . $pseudo;
+
+			$this->start_controls_tab( 'button' . $state, [ 'label' => $label ] );
+			$this->add_control(
+				'button' . $state . 'TextColor',
+				[
+					'label'     => esc_html__( 'Text Color', 'epicforms' ),
+					'type'      => Controls_Manager::COLOR,
+					'selectors' => [ $selector => 'color: {{VALUE}};' ],
+				]
+			);
+			$this->add_control(
+				'button' . $state . 'BackgroundColor',
+				[
+					'label'     => esc_html__( 'Background Color', 'epicforms' ),
+					'type'      => Controls_Manager::COLOR,
+					'selectors' => [ $selector => 'background-color: {{VALUE}};' ],
+				]
+			);
+			$this->add_control(
+				'button' . $state . 'BorderColor',
+				[
+					'label'     => esc_html__( 'Border Color', 'epicforms' ),
+					'type'      => Controls_Manager::COLOR,
+					'selectors' => [ $selector => 'border-color: {{VALUE}};' ],
+					'condition' => [ 'buttonBorder_border!' => 'none' ],
+				]
+			);
+			$this->end_controls_tab();
+		}
+
+		$this->end_controls_tabs();
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style tab: the Title and Subtitle fields.
+	 *
+	 * @return void
+	 */
+	private function heading_styles(): void {
+		$this->start_controls_section(
+			'heading_styles',
+			[
+				'label' => esc_html__( 'Title and Subtitle', 'epicforms' ),
 				'tab'   => Controls_Manager::TAB_STYLE,
 			]
 		);
 
 		$this->add_control(
-			'buttonSize',
+			'titleHeading',
 			[
-				'label'   => esc_html__( 'Size', 'epicforms' ),
-				'type'    => Controls_Manager::SELECT,
-				'options' => [
-					'none'   => esc_html__( 'None', 'epicforms' ),
-					'small'  => esc_html__( 'Small', 'epicforms' ),
-					'medium' => esc_html__( 'Medium', 'epicforms' ),
-					'large'  => esc_html__( 'Large', 'epicforms' ),
-				],
-				'default' => 'medium',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => 'var(--button-size-{{VALUE}});',
-				],
+				'label' => esc_html__( 'Title', 'epicforms' ),
+				'type'  => Controls_Manager::HEADING,
 			]
 		);
-
+		$this->typography( 'titleTypography', self::ROOT . ' .Title > h2', Global_Typography::TYPOGRAPHY_PRIMARY );
 		$this->add_control(
-			'buttonBorderStyle',
+			'titleColor',
 			[
-				'label'   => esc_html__( 'Border', 'epicforms' ),
-				'type'    => Controls_Manager::SELECT,
-				'options' => [
-					'none'   => esc_html__( 'None', 'epicforms' ),
-					'solid'  => esc_html__( 'Solid', 'epicforms' ),
-					'dashed' => esc_html__( 'Dashed', 'epicforms' ),
-					'dotted' => esc_html__( 'Dotted', 'epicforms' ),
-				],
-				'default' => 'solid',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--button-border-style: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'buttonBorderWidth',
-			[
-				'label'     => esc_html__( 'Border Size (px)', 'epicforms' ),
-				'type'      => Controls_Manager::NUMBER,
-				'default'   => '1',
-				'min'       => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--button-border-width: {{VALUE}}px;',
-				],
-			]
-		);
-
-		$this->add_control(
-			'buttonBorderRadius',
-			[
-				'label'   => esc_html__( 'Border Radius (px)', 'epicforms' ),
-				'type'    => Controls_Manager::NUMBER,
-				'min'     => '0',
-				'default' => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--button-border-radius: {{VALUE}}px;',
-				],
-			]
-		);
-
-		$this->add_control(
-			'buttonBackgroundColor',
-			[
-				'label'   => esc_html__( 'Background', 'epicforms' ),
-				'type'    => Controls_Manager::COLOR,
-				'default' => '#FFFFFF',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--button-background-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'buttonBorderColor',
-			[
-				'label'     => esc_html__( 'Border', 'epicforms' ),
+				'label'     => esc_html__( 'Color', 'epicforms' ),
 				'type'      => Controls_Manager::COLOR,
-				'default'   => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--button-border-color: {{VALUE}};',
-				],
+				'global'    => [ 'default' => Global_Colors::COLOR_PRIMARY ],
+				'selectors' => [ self::ROOT => '--title-text-color: {{VALUE}};' ],
 			]
 		);
 
 		$this->add_control(
-			'buttonTextColor',
+			'subtitleHeading',
 			[
-				'label'   => esc_html__( 'Text', 'epicforms' ),
-				'type'    => Controls_Manager::COLOR,
-				'default' => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--button-text-color: {{VALUE}};',
-				],
+				'label'     => esc_html__( 'Subtitle', 'epicforms' ),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+		$this->typography( 'subtitleTypography', self::ROOT . ' .Subtitle > h3', Global_Typography::TYPOGRAPHY_SECONDARY );
+		$this->add_control(
+			'subtitleColor',
+			[
+				'label'     => esc_html__( 'Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'global'    => [ 'default' => Global_Colors::COLOR_SECONDARY ],
+				'selectors' => [ self::ROOT => '--subtitle-text-color: {{VALUE}};' ],
 			]
 		);
 
@@ -531,119 +821,153 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 	}
 
 	/**
-	 * Adds a section in the style tab of the Elementor editor to customize the appearance of form block.
+	 * Style tab: Text blocks and the Consent field's legal text.
 	 *
 	 * @return void
 	 */
-	private function block_styles(): void {
+	private function text_styles(): void {
 		$this->start_controls_section(
-			'block_styles',
+			'text_styles',
 			[
-				'label' => esc_html__( 'Block Styles', 'epicforms' ),
+				'label' => esc_html__( 'Text Blocks', 'epicforms' ),
 				'tab'   => Controls_Manager::TAB_STYLE,
 			]
 		);
 
-		$this->add_control(
-			'containerPadding',
-			[
-				'label'   => esc_html__( 'Padding (px)', 'epicforms' ),
-				'type'    => Controls_Manager::NUMBER,
-				'default' => '0',
-				'min'     => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-padding: {{VALUE}}px;',
-				],
-			]
-		);
+		$this->typography( 'textTypography', self::ROOT . ' :is(.FreeText, .Confirm) > div', Global_Typography::TYPOGRAPHY_TEXT );
 
 		$this->add_control(
-			'blockBorderStyle',
+			'textColor',
 			[
-				'label'   => esc_html__( 'Border Style', 'epicforms' ),
-				'type'    => Controls_Manager::SELECT,
-				'options' => [
-					'none'   => esc_html__( 'None', 'epicforms' ),
-					'solid'  => esc_html__( 'Solid', 'epicforms' ),
-					'dashed' => esc_html__( 'Dashed', 'epicforms' ),
-					'dotted' => esc_html__( 'Dotted', 'epicforms' ),
-				],
-				'default' => 'solid',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-border-style: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'blockBorderWidth',
-			[
-				'label'     => esc_html__( 'Border Size (px)', 'epicforms' ),
-				'type'      => Controls_Manager::NUMBER,
-				'default'   => '0',
-				'min'       => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-border-width: {{VALUE}}px;',
-				],
-			]
-		);
-
-		$this->add_control(
-			'blockBorderRadius',
-			[
-				'label'   => esc_html__( 'Border Radius (px)', 'epicforms' ),
-				'type'    => Controls_Manager::NUMBER,
-				'min'     => '0',
-				'default' => '0',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-border-radius: {{VALUE}}px;',
-				],
-			]
-		);
-
-		$this->add_control(
-			'blockShadow',
-			[
-				'label'   => esc_html__( 'Shadow', 'epicforms' ),
-				'type'    => Controls_Manager::SELECT,
-				'options' => [
-					'none'   => esc_html__( 'None', 'epicforms' ),
-					'small'  => esc_html__( 'Small', 'epicforms' ),
-					'medium' => esc_html__( 'Medium', 'epicforms' ),
-					'large'  => esc_html__( 'Large', 'epicforms' ),
-				],
-				'default' => 'none',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-shadow: var(--block-shadow-{{VALUE}});',
-				],
-			]
-		);
-
-		$this->add_control(
-			'blockBackgroundColor',
-			[
-				'label'     => esc_html__( 'Background', 'epicforms' ),
+				'label'     => esc_html__( 'Color', 'epicforms' ),
 				'type'      => Controls_Manager::COLOR,
-				'default'   => 'transparent',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-background-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'blockBorderColor',
-			[
-				'label'     => esc_html__( 'Border', 'epicforms' ),
-				'type'      => Controls_Manager::COLOR,
-				'default'   => '#000000',
-				'selectors' => [
-					'{{WRAPPER}} .epicforms' => '--block-border-color: {{VALUE}};',
-				],
+				'global'    => [ 'default' => Global_Colors::COLOR_TEXT ],
+				'selectors' => [ self::ROOT => '--text-color: {{VALUE}};' ],
 			]
 		);
 
 		$this->end_controls_section();
+	}
+
+	/**
+	 * Style tab: field error messages and the success / failure / sending messages.
+	 *
+	 * @return void
+	 */
+	private function message_styles(): void {
+		$this->start_controls_section(
+			'message_styles',
+			[
+				'label' => esc_html__( 'Messages', 'epicforms' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		$this->typography( 'messageTypography', self::ROOT . ' :is(.field-error, .SuccessMessage > span, .FailureMessage > span, .ProcessingMessage > span)', Global_Typography::TYPOGRAPHY_TEXT );
+
+		$this->add_control(
+			'successColor',
+			[
+				'label'     => esc_html__( 'Success Message Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--success-text-color: {{VALUE}};' ],
+			]
+		);
+
+		$this->add_control(
+			'errorColor',
+			[
+				'label'     => esc_html__( 'Error Message Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--error-text-color: {{VALUE}};' ],
+			]
+		);
+
+		$this->add_control(
+			'messageBackgroundColor',
+			[
+				'label'     => esc_html__( 'Message Background Color', 'epicforms' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ self::ROOT => '--message-background-color: {{VALUE}};' ],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Adds a Typography group control that starts from one of the site's Global Fonts.
+	 *
+	 * @param string      $name        Group control name (prefix of its settings).
+	 * @param string      $selector    Elements the typography applies to.
+	 * @param string      $global_font Global_Typography default.
+	 * @param string|null $size_var    CSS custom property that takes the font size
+	 *                                 instead of the elements themselves.
+	 * @return void
+	 */
+	private function typography( string $name, string $selector, string $global_font, ?string $size_var = null ): void {
+		$args = [
+			'name'     => $name,
+			'selector' => $selector,
+			'global'   => [ 'default' => $global_font ],
+		];
+
+		if ( null !== $size_var ) {
+			$args['fields_options'] = [
+				'font_size' => [
+					'selectors' => [ self::ROOT => $size_var . ': {{SIZE}}{{UNIT}};' ],
+				],
+			];
+		}
+
+		$this->add_group_control( Group_Control_Typography::get_type(), $args );
+	}
+
+	/**
+	 * The Epic Forms editor URL of a form ('' = the URL's prefix, for the panel script).
+	 *
+	 * @param string $uid Form uid.
+	 * @return string
+	 */
+	public static function editor_url( string $uid ): string {
+		return admin_url( 'admin.php?page=epicforms#/editor/' . ( '' === $uid ? '' : rawurlencode( $uid ) . '/fields' ) );
+	}
+
+	/**
+	 * A panel link that opens Epic Forms in a new tab.
+	 *
+	 * @param string $url  Link target.
+	 * @param string $text Link text.
+	 * @param bool   $edit Whether it's the "Edit form" link (its target is set to the picked form on click).
+	 * @return string
+	 */
+	private static function panel_link( string $url, string $text, bool $edit ): string {
+		return sprintf(
+			'<a class="epicforms-elementor-link" href="%s" target="_blank" rel="noopener"%s>%s <i class="eicon-editor-external-link" aria-hidden="true"></i></a>',
+			esc_url( $url ),
+			$edit ? ' data-epicforms-edit-form' : '',
+			esc_html( $text )
+		);
+	}
+
+	/**
+	 * Script for the editor panel: point the "Edit form" link at the form picked in
+	 * the widget being edited, right before it's followed (click, middle click,
+	 * keyboard or "Copy link").
+	 *
+	 * @return string
+	 */
+	public static function panel_script(): string {
+		return '(function(){var base=' . wp_json_encode( self::editor_url( '' ) ) . ';'
+			. 'function formId(link){var view=window.elementor&&elementor.getPanelView&&elementor.getPanelView().getCurrentPageView();'
+			. 'var edited=view&&view.getOption&&view.getOption("editedElementView");'
+			. 'var id=edited&&edited.model&&edited.model.getSetting&&edited.model.getSetting("form_id");'
+			. 'if(!id){var panel=link.closest(".elementor-controls-stack")||document;var select=panel.querySelector(".elementor-control-form_id select");id=select&&select.value;}'
+			. 'return id||"";}'
+			. 'function point(event){var link=event.target&&event.target.closest&&event.target.closest("a[data-epicforms-edit-form]");'
+			. 'if(!link)return;var id=formId(link);if(id){link.href=base+encodeURIComponent(id)+"/fields";}}'
+			. '["pointerdown","focusin","contextmenu","click"].forEach(function(type){document.addEventListener(type,point,true);});'
+			. '})();';
 	}
 
 	/**
@@ -678,7 +1002,7 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 		return array_reduce(
 			$forms,
 			function ( $acc, $form ) {
-				$acc[ $form->uid ] = $form->json->title;
+				$acc[ $form->uid ] = isset( $form->json->title ) && '' !== $form->json->title ? $form->json->title : $form->uid;
 				return $acc;
 			},
 			[

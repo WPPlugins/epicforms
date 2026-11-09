@@ -5,12 +5,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/../class-epicformbuilder-builder.php';
+require_once __DIR__ . '/class-epicformbuilder-builders-opaque.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-success-message.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-failure-message.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-processing-message.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-validation-message.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-announcement.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-notification.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-confirmation-email.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-redirect-after-submit.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-recaptcha.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-turnstile.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-hcaptcha.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-alert-telegram.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-alert-slack.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-alert-discord.php';
 
 class Epicformbuilder_Builders_Action implements Epicformbuilder_Builder {
 
@@ -24,6 +33,17 @@ class Epicformbuilder_Builders_Action implements Epicformbuilder_Builder {
 	/** @return Epicformbuilder_Models_Form_Json_Action */
 	public function get(): Epicformbuilder_Models_Form_Json_Part {
 		return $this->action;
+	}
+
+	/**
+	 * Add-ons' own settings on this action (since 1.2.0), sanitized.
+	 *
+	 * @param mixed $data Raw `addons` value from the form JSON.
+	 * @return $this
+	 */
+	public function with_addons( $data = [] ) {
+		$this->action->addons = Epicformbuilder_Builders_Opaque::addons( $data );
+		return $this;
 	}
 
 	/**

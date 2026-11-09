@@ -38,9 +38,7 @@ class Epicformbuilder_REST_Admin_Forms_Statistics_Controller extends Epicformbui
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Statistics::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Statistics::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 			true

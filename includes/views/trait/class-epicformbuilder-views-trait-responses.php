@@ -4,6 +4,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-spam-folder.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-action-log.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-files.php';
+
 /**
  * @property $submission_with_forms
  * @property $response
@@ -67,6 +72,11 @@ trait Epicformbuilder_Response_Trait {
 							$data['showRich'] = $fields[ $l->i ]->show_rich ?? true;
 						}
 
+						// Each uploaded file with the administrators' download link (since 1.2.0).
+						if ( Epicformbuilder_Models_Form_Json_Field::TYPE_FILE === $fields[ $l->i ]->component ) {
+							$data['value'] = Epicformbuilder_Services_Files::with_links( $value, (string) $submission->uid, (string) $l->i );
+						}
+
 						$acc[ $l->i ] = $data;
 						return $acc;
 					},
@@ -77,16 +87,32 @@ trait Epicformbuilder_Response_Trait {
 		);
 
 		return [
-			'uid'        => $submission->uid,
-			'form'       => [
+			'uid'         => $submission->uid,
+			'form'        => [
 				'id'          => $form->uid,
 				'title'       => $form->json->title,
 				'description' => $form->json->description,
 			],
-			'fields'     => $fields,
-			'blurred'    => false,
-			'createdUTC' => $submission->created_utc->getTimestamp(),
-			'viewedUTC'  => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
+			'fields'      => $fields,
+			'blurred'     => false,
+			'createdUTC'  => $submission->created_utc->getTimestamp(),
+			'viewedUTC'   => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
+			// Since 1.2.0: null in the inbox; reason, time and files warning in the spam folder.
+			'spam'        => Epicformbuilder_Services_Spam_Folder::describe( $submission ),
+			// Since 1.2.0: for an inbox entry whose captcha couldn't be checked, which provider.
+			'unchecked'   => null !== $submission->captcha_unchecked && ! $submission->is_spam()
+				? [
+					'provider' => $submission->captcha_unchecked,
+					'name'     => Epicformbuilder_Services_Captcha::name( $submission->captcha_unchecked ),
+				]
+				: null,
+			// Whether Mark as spam is offered: an inbox entry with no payment.
+			'canMarkSpam' => ! $submission->is_spam()
+				&& Epicformbuilder_Repositories_Submissions::spam_columns_exist()
+				&& ! Epicformbuilder_Services_Spam_Verdict::holds_payment( $submission, $form ),
+			// Since 1.2.0: what happened to each email (and add-on action), or
+			// null when nothing was recorded (entries from before 1.2.0).
+			'actionLog'   => Epicformbuilder_Services_Action_Log::describe( $submission ),
 		];
 	}
 

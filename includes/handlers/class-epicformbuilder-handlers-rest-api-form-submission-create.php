@@ -23,6 +23,9 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-submission-t
 require_once __DIR__ . '/../services/class-epicformbuilder-services-pending-values.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-submission-merge.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-rate-limit.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-spam-verdict.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-spam-folder.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-success-messages.php';
 
 /**
  * Handler for POST /epicforms/v1.0.0/form/{form}/submission.
@@ -156,6 +159,27 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 				return $submission;
 			}
 
+			// Suspected spam is stored, never refused: it goes to the spam
+			// folder and the visitor sees the same success as anyone else.
+			// Until the migration adding the spam columns has run there is
+			// no folder to put it in, so it goes to the inbox as before.
+			$spam_reason = Epicformbuilder_Repositories_Submissions::spam_columns_exist()
+				? Epicformbuilder_Services_Spam_Verdict::judge(
+					$submission,
+					$form,
+					[
+						'request' => $request,
+						'token'   => $token,
+						'pending' => $pending,
+					]
+				)
+				: null;
+
+			if ( null !== $spam_reason ) {
+				$submission->spam_utc    = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
+				$submission->spam_reason = $spam_reason;
+			}
+
 			$result = $submission_repository->upsert( $submission );
 
 			if ( $result ) {
@@ -214,8 +238,23 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 					}
 				}
 
+				if ( null !== $spam_reason ) {
+					// Instead of after_create, so notifications, integrations
+					// and statistics stay quiet until the owner says Not spam.
+					Epicformbuilder_Services_Spam_Folder::announce_spam( $submission, $form, $spam_reason );
+
+					// The same answer as any other submission: the visitor
+					// never learns about the spam folder.
+					return new WP_REST_Response( self::stored( $result, $submission, $form ) );
+				}
+
 				/**
 				 * Fires after successful submission creation.
+				 *
+				 * Does not fire for a submission that goes to the spam folder
+				 * (since 1.2.0; `epicforms_submission_marked_spam` fires
+				 * instead). It fires once, later, if the owner marks that
+				 * entry Not spam, with the latest published form.
 				 *
 				 * @since 1.0.0
 				 *
@@ -244,7 +283,7 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 				}
 			}
 
-			return new WP_REST_Response( [ 'result' => $result ] );
+			return new WP_REST_Response( $result ? self::stored( $result, $submission, $form ) : [ 'result' => $result ] );
 		} catch ( Throwable $e ) {
 			return new WP_Error(
 				'epicforms_rest_api_failure',
@@ -252,6 +291,27 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 				[ 'status' => 500 ]
 			);
 		}
+	}
+
+	/**
+	 * The answer to a stored submission: the result, and the form's success
+	 * messages with their `#tags` filled in (since 1.2.0). A message that
+	 * can't be rendered is left out; the browser then shows it as typed.
+	 *
+	 * @param mixed                             $result     Repository result.
+	 * @param Epicformbuilder_Models_Submission $submission The stored submission.
+	 * @param Epicformbuilder_Models_Form       $form       Its form.
+	 *
+	 * @return array
+	 */
+	private static function stored( $result, $submission, $form ): array {
+		try {
+			$messages = Epicformbuilder_Services_Success_Messages::render( $submission, $form );
+		} catch ( Throwable $e ) {
+			$messages = [];
+		}
+
+		return [ 'result' => $result ] + ( [] === $messages ? [] : [ 'messages' => $messages ] );
 	}
 
 	/**

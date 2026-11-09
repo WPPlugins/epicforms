@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/../class-epicformbuilder-rest-api-handler.php';
 /* Repositories. */
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-statistics.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-spam-verdict.php';
 
 /**
  * Handler for GET /epicforms/v1.0.0/public/config.
@@ -28,6 +29,8 @@ class Epicformbuilder_Handlers_REST_API_Public_Config implements Epicformbuilder
 			$output = [
 				'__NAMED_ROUTES__' => $routes,
 				'__MADE_BY__'      => (bool) get_option( 'epicforms_show_made_by', false ),
+				// Since 1.2.0: whether forms render the hidden honeypot field.
+				'__HONEYPOT__'     => Epicformbuilder_Services_Spam_Verdict::honeypot_enabled(),
 				'__PLUGINS__'      => Epicformbuilder_Services_Addons::get_active(),
 			];
 

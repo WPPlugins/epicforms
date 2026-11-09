@@ -50,9 +50,7 @@ class Epicformbuilder_REST_Admin_Form_Draft_Controller extends Epicformbuilder_R
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Get::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Get::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);
@@ -66,9 +64,7 @@ class Epicformbuilder_REST_Admin_Form_Draft_Controller extends Epicformbuilder_R
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Update::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Update::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 		);
@@ -82,9 +78,7 @@ class Epicformbuilder_REST_Admin_Form_Draft_Controller extends Epicformbuilder_R
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Publish::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Publish::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 		);
@@ -98,9 +92,7 @@ class Epicformbuilder_REST_Admin_Form_Draft_Controller extends Epicformbuilder_R
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Clone::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Form_Draft_Clone::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],
 		);

@@ -10,6 +10,7 @@ require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-expo
 require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
 require_once __DIR__ . '/../factories/class-epicformbuilder-factories-submission.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-submission-merge.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-files.php';
 
 /**
  * Erases the personal data EpicForms holds for one email address.
@@ -314,14 +315,17 @@ class Epicformbuilder_Privacy_Eraser {
 				}
 
 				if ( Epicformbuilder_Privacy_Classifier::CATEGORY_FILE === $category && ! empty( $json[ $field->id ] ) ) {
-					// Core has no bucket credentials -- only the storage
-					// addons do -- so the stored object itself is never
-					// deleted here. Record it so the caller is told the
-					// truth (spec 5.4) instead of a clean erasure that
-					// isn't one.
-					$retained_field_ids[] = $field->id;
-					$names                = self::file_names( $json[ $field->id ] );
-					$retained_names       = array_merge( $retained_names, [] !== $names ? $names : [ $field->label ] );
+					// The files themselves are deleted through the storage
+					// backend that holds each one (since 1.2.0). What can't be
+					// deleted (a backend whose add-on is off, a failed call) is
+					// reported, so the caller is told the truth (spec 5.4)
+					// instead of a clean erasure that isn't one.
+					$left = Epicformbuilder_Services_Files::delete_field_files( $submission->json, (string) $field->id );
+
+					if ( [] !== $left ) {
+						$retained_field_ids[] = $field->id;
+						$retained_names       = array_merge( $retained_names, $left );
+					}
 				}
 
 				$json[ $field->id ] = Epicformbuilder_Privacy_Classifier::anonymize(
@@ -351,7 +355,7 @@ class Epicformbuilder_Privacy_Eraser {
 			$outcome['items_retained'] = true;
 			$outcome['messages'][]     = sprintf(
 				/* translators: 1: submission identifier, 2: comma-separated file names. */
-				__( 'Epic Forms could not delete the uploaded file(s) in submission %1$s from storage: %2$s. Delete them from the storage bucket, or with a storage addon.', 'epicforms' ),
+				__( 'Epic Forms could not delete these uploaded files of submission %1$s: %2$s. Delete them from the storage they were saved to.', 'epicforms' ),
 				$submission->uid,
 				implode( ', ', array_unique( $retained_names ) )
 			);
@@ -416,42 +420,5 @@ class Epicformbuilder_Privacy_Eraser {
 		$filtered['stamped'] = true;
 
 		return wp_parse_args( $filtered, $outcome );
-	}
-
-	/**
-	 * Best-effort display names for a CATEGORY_FILE field's value, for the
-	 * retained-file message only.
-	 *
-	 * Accepts either shape a file field's value takes in this plugin: a
-	 * single item (`[ 'url' => ..., 'name' => ... ]`, as a SINGLE-type
-	 * upload component would store it) or a list of them (as every
-	 * shipping S3/R2/GCS field does, since they are all MULTI). Never
-	 * throws on an unrecognised shape -- an unhelpful message is a much
-	 * smaller problem than an eraser that fatals on odd data.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed $value Field value as stored.
-	 *
-	 * @return string[] Names, best-effort.
-	 */
-	private static function file_names( $value ): array {
-		if ( is_array( $value ) && ( isset( $value['url'] ) || isset( $value['name'] ) ) ) {
-			$value = [ $value ];
-		}
-
-		if ( ! is_array( $value ) ) {
-			return [];
-		}
-
-		$names = [];
-
-		foreach ( $value as $item ) {
-			if ( is_array( $item ) && ( ! empty( $item['name'] ) || ! empty( $item['url'] ) ) ) {
-				$names[] = (string) ( $item['name'] ?? $item['url'] );
-			}
-		}
-
-		return $names;
 	}
 }

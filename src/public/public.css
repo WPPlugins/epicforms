@@ -86,6 +86,23 @@
     --block-shadow: none;
     --block-background-color: transparent;
     --block-border-color: #000000;
+
+    /*
+     * Optional: each use falls back to the look above. "initial" drops a
+     * value inherited from the page (Elementor's containers set --row-gap
+     * and --column-gap, for one), so only a value set on the form counts.
+     */
+    --row-gap: initial;
+    --column-gap: initial;
+    --button-align: initial;
+    --title-text-color: initial;
+    --subtitle-text-color: initial;
+    --success-text-color: initial;
+    --message-background-color: initial;
+    --input-focus-border-color: initial;
+    --input-focus-background-color: initial;
+    --input-error-border-color: initial;
+    --input-error-background-color: initial;
 }
 
 .epicforms {
@@ -135,7 +152,10 @@
     }
 
     form {
-        @apply grid grid-cols-12 gap-6 p-4;
+        @apply grid grid-cols-12 p-4;
+        row-gap: var(--row-gap, 1.5rem);
+        /* A 12-column grid has 11 gaps: capped so they never push a row past the form. */
+        column-gap: min(var(--column-gap, 1.5rem), 100% / 12);
     }
 
     .required {
@@ -304,7 +324,7 @@
 
     /* END REACT SELECT v3 CSS */
 
-    /* HINT */
+    /* FIELD, HINT AND ERROR */
 
     form {
         input[type="text"],
@@ -312,20 +332,24 @@
             @apply w-full border px-3 py-2 focus:outline-none;
         }
 
-        > div {
-            > p {
-                /* @TODO: remove color in favour of theme. */
-                @apply block text-sm text-gray-500 mt-2 mb-0;
-            }
-
-            > p.field-error {
-                @apply mt-2;
-                font-weight: 500;
-            }
+        input[type="submit"] {
+            padding-inline: 1.5rem;
         }
     }
 
-    /* END HINT */
+    /* Classes, not "form > div > p": every field sits in a step wrapper. */
+    .epicforms-hint,
+    .field-error {
+        display: block;
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+    }
+
+    .field-error {
+        font-weight: 500;
+    }
+
+    /* END FIELD, HINT AND ERROR */
 
     /* PARAGRAPH */
 
@@ -829,27 +853,24 @@
 
         /* LABEL, HINT & ERROR */
 
-        > div {
-            > h2,
-            > h3,
-            > label {
-                color: var(--label-text-color);
-                font-size: var(--label-size);
-            }
+        .epicforms-label {
+            color: var(--label-text-color);
+            font-size: var(--label-size);
+        }
 
-            label > span,
-            label > div > span {
-                color: var(--label-text-color);
-            }
+        label > span,
+        label > div > span {
+            color: var(--label-text-color);
+        }
 
-            > p {
-                color: var(--hint-text-color);
-                font-size: var(--hint-size);
+        .epicforms-hint,
+        .field-error {
+            color: var(--hint-text-color);
+            font-size: var(--hint-size);
+        }
 
-                &.field-error {
-                    color: var(--error-text-color);
-                }
-            }
+        .field-error {
+            color: var(--error-text-color);
         }
 
         /* END LABEL, HINT & ERROR */
@@ -872,6 +893,22 @@
             color: var(--input-placeholder-color);
         }
 
+        /* FOCUS AND ERROR STATES (unset: the field keeps its normal look) */
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--input-focus-border-color, var(--input-border-color));
+            background-color: var(--input-focus-background-color, var(--input-background-color));
+        }
+
+        div:has(> .field-error) input[type="text"],
+        div:has(> .field-error) textarea {
+            border-color: var(--input-error-border-color, var(--input-border-color));
+            background-color: var(--input-error-background-color, var(--input-background-color));
+        }
+
+        /* END FOCUS AND ERROR STATES */
+
         input[type="submit"],
         input[type="button"],
         .btn {
@@ -888,6 +925,7 @@
 
         .Title {
             > h2 {
+                color: var(--title-text-color, var(--label-text-color));
                 font-size: var(--title-size);
             }
         }
@@ -898,6 +936,7 @@
 
         .Subtitle {
             > h3 {
+                color: var(--subtitle-text-color, var(--label-text-color));
                 font-size: var(--subtitle-size);
             }
 
@@ -930,6 +969,11 @@
                 border-color: var(--input-border-color);
                 border-radius: var(--input-border-radius);
                 background-color: var(--input-background-color);
+
+                &:focus-within {
+                    border-color: var(--input-focus-border-color, var(--input-border-color));
+                    background-color: var(--input-focus-background-color, var(--input-background-color));
+                }
 
                 .ql-toolbar {
                     border-bottom-color: var(--input-border-color);
@@ -984,6 +1028,11 @@
                     }
                 }
             }
+        }
+
+        .Paragraph:has(> .field-error) > div {
+            border-color: var(--input-error-border-color, var(--input-border-color));
+            background-color: var(--input-error-background-color, var(--input-background-color));
         }
 
         /* END PARAGRAPH */
@@ -1121,6 +1170,11 @@
                     border-color: var(--input-border-color);
                     border-radius: var(--input-border-radius);
 
+                    &.tw-select__control--is-focused {
+                        border-color: var(--input-focus-border-color, var(--input-border-color));
+                        background-color: var(--input-focus-background-color, var(--input-background-color));
+                    }
+
                     .tw-select__value-container {
                         .tw-select__single-value {
                             color: var(--input-text-color);
@@ -1170,6 +1224,14 @@
                         }
                     }
                 }
+            }
+        }
+
+        .Select:has(> .field-error),
+        .Country:has(> .field-error) {
+            .tw-select .tw-select__control {
+                border-color: var(--input-error-border-color, var(--input-border-color));
+                background-color: var(--input-error-background-color, var(--input-background-color));
             }
         }
 
@@ -1322,6 +1384,10 @@
             }
         }
 
+        .Submit {
+            align-items: var(--button-align, stretch);
+        }
+
         /* END SUBMIT */
 
         /* SUCCESS/FAILURE/PROCESSING MESSAGE */
@@ -1329,11 +1395,17 @@
         div.ProcessingMessage,
         div.SuccessMessage,
         div.FailureMessage {
-            background-color: color-mix(in srgb, var(--block-background-color) 90%, black);
+            background-color: var(--message-background-color, color-mix(in srgb, var(--block-background-color) 90%, black));
 
             > span {
                 font-size: var(--font-size);
-                color: var(--label-color);
+                color: var(--label-text-color);
+            }
+        }
+
+        div.SuccessMessage {
+            > span {
+                color: var(--success-text-color, var(--label-text-color));
             }
         }
 
@@ -1350,6 +1422,15 @@
 /* END COLOR THEME */
 
 /* INTEGRATIONS */
+
+/* ELEMENTOR EDITOR */
+/* The form renders a moment after Elementor draws the widget; with no height
+   then, Elementor marks the widget empty and greys it out for good. */
+.elementor-editor-active .epicforms:empty {
+    min-height: 40px;
+}
+
+/* END ELEMENTOR EDITOR */
 
 /* GUTENBERG EDITOR */
 .epicforms-gutenberg-editor-overlay {
@@ -1419,3 +1500,14 @@
    their own stylesheet. */
 .ef-button-stack > * { display: block; width: 100%; }
 .ef-button-stack > * + * { margin-top: 0.75rem; }
+
+/* CAPTCHA (Turnstile, hCaptcha) and its "Please complete the check" prompt */
+.epicforms-captcha {
+    margin: 4px 0 12px;
+}
+
+.epicforms-captcha__prompt {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--label-text-color, #000);
+}

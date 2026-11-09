@@ -31,6 +31,8 @@ class ConfigurationLoader {
       __NAMED_ROUTES__: data.__NAMED_ROUTES__,
       __ROUTER__: new Router(data.__NAMED_ROUTES__),
       __PLUGINS__: data.__PLUGINS__,
+      __FILE_STORAGES__: data.__FILE_STORAGES__ ?? [],
+      __MAX_UPLOAD__: data.__MAX_UPLOAD__ ?? 0,
       __REACTHOOKFORM__: ReactHookForm,
       __REACTREDUX__: ReactRedux,
       __COMPONENTS__: { Label, Hint, Error },
@@ -45,6 +47,7 @@ class ConfigurationLoader {
     window.__EPICFORMBUILDER__ = Object.freeze( {
       ...window.__EPICFORMBUILDER__,
       __MADE_BY__: data.__MADE_BY__,
+      __HONEYPOT__: data.__HONEYPOT__,
       __NAMED_ROUTES__: data.__NAMED_ROUTES__,
       __ROUTER__: new Router( data.__NAMED_ROUTES__ ),
       __PLUGINS__: data.__PLUGINS__,

@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-epicformbuilder-services-files.php';
 require_once __DIR__ . '/../models/class-epicformbuilder-models-submission-traits.php';
 
 /**
@@ -15,7 +16,7 @@ require_once __DIR__ . '/../models/class-epicformbuilder-models-submission-trait
  * a resolved mention becomes.
  *
  * Free-core field types (Text, Email, Phone, Paragraph, the name/address
- * fields, Checkbox/Select/Radio, Confirm, Date/Time, FreeText) are rendered
+ * fields, Checkbox/Select/Radio, Consent, Date/Time, FreeText) are rendered
  * directly, mirroring what the paid `epicforms-notification` add-on's
  * `Epicformbuilder_Services_Tags_Premium::regular()` already does for those
  * same types (a free site never has that class loaded, so this cannot call
@@ -59,11 +60,12 @@ class Epicformbuilder_Services_Tag_Values {
 		Epicformbuilder_Models_Form_Json_Field::TYPE_CHECKBOX,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_SELECT,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_RADIO,
-		Epicformbuilder_Models_Form_Json_Field::TYPE_CONFIRM,
+		Epicformbuilder_Models_Form_Json_Field::TYPE_CONSENT,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_DATE,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_TIME,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_FREE_TEXT,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_HIDDEN,
+		Epicformbuilder_Models_Form_Json_Field::TYPE_FILE,
 	];
 
 	/**
@@ -216,13 +218,14 @@ class Epicformbuilder_Services_Tag_Values {
 
 	/**
 	 * Builds one field's plain-array representation: its definition plus its
-	 * submitted value.
+	 * submitted value. Public since 1.2.0 (the instant alerts render answers
+	 * of fields without a tag too).
 	 *
 	 * @param Epicformbuilder_Models_Form_Json_Field $field Field definition.
 	 * @param Epicformbuilder_Models_Submission      $submission Submission to read the value from.
 	 * @return array
 	 */
-	private function field_data( Epicformbuilder_Models_Form_Json_Field $field, Epicformbuilder_Models_Submission $submission ): array {
+	public function field_data( Epicformbuilder_Models_Form_Json_Field $field, Epicformbuilder_Models_Submission $submission ): array {
 		$data = [
 			'id'        => $field->id,
 			'component' => $field->component,
@@ -248,6 +251,11 @@ class Epicformbuilder_Services_Tag_Values {
 			$data['showRich'] = $field->show_rich;
 		}
 
+		// A File field's links need the submission (since 1.2.0).
+		if ( Epicformbuilder_Models_Form_Json_Field::TYPE_FILE === $field->component ) {
+			$data['submission'] = (string) $submission->uid;
+		}
+
 		return $data;
 	}
 
@@ -271,8 +279,8 @@ class Epicformbuilder_Services_Tag_Values {
 				$rich = $field['showRich'] ?? true;
 				return $rich ? (string) $value : esc_html( (string) $value );
 
-			case Epicformbuilder_Models_Form_Json_Field::TYPE_CONFIRM:
-				// The add-on does not special-case Confirm at all (it falls
+			case Epicformbuilder_Models_Form_Json_Field::TYPE_CONSENT:
+				// The add-on does not special-case Consent at all (it falls
 				// through to its default: array/scalar passthrough), which
 				// would print the raw PHP boolean ("1"/""). The brief leaves
 				// this to our judgement ("yes/no ... or checked/unchecked");
@@ -283,6 +291,10 @@ class Epicformbuilder_Services_Tag_Values {
 
 			case Epicformbuilder_Models_Form_Json_Field::TYPE_DATE:
 				return $this->render_date( $field, $value );
+
+			case Epicformbuilder_Models_Form_Json_Field::TYPE_FILE:
+				// Each file's name, linked to the administrators' download.
+				return Epicformbuilder_Services_Files::email_html( $value, (string) ( $field['submission'] ?? '' ), (string) $field['id'] );
 
 			case Epicformbuilder_Models_Form_Json_Field::TYPE_TIME:
 				return $this->render_time( $field, $value );
@@ -417,7 +429,7 @@ class Epicformbuilder_Services_Tag_Values {
 	 *
 	 * Deliberately narrower than `empty()`: a legitimate answer of `"0"` or
 	 * `0` (a text/number field) is not blank, and `false` (an explicitly
-	 * unchecked Confirm) is handled by its own case, not treated as blank.
+	 * unchecked Consent) is handled by its own case, not treated as blank.
 	 *
 	 * @param mixed $value Value to check.
 	 * @return bool

@@ -20,8 +20,13 @@ import usePlugins from '@epicformbuilder/common/hooks/Plugins'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import { buildFormContext } from './formContext'
 import { runBeforeSubmit } from './runBeforeSubmit'
+import { runAfterSuccess } from './runAfterSuccess'
+import { conversionTracker } from './tracking'
 import { stepCount, isLastStep, pinnedParts, firstErrorLocation } from './steps'
 import { stripHidden, useHidden } from './hidden'
+import { Honeypot, honeypotEnabled, honeypotHeaders } from './honeypot'
+import { coreCaptcha, createCaptcha, runCaptcha } from './captcha'
+import CaptchaWidget from './captcha/Widget'
 
 const NONE = new Set()
 
@@ -50,6 +55,9 @@ export const getFormDefaults = form => form.steps.reduce((acc, s) => s.fields.re
           || ( 0 < f.placeholder.length && '' )
           || ''*/
       acc[f.id] = ''
+      break;
+    case 'File':
+      acc[f.id] = []
       break;
     case 'Select':
       acc[f.id] = 0 < f.defaults.length
@@ -84,7 +92,9 @@ function MadeBy() {
 
 export default function Form ({ form, submissionToken: initialSubmissionToken }) {
 
-  /* used for bot lock in case reCaptcha will not pass the threshold set */
+  /* The bot-lock screen an add-on's beforeSubmit may show (PublicPart
+     contract). Core's own captchas never show it: suspected spam is filed in
+     the spam folder, and the visitor sees the normal success message. */
   const [lock, setLock] = useState({ show: false, score: 0.0, threshold: 0.0 })
   const dispatch = useDispatch()
   const sendStatus = useSelector(store => store.sending)
@@ -102,6 +112,24 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
      can cancel it before it clears a message that is no longer the one it was
      scheduled for. */
   const dismissTimer = useRef(null)
+
+  /* The spam honeypot (see ./honeypot): read once, on submit. */
+  const honeypot = useRef(null)
+  const withHoneypot = useMemo( () => honeypotEnabled(), [] )
+
+  /* The captcha core checks on this form, if any (see ./captcha). */
+  const captcha = useMemo( () => {
+    const action = coreCaptcha( form )
+    return action ? createCaptcha( action ) : null
+  }, [] )
+  const captchaRunning = useRef( false )
+  const lastToken = useRef( submissionToken )
+  useEffect( () => {
+    /* A new submission (after a success, or a refreshed session) needs a
+       fresh captcha token: the provider accepts each one once. */
+    if ( captcha && submissionToken !== lastToken.current ) captcha.reset()
+    lastToken.current = submissionToken
+  }, [ submissionToken ] )
   useEffect(() => () => { if ( dismissTimer.current ) clearTimeout( dismissTimer.current ) }, [])
 
   /* Only worth padding the request when there is a processing message to read. */
@@ -129,9 +157,18 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
      actions (messages, redirects) apply to this submission. */
   const [submittedHidden, setSubmittedHidden] = useState(NONE)
 
+  /* Conversion tracking: what was sent with which token (answers stay here,
+     only an add-on's payment amount is read from them), and a tracker that
+     announces each token's success once. */
+  const formElement = useRef(null)
+  const sent = useRef({ token: null, values: {} })
+  const [track] = useState(() => conversionTracker())
+
   const submitHandler = async (data) => {
     // Prevent duplicate submission if request is already in progress or succeeded
     if ([SUCCEEDED, IN_PROGRESS].includes(sendStatus)) return;
+    // ...or while it waits for the visitor to complete the captcha.
+    if (captchaRunning.current) return;
 
     // A new submission is starting; cancel any pending message-dismiss timer so
     // it cannot later clear this new submission's own message.
@@ -148,11 +185,23 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
       }
     }
 
+    /* Core's captcha first, so the visitor completes the check before any
+       add-on step. It runs whatever an add-on hides: the server checks it
+       for every submission. */
+    captchaRunning.current = true
+    try {
+      await runCaptcha( captcha, submissionToken )
+    } finally {
+      captchaRunning.current = false
+    }
+
     await runBeforeSubmit( form, plugins, setLock, { submissionToken }, hidden )
+
+    sent.current = { token: submissionToken, values: prepared }
 
     // Main API submission
     try {
-      await dispatch(send(form.id, submissionToken, prepared, processingFloorMs));
+      await dispatch(send(form.id, submissionToken, prepared, processingFloorMs, honeypotHeaders(honeypot.current)));
       return true;
     } catch (err) {
       // Re-throw to let RHF know submission failed
@@ -186,7 +235,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
              message so the visitor reloads manually and re-uploads. */
           const uploadFieldIds = form.steps
             .flatMap(s => s.fields)
-            .filter(f => PluginsLoader.getPlugin(f.component)?.recordsPendingValues)
+            .filter(f => 'File' === f.component || PluginsLoader.getPlugin(f.component)?.recordsPendingValues)
             .map(f => f.id)
 
           const hasUploadedValue = uploadFieldIds
@@ -206,9 +255,11 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
 
       case SUCCEEDED:
         try {
-          const handled = form.actions
-            .filter(a => a.active && ! submittedHidden.has(a.id))
-            .some(a => plugins.getPlugin(a.component)?.afterSuccess?.(form, a) === true)
+          /* Before any Redirect, which waits for it (bounded). The browser
+             can't know the server's spam verdict, so this fires for every
+             submission the server accepted. */
+          const tracked = track(sent.current.token, form, formElement.current, sent.current.values, plugins)
+          const handled = runAfterSuccess(form, plugins, submittedHidden, { tracked })
 
           if (!handled) {
             /* A spent token can't be reused, so the next submission needs its
@@ -313,6 +364,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
 
       <FormProvider { ...formContext }>
         <form
+          ref={ formElement }
           action="#"
           method="POST"
           onSubmit={ e => isLastStep( step, count )
@@ -327,6 +379,10 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
             <div key={ `step-${ i }` } data-epicforms-step={ i } style={ { display: i === step ? 'contents' : 'none' } }>
               { nodes.filter( node => ! hidden.has( node.key ) ) }
             </div> ) }
+
+          { captcha && <CaptchaWidget captcha={ captcha } visible={ isLastStep( step, count ) }/> }
+
+          { withHoneypot && <Honeypot ref={ honeypot }/> }
 
           { footers.map( ({ key, item, Component }) =>
             <div key={ `f-${ key }` } className="col-span-12"><Component item={ item } form={ form }/></div> ) }

@@ -1,0 +1,97 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+/**
+ * REST API: Epicformbuilder_Handlers_REST_API_Captcha_Verify class
+ *
+ * @package Epicformbuilder\REST_API
+ */
+
+require_once __DIR__ . '/../class-epicformbuilder-rest-api-handler.php';
+require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
+require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-submission-token.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-rate-limit.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-logger.php';
+
+/**
+ * Handler for POST /epicforms/v1.0.0/public/captcha/verify.
+ *
+ * Public: the visitor's browser calls it right before submitting a form with
+ * a captcha. What binds a call to one form load is the signed submission
+ * token in the `X-Epicforms-Submission` header, whose UID is also the UID
+ * the submission gets. The result is recorded for the spam verdict and is
+ * never shown to the visitor, so the answer only says it was recorded.
+ *
+ * @since 1.2.0
+ */
+class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilder_REST_API_Handler {
+
+	/**
+	 * Checks the visitor's captcha token and records the result.
+	 *
+	 * @param WP_REST_Request $request JSON `{ token }` plus the `X-Epicforms-Submission` header.
+	 *
+	 * @return WP_Error|WP_REST_Response
+	 */
+	public static function callback( WP_REST_Request $request ) {
+		// Throttle scripted calls before any work and before any provider is
+		// called; counted before the token so token-less floods count too.
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		if ( Epicformbuilder_Services_Rate_Limit::exceeded( 'captcha:' . $ip, Epicformbuilder_Services_Captcha::RATE_LIMIT, MINUTE_IN_SECONDS ) ) {
+			return new WP_Error( 'epicforms_rate_limited', __( 'Too many attempts. Please wait a minute and try again.', 'epicforms' ), [ 'status' => 429 ] );
+		}
+
+		$token = Epicformbuilder_Services_Submission_Token::verify( (string) $request->get_header( 'X-Epicforms-Submission' ) );
+
+		if ( null === $token ) {
+			return new WP_Error(
+				'epicforms_invalid_submission_token',
+				__( 'This form session has expired. Please reload the page and try again.', 'epicforms' ),
+				[ 'status' => 401 ]
+			);
+		}
+
+		try {
+			$form   = ( new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() ) )->get( $token->form_uid );
+			$action = $form instanceof Epicformbuilder_Models_Form && empty( $form->is_deleted )
+				? Epicformbuilder_Services_Captcha::form_action( $form )
+				: null;
+
+			if ( null === $action ) {
+				return new WP_Error(
+					'epicforms_captcha_not_configured',
+					__( 'This form has no spam protection check.', 'epicforms' ),
+					[ 'status' => 400 ]
+				);
+			}
+
+			$captcha = $request->get_param( 'token' );
+
+			Epicformbuilder_Services_Captcha::verify( $action, $token->uid, is_string( $captcha ) ? trim( $captcha ) : '', $ip );
+
+			return new WP_REST_Response( [ 'recorded' => true ] );
+		} catch ( Throwable $e ) {
+			// Nothing recorded: the verdict sees no record, as for a blocked script.
+			Epicformbuilder_Services_Logger::log(
+				sprintf( 'Captcha verification failed for submission %1$s: %2$s', $token->uid, $e->getMessage() ),
+				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			);
+
+			return new WP_Error( 'epicforms_rest_api_failure', __( 'The spam protection check could not be recorded.', 'epicforms' ), [ 'status' => 500 ] );
+		}
+	}
+
+	/**
+	 * Returns the endpoint's JSON schema.
+	 *
+	 * @return array
+	 */
+	public static function schema(): array {
+		return [];
+	}
+}

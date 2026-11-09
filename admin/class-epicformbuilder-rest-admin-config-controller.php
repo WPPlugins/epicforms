@@ -41,9 +41,7 @@ class Epicformbuilder_REST_Admin_Config_Controller extends Epicformbuilder_REST_
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Admin_Config::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Admin_Config::class, 'schema' ],
-					'permission_callback' => static function () {
-						return current_user_can( 'manage_options' );
-					},
+					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]
 		);

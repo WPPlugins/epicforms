@@ -48,7 +48,7 @@ export default function SuccessMessage ({ id, label, message }) {
               onChange={ onChange(id, 'message') }
             />
             <div className="component-settings__description">
-              Usually, a placeholder is a sample of what kind of input you expect.
+              Shown after a successful submission. Type a field&apos;s #tag to include its answer (a payment&apos;s tag shows the amount paid), or #submission for every answer.
             </div>
           </div>
         </div>

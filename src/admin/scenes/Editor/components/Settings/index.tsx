@@ -13,7 +13,7 @@ import Paragraph          from '@epicformbuilder/admin/editor/components/Paragra
 import Checkbox           from '@epicformbuilder/admin/editor/components/Checkbox/Settings'
 import Radio              from '@epicformbuilder/admin/editor/components/Radio/Settings'
 import Select             from '@epicformbuilder/admin/editor/components/Select/Settings'
-import Confirm            from '@epicformbuilder/admin/editor/components/Confirm/Settings'
+import Consent            from '@epicformbuilder/admin/editor/components/Consent/Settings'
 import Submit             from '@epicformbuilder/admin/editor/components/Submit/Settings'
 import Date               from '@epicformbuilder/admin/editor/components/Date/Settings'
 import Time               from '@epicformbuilder/admin/editor/components/Time/Settings'
@@ -26,12 +26,17 @@ import Country            from '@epicformbuilder/admin/editor/components/Country
 import State              from '@epicformbuilder/admin/editor/components/State/Settings'
 import City               from '@epicformbuilder/admin/editor/components/City/Settings'
 import PostCode           from '@epicformbuilder/admin/editor/components/PostCode/Settings'
+import File               from '@epicformbuilder/admin/editor/components/File/Settings'
 
 // Action Settings
 import SuccessMessage     from '@epicformbuilder/admin/editor/components/SuccessMessage/Settings'
 import FailureMessage     from '@epicformbuilder/admin/editor/components/FailureMessage/Settings'
 import ProcessingMessage  from '@epicformbuilder/admin/editor/components/ProcessingMessage/Settings'
 import Notification       from '@epicformbuilder/admin/editor/components/Notification/Settings'
+import ConfirmationEmail  from '@epicformbuilder/admin/editor/components/ConfirmationEmail/Settings'
+import Redirect           from '@epicformbuilder/admin/editor/components/Redirect/Settings'
+import Captcha            from '@epicformbuilder/admin/editor/components/Captcha/Settings'
+import Alert              from '@epicformbuilder/admin/editor/components/Alert/Settings'
 
 import CloseSVG from '@epicformbuilder/admin/images/close.svg?react'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
@@ -42,26 +47,45 @@ import { AddonComponentSettings } from '../../../../components/AddonSlots'
 import MissingAddonSettings from '@epicformbuilder/admin/editor/components/MissingAddon/Settings'
 
 // Core components only. Add-on settings come from the add-on registry.
+// Consent is stored as the `Confirm` component (its name before 1.2.0): saved
+// forms and submissions carry that key, so it stays the key here.
 const map: Record<string, any> = {
   // Field Settings
   Title, Subtitle, Blank, FreeText,
-  Text, Email, Phone, Paragraph, Checkbox, Radio, Select, Confirm, Submit,
+  Text, Email, Phone, Paragraph, Checkbox, Radio, Select, Confirm: Consent, Submit,
   Date, Time,
   FullName, FirstName, LastName, Address1, Address2, Country, State, City, PostCode,
+  File,
 
   // Action Settings
   SuccessMessage, FailureMessage, ProcessingMessage,
   Notification,
+  Autoresponder: ConfirmationEmail,
+  Redirect,
+  Turnstile: Captcha, HCaptcha: Captcha, ReCaptchaV3: Captcha,
+  Telegram: Alert, Slack: Alert, Discord: Alert,
 }
 
 const label: Record<string, string> = {
+  Confirm: 'Consent',
   FullName: 'Full Name',
   PostCode: 'Post Code',
   FreeText: 'Free Text',
+  File: 'File Upload',
 
   ProcessingMessage: 'Message',
   FailureMessage: 'Message',
   SuccessMessage: 'Message',
+
+  Autoresponder: 'Confirmation email',
+
+  Turnstile: 'Cloudflare Turnstile',
+  HCaptcha: 'hCaptcha',
+  ReCaptchaV3: 'reCAPTCHA v3',
+
+  Telegram: 'Telegram alert',
+  Slack: 'Slack alert',
+  Discord: 'Discord alert',
 }
 
 const getComponent = ( name: string ) =>

@@ -75,6 +75,8 @@ function epicforms_uninstall_delete_options() {
 		'epic_forms_user_info',
 		'epicforms_submission_token_secret',
 		'epicforms_db_version',
+		'epicforms_action_failures',
+		'epicforms_captcha_alert',
 	];
 
 	foreach ( $options as $option ) {
@@ -85,6 +87,8 @@ function epicforms_uninstall_delete_options() {
 		'epic_forms_code_verifier',
 		'epic_forms_connection_valid',
 		'epic_forms_oauth_state',
+		'epicforms_captcha_providers',
+		'epicforms_alert_providers',
 	];
 
 	foreach ( $transients as $transient ) {

@@ -7,19 +7,21 @@ import Regular from './components/Regular'
 import Date from './components/Date'
 import Time from './components/Time'
 import Email from './components/Email'
-import Confirm from './components/Confirm'
+import Consent from './components/Consent'
 import Checkbox from './components/Checkbox'
 import Paragraph from './components/Paragraph'
+import File from './components/File'
 
 export default function Body ({ blurred, fields, response }) {
 
   const map = {
     Email: (id, params) => <Email key={id} {...params} />,
     Checkbox: (id, params) => <Checkbox key={id} {...params} />,
-    Confirm: (id, params) => <Confirm key={id} {...params} />,
+    Confirm: (id, params) => <Consent key={id} {...params} />,
     Paragraph: (id, params) => <Paragraph key={id} {...params} />,
     Date: (id, params) => <Date key={id} {...params} />,
     Time: (id, params) => <Time key={id} {...params} />,
+    File: (id, params) => <File key={id} {...params} />,
   }
 
   return (

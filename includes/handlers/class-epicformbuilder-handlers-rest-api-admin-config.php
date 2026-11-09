@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/../class-epicformbuilder-rest-api-handler.php';
 /* Repositories. */
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-statistics.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-file-storage.php';
 
 /**
  * Epicformbuilder_Handlers_REST_API_Admin_Config
@@ -27,8 +28,8 @@ class Epicformbuilder_Handlers_REST_API_Admin_Config implements Epicformbuilder_
 			$routes = apply_filters( 'epicforms_routes', [] );
 
 			$output = [
-				'__NAMED_ROUTES__' => $routes,
-				'__USER__'         => [
+				'__NAMED_ROUTES__'  => $routes,
+				'__USER__'          => [
 					'settings'     => array(
 						'timezone' => wp_timezone()->getName(),
 					),
@@ -41,10 +42,14 @@ class Epicformbuilder_Handlers_REST_API_Admin_Config implements Epicformbuilder_
 						home_url( '/' )
 					),
 				],
-				'__WP_SETTINGS__'  => [
+				'__WP_SETTINGS__'   => [
 					'permalink_structure' => get_option( 'permalink_structure' ),
 				],
-				'__PLUGINS__'      => Epicformbuilder_Services_Addons::get_active(),
+				'__PLUGINS__'       => Epicformbuilder_Services_Addons::get_active(),
+				// Since 1.2.0: the File field's Storage choices, and the largest
+				// upload this server accepts (bytes).
+				'__FILE_STORAGES__' => Epicformbuilder_Services_File_Storage::choices(),
+				'__MAX_UPLOAD__'    => (int) wp_max_upload_size(),
 			];
 
 			return new WP_REST_Response( $output );

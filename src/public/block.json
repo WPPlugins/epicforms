@@ -10,7 +10,7 @@
   "supports": {
     "html": false
   },
-  "keywords": [ "epic", "form", "forms", "contact", "lead" ],
+  "keywords": [ "epic", "form", "forms", "contact", "lead", "redirect", "thank you page", "captcha", "recaptcha", "spam protection", "file upload", "upload", "attachment" ],
   "textdomain": "epicforms",
   "attributes": {
     "id": { "type": "string", "default": "" },

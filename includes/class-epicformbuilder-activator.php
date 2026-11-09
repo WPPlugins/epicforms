@@ -68,6 +68,7 @@ class Epicformbuilder_Activator {
 
 	private static function process_activation( $wpdb ) {
 		/* Create Plugin Database Tables */
+		self::create_table_action_log( $wpdb );
 		self::create_table_exports( $wpdb );
 		self::create_table_form_drafts( $wpdb );
 		self::create_table_forms( $wpdb );
@@ -78,12 +79,56 @@ class Epicformbuilder_Activator {
 		/* Prefill Database With Default Data */
 		self::insert_default_data( $wpdb );
 
+		// The email failure notice's option, autoloaded (since 1.2.0).
+		add_option(
+			'epicforms_action_failures',
+			[
+				'rows'   => [],
+				'latest' => null,
+			],
+			'',
+			true
+		);
+
 		// A fresh install already has the current schema, so the history that
 		// produced it must be recorded as done rather than replayed — at best
 		// wasted work, at worst destructive.
 		Epicformbuilder_Migrations_Runner::stamp_all();
 
 		self::prepare_uploads_directory();
+	}
+
+	/**
+	 * What last happened to each form action of each submission: an email
+	 * sent, failed or skipped, an add-on's webhook or alert result. One row
+	 * per submission and action; no recipient addresses.
+	 *
+	 * Upgraded sites get it from
+	 * Epicformbuilder_Migrations_20261108150000_Add_Action_Log_Table.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
+	 * @return void
+	 */
+	private static function create_table_action_log( $wpdb ) {
+		$table_name      = $wpdb->prefix . Epicformbuilder_Tables::ACTION_LOG;
+		$charset_collate = $wpdb->get_charset_collate();
+		$sql             = "
+			CREATE TABLE {$table_name} (
+				submission_uid varchar(40) NOT NULL DEFAULT '',
+				action_id varchar(64) NOT NULL DEFAULT '',
+				component varchar(64) NOT NULL DEFAULT '',
+				status varchar(32) NOT NULL DEFAULT '',
+				reason text,
+				attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+				last_attempt_utc datetime NOT NULL,
+			PRIMARY KEY  (submission_uid,action_id),
+			KEY status (status)
+			) ENGINE=InnoDB {$charset_collate};
+		";
+		dbDelta( $sql );
 	}
 
 	/**
@@ -214,11 +259,15 @@ class Epicformbuilder_Activator {
 				is_deleted tinyint(1) NOT NULL DEFAULT 0,
 				viewed_utc datetime DEFAULT NULL,
 				anonymized_utc datetime DEFAULT NULL,
+				spam_utc datetime DEFAULT NULL,
+				spam_reason varchar(32) DEFAULT NULL,
+				spam_files_kept_utc datetime DEFAULT NULL,
 				created_utc datetime NOT NULL,
 				serial_monthly_form_total smallint(6) DEFAULT NULL,
 				serial_monthly_total smallint(6) DEFAULT NULL,
 			PRIMARY KEY  (uid),
-			KEY form_uid (form_uid)
+			KEY form_uid (form_uid),
+			KEY spam_utc (spam_utc)
 			) ENGINE=InnoDB {$charset_collate};
 		";
 		dbDelta( $sql );

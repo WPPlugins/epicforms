@@ -9,10 +9,14 @@ import Regular from './components/Regular'
 import Date from './components/Date'
 import Time from './components/Time'
 import Badges from './components/Badges'
+import File from './components/File'
 
 import { userTime } from '../../../../../services/time'
+import { spamReasonLabel } from '../SubmissionsFolder/spam'
 
-export default function Submission ({ title, uid, fields, blurred, createdUTC, viewedUTC }) {
+/* `spam` is the entry's spam state (null in the inbox): its reason is shown
+   on the row. `actions` are rendered beside the row, outside its link. */
+export default function Submission ({ title, uid, fields, blurred, createdUTC, viewedUTC, spam = null, actions = null }) {
 
   const { pathname } = useResolvedPath('')
 
@@ -26,9 +30,9 @@ export default function Submission ({ title, uid, fields, blurred, createdUTC, v
 
   const image = null // process.env.PUBLIC_URL + '/pic1.png'
 
-  const hasFile = Object.values(fields).find(f => PluginsLoader.getEditorPart(f.component)?.Summary && Array.isArray(f.value) && 0 < f.value.length)
+  const hasFile = Object.values(fields).find(f => ( 'File' === f.component || PluginsLoader.getEditorPart(f.component)?.Summary ) && Array.isArray(f.value) && 0 < f.value.length)
 
-  return (
+  const row = (
     <Link to={ `/response/${uid}?from=${ pathname }` } className="block__link">
       <div className="block submission">
 
@@ -46,6 +50,11 @@ export default function Submission ({ title, uid, fields, blurred, createdUTC, v
             <div className="submission__title">
               { title }
             </div>
+            { spam &&
+              <div className="submission__spam-reason" style={{ fontSize: 12, color: '#b45309', margin: '2px 0' }}>
+                { spamReasonLabel( spam.reason ) }
+                { spam.filesKept ? ' · Files couldn\'t be removed' : '' }
+              </div> }
             <div className="submission__contact-info">
               {
                 Object.keys(fields).map((id, idx) => {
@@ -57,6 +66,8 @@ export default function Submission ({ title, uid, fields, blurred, createdUTC, v
                         return <Date key={ `field${ idx }` } id={ id } field={ fields[id] } />
                       case 'Time':
                         return <Time key={ `field${ idx }` } id={ id } field={ fields[id] } />
+                      case 'File':
+                        return <File key={ `field${ idx }` } id={ id } field={ fields[id] } />
                       default: {
                         const Summary = PluginsLoader.getEditorPart(fields[id].component)?.Summary
                         return Summary
@@ -83,5 +94,18 @@ export default function Submission ({ title, uid, fields, blurred, createdUTC, v
         </div>
       </div>
     </Link>
+  )
+
+  if ( ! actions ) {
+    return row
+  }
+
+  return (
+    <div className="submission__with-actions">
+      { row }
+      <div className="submission__actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, margin: '-4px 0 12px' }}>
+        { actions }
+      </div>
+    </div>
   )
 }

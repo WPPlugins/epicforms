@@ -10,9 +10,11 @@ require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-step.php';
 require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-action.php';
 require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-logic.php';
 require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-pinned.php';
+require_once __DIR__ . '/json/class-epicformbuilder-models-form-json-tracking.php';
 
 /**
- * A form's JSON body: steps, actions, logic and form-level pinned components.
+ * A form's JSON body: steps, actions, logic, form-level pinned components
+ * and conversion tracking settings.
  */
 class Epicformbuilder_Models_Form_Json implements Epicformbuilder_Models_Form_Payload, JsonSerializable {
 
@@ -41,6 +43,16 @@ class Epicformbuilder_Models_Form_Json implements Epicformbuilder_Models_Form_Pa
 	 * @var Epicformbuilder_Models_Form_Json_Pinned[]
 	 */
 	public array $pinned = [];
+
+	/**
+	 * Conversion tracking settings (see Epicformbuilder_Models_Form_Json_Tracking).
+	 * A form saved without them gets the defaults.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var array{dataLayer: bool, gtag: bool, metaPixel: bool, event: string}
+	 */
+	public array $tracking = Epicformbuilder_Models_Form_Json_Tracking::DEFAULTS;
 
 	/**
 	 * Unix timestamp of the currently published revision, set only by the

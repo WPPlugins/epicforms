@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/../class-epicformbuilder-models-form-json-action.php';
+require_once __DIR__ . '/../../../../builders/class-epicformbuilder-builders-opaque.php';
 
 /**
  * Class Json Action Generic.
@@ -47,6 +48,10 @@ class Epicformbuilder_Models_Form_Json_Action_Generic extends Epicformbuilder_Mo
 		if ( isset( $data['active'] ) ) {
 			$action->active = (bool) $data['active'];
 		}
+
+		// Add-ons' settings are sanitized like on core's own actions.
+		unset( $action->raw['addons'] );
+		$action->addons = Epicformbuilder_Builders_Opaque::addons( $data['addons'] ?? [] );
 
 		return $action;
 	}

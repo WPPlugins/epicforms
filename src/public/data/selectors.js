@@ -13,6 +13,10 @@ export const getSendResultSelector = store => store.result
    an addon veto ("Payment could not be verified.") or a token-expiry notice. */
 export const getSendErrorMessageSelector = store => store.errorMessage
 
+/* A success message's text with its #tags filled in by the server, or
+   undefined when the server sent none for that action. */
+export const getSuccessMessageSelector = id => store => store.messages?.[id]
+
 /* The HTTP status of the current rejection, e.g. 401 for an expired or
    mismatched submission token. */
 export const getSendErrorStatusSelector = store => store.errorStatus

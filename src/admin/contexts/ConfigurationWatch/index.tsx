@@ -6,11 +6,17 @@ import {
     getFormHasWrongNotificationEmailsSelector,
 } from '@epicformbuilder/admin/data'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
+import validateConfirmationEmail from '@epicformbuilder/admin/editor/components/ConfirmationEmail/validate'
+import validateRedirect from '@epicformbuilder/admin/editor/components/Redirect/validate'
+import validateCaptcha from '@epicformbuilder/admin/editor/components/Captcha/validate'
+import validateAlert from '@epicformbuilder/admin/editor/components/Alert/validate'
+import validateFile from '@epicformbuilder/admin/editor/components/File/validate'
+import validateTracking from '../../scenes/Editor/scenes/General/validateTracking'
 
 export type ConfigurationWatchContextType = {
     hasNonUniqueDataTags:       boolean
     hasWrongNotificationEmails: boolean
-    /** Messages from add-on `validate()`; non-empty blocks Publish and Preview. */
+    /** Messages from the form-level checks and core and add-on component `validate()`; non-empty blocks Publish and Preview. */
     addonErrors:                string[]
 }
 
@@ -19,11 +25,24 @@ type ConfigurationWatchContextProviderProps = {
 }
 
 type FormComponent = { component: string }
-type EditorForm = { steps: Array<{ fields: FormComponent[] }>, pinned?: FormComponent[], actions: FormComponent[] }
+type EditorForm = { steps: Array<{ fields: FormComponent[] }>, pinned?: FormComponent[], actions: FormComponent[], tracking?: unknown }
 
-/** Runs one component's add-on `validate()`, surfacing a throw as a message instead of blanking the editor. */
+// Core components validated the same way as an add-on's (see EditorPart.validate).
+const CORE_VALIDATORS: Record<string, ( form: any ) => string | null> = {
+    File: validateFile,
+    Autoresponder: validateConfirmationEmail,
+    Redirect: validateRedirect,
+    Turnstile: validateCaptcha,
+    HCaptcha: validateCaptcha,
+    ReCaptchaV3: validateCaptcha,
+    Telegram: validateAlert,
+    Slack: validateAlert,
+    Discord: validateAlert,
+}
+
+/** Runs one component's `validate()` (core's, else the add-on's), surfacing a throw as a message instead of blanking the editor. */
 const validateAddon = ( form: EditorForm, component: string ): string | null => {
-    const validate = PluginsLoader.getEditorPart( component )?.validate
+    const validate = CORE_VALIDATORS[ component ] ?? PluginsLoader.getEditorPart( component )?.validate
     if ( ! validate ) return null
     try {
         return validate( form ) ?? null
@@ -33,11 +52,15 @@ const validateAddon = ( form: EditorForm, component: string ): string | null => 
     }
 }
 
-/** Runs each add-on component's own validation against the whole form. */
+/** Runs the form-level checks (General tab), then each component's own validation against the whole form; each message once. */
 export const getAddonErrors = ( form: EditorForm ): string[] =>
-    [ ...form.steps.flatMap( s => s.fields ), ...( form.pinned ?? [] ), ...form.actions ]
-        .map( c => validateAddon( form, c.component ) )
-        .filter( Boolean ) as string[]
+    [ ...new Set(
+        [
+            validateTracking( form ),
+            ...[ ...form.steps.flatMap( s => s.fields ), ...( form.pinned ?? [] ), ...form.actions ]
+                .map( c => validateAddon( form, c.component ) ),
+        ].filter( Boolean ) as string[]
+    ) ]
 
 const ConfigurationWatchContext = createContext<ConfigurationWatchContextType | null>( null );
 

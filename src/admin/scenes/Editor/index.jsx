@@ -12,6 +12,8 @@ import AvailableFieldsList from './scenes/Fields/components/AvailableFieldsList'
 import Settings from '@epicformbuilder/admin/editor/components/Settings'
 import AvailableActionsList from './scenes/Actions/components/AvailableActionsList'
 import { AddonEditorPanels } from '../../components/AddonSlots'
+import ErrorBoundary from '../../components/AddonSlots/ErrorBoundary'
+import AIPanel from './ai/Panel'
 import SettingsWindow from '../../components/SettingsWindow'
 import { PackageWatchContextProvider } from '../../contexts/PackageWatch'
 import { SidebarContextProvider } from '../../contexts/Sidebar'
@@ -21,6 +23,9 @@ import { StepContextProvider } from '../../contexts/Step'
 import {
   ConfigurationWatchContextProvider
 } from '../../contexts/ConfigurationWatch/index.js';
+
+/* The AI Assistant shares the editor-panel slot with add-on panels (their keys are `<part>-<id>`) */
+const AI_PANEL = 'core-ai'
 
 function Editor () {
 
@@ -82,6 +87,16 @@ function Editor () {
 
             { sidebar.show.settings && <Settings/> }
           </Sidebar>
+
+          <ErrorBoundary fallback={ <></> }>
+            <AIPanel
+              isOpen={ AI_PANEL === openPanel }
+              open={ () => openOrClosePanel( AI_PANEL ) }
+              close={ () => openOrClosePanel( null ) }
+              form={ form }
+              replaceForm={ replace }
+            />
+          </ErrorBoundary>
 
           <AddonEditorPanels openPanel={ openPanel } setOpenPanel={ openOrClosePanel } form={ form } replaceForm={ replace } />
 

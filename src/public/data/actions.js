@@ -28,7 +28,11 @@ export const REQUEST_SEND = 'scenes/Form/REQUEST_SEND'
 export const requestSend = () => ({ type: REQUEST_SEND })
 
 export const RESPONSE_SEND_SUCCESS = 'scenes/Form/RESPONSE_SEND_SUCCESS'
-export const receiveSendSuccess = () => ({ type: RESPONSE_SEND_SUCCESS })
+/**
+ * @param messages  The form's success messages with their #tags filled in by
+ *                  the server (action id => text), from the create response.
+ */
+export const receiveSendSuccess = messages => ({ type: RESPONSE_SEND_SUCCESS, messages })
 
 export const RESPONSE_SEND_ERROR = 'scenes/Form/RESPONSE_SEND_ERROR'
 /**
@@ -69,8 +73,9 @@ const wait = ms => 0 < ms
  *                          so the processing message is readable. Pass 0 when the
  *                          form shows no processing message and the padding would
  *                          only slow the submission down.
+ * @param headers           Extra request headers (the spam honeypot's flag).
  */
-export const send = (form, submission, data, minProcessingMs = 0) => {
+export const send = (form, submission, data, minProcessingMs = 0, headers = {}) => {
 
   return dispatch => {
     const startedAt = Date.now()
@@ -80,10 +85,10 @@ export const send = (form, submission, data, minProcessingMs = 0) => {
        processing message just as a fast success does. */
     const settle = () => wait(minProcessingMs - (Date.now() - startedAt))
 
-    return sendSubmission(form, submission, data)
+    return sendSubmission(form, submission, data, headers)
       .then(
         response => settle().then(() => {
-          dispatch(receiveSendSuccess())
+          dispatch(receiveSendSuccess(response?.messages))
           return response
         }),
         error => settle().then(() => {

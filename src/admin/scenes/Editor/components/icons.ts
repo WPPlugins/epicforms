@@ -15,7 +15,7 @@ import ParagraphSVG from '@epicformbuilder/admin/images/components/paragraph.svg
 import CheckboxSVG from '@epicformbuilder/admin/images/components/chackbox.svg?react'
 import RadioSVG from '@epicformbuilder/admin/images/components/radio.svg?react'
 import SelectSVG from '@epicformbuilder/admin/images/components/selector.svg?react'
-import ConfirmSVG from '@epicformbuilder/admin/images/components/confirmation.svg?react'
+import ConsentSVG from '@epicformbuilder/admin/images/components/confirmation.svg?react'
 import SubmitSVG from '@epicformbuilder/admin/images/components/submitButton.svg?react'
 import FullNameSVG from '@epicformbuilder/admin/images/components/fullName.svg?react'
 import FirstNameSVG from '@epicformbuilder/admin/images/components/firstName.svg?react'
@@ -36,6 +36,13 @@ import PaperPNG from '@epicformbuilder/admin/images/components/paper.png'*/
 
 // Actions
 import NotificationSVG from '@epicformbuilder/admin/images/components/subscribtion.svg?react'
+import ConfirmationEmailSVG from '@epicformbuilder/admin/images/components/autoresponder.svg?react'
+import RedirectSVG from '@epicformbuilder/admin/images/components/redirect.svg?react'
+import ReCaptchaSVG from '@epicformbuilder/admin/images/components/reCaptcha.svg?react'
+import CaptchaSVG from '@epicformbuilder/admin/images/components/shield-check.svg?react'
+import TelegramSVG from '@epicformbuilder/admin/images/components/telegram.svg?react'
+import SlackSVG from '@epicformbuilder/admin/images/components/slack.svg?react'
+import DiscordSVG from '@epicformbuilder/admin/images/components/discord.svg?react'
 /*import ConfirmationSVG from '@epicformbuilder/admin/images/components/confirmation.svg?react'*/
 
 // Add-on catalog icons (src/admin/scenes/Editor/data/addonCatalog.ts). Shared
@@ -47,12 +54,9 @@ import PricingSVG from '@epicformbuilder/admin/images/components/pricing.svg?rea
 import PayPalSVG from '@epicformbuilder/admin/images/components/paypal.svg?react'
 import StripeSVG from '@epicformbuilder/admin/images/components/stripe.svg?react'
 import AuthorizeNetSVG from '@epicformbuilder/admin/images/components/authorizenet.svg?react'
-import AutoresponderSVG from '@epicformbuilder/admin/images/components/autoresponder.svg?react'
 import MailchimpSVG from '@epicformbuilder/admin/images/components/mailchimp_monkey.svg?react'
 import ZapierSVG from '@epicformbuilder/admin/images/components/zapier.svg?react'
 import GoogleSheetsSVG from '@epicformbuilder/admin/images/components/google-sheets.svg?react'
-import ReCaptchaSVG from '@epicformbuilder/admin/images/components/reCaptcha.svg?react'
-import RedirectSVG from '@epicformbuilder/admin/images/components/redirect.svg?react'
 
 // Core components only. Add-on icons come from the add-on registry.
 const icons: Record<string, any> = {
@@ -68,7 +72,7 @@ const icons: Record<string, any> = {
   checkbox: CheckboxSVG,
   radio: RadioSVG,
   select: SelectSVG,
-  confirm: ConfirmSVG,
+  confirm: ConsentSVG,
   submit: SubmitSVG,
   fullname: FullNameSVG,
   firstname: FirstNameSVG,
@@ -84,25 +88,27 @@ const icons: Record<string, any> = {
 
   // Actions
   notification: NotificationSVG,
+  autoresponder: ConfirmationEmailSVG,
+  redirect: RedirectSVG,
+  turnstile: CaptchaSVG,
+  hcaptcha: CaptchaSVG,
+  recaptchav3: ReCaptchaSVG,
+  telegram: TelegramSVG,
+  slack: SlackSVG,
+  discord: DiscordSVG,
 
   // Add-on catalog (see import block above)
   signature: SignatureSVG,
   file: FileUploadSVG,
-  awss3upload: FileUploadSVG,
-  cloudflarer2upload: FileUploadSVG,
-  googlecloudstorage: FileUploadSVG,
   pricing: PricingSVG,
   pricecustom: PricingSVG,
   total: PricingSVG,
   paypal: PayPalSVG,
   stripe: StripeSVG,
   authorizenet: AuthorizeNetSVG,
-  autoresponder: AutoresponderSVG,
   mailchimp: MailchimpSVG,
   zapier: ZapierSVG,
   googlesheets: GoogleSheetsSVG,
-  recaptchav3: ReCaptchaSVG,
-  redirect: RedirectSVG,
 }
 
 /** Palette icon for a component: core icon, else the add-on's, else a generic one. */

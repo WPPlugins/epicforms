@@ -90,4 +90,57 @@ class Epicformbuilder_Models_Submission implements Epicformbuilder_Model {
 	 * @var int|null
 	 */
 	public ?int $serial_monthly_total;
+
+	/**
+	 * When the submission was put in the spam folder, or null for an inbox entry.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var DateTimeInterface|null
+	 */
+	public ?DateTimeInterface $spam_utc = null;
+
+	/**
+	 * Why it is in the spam folder (`honeypot`, `too_fast`, `manual`, or an
+	 * add-on's own reason), or null for an inbox entry.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var string|null
+	 */
+	public ?string $spam_reason = null;
+
+	/**
+	 * For an inbox entry whose captcha couldn't be checked (the provider
+	 * couldn't be reached, or reported a key problem), that provider's slug
+	 * (`recaptcha`, `turnstile`, `hcaptcha`); otherwise null. Stored in the
+	 * `spam_reason` column as `unchecked_<provider>` while `spam_utc` is
+	 * null, so it needs no column of its own.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var string|null
+	 */
+	public ?string $captcha_unchecked = null;
+
+	/**
+	 * When removing this spam entry last failed because uploaded files could
+	 * not be deleted, or null.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @var DateTimeInterface|null
+	 */
+	public ?DateTimeInterface $spam_files_kept_utc = null;
+
+	/**
+	 * Whether the submission is in the spam folder.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return bool
+	 */
+	public function is_spam(): bool {
+		return null !== $this->spam_utc;
+	}
 }

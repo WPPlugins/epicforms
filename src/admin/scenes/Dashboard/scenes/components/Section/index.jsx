@@ -1,7 +1,9 @@
 import React, { useState } from 'react'
 import Submission from '../Submission'
 
-export default function Section ({ index, title, children }) {
+/* `actions( submission )` (optional) renders controls beside each row, e.g.
+   the spam folder's Not spam / Delete. */
+export default function Section ({ index, title, children, actions }) {
 
   const [checked, setChecked] = useState((0 === index || 1 === index))
 
@@ -20,6 +22,8 @@ export default function Section ({ index, title, children }) {
               blurred={ submission.blurred }
               createdUTC={ submission.createdUTC }
               viewedUTC={ submission.viewedUTC }
+              spam={ submission.spam || null }
+              actions={ actions ? actions( submission ) : null }
             />
           })
         }

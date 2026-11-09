@@ -20,12 +20,33 @@ export default function Settings () {
   const [settingsLoaded, setSettingsLoaded] = useState(false)
   const [savingDeleteData, setSavingDeleteData] = useState(false)
 
+  // On unless switched off: absent from the stored settings means on.
+  const [honeypot, setHoneypot] = useState(true)
+  const [savingHoneypot, setSavingHoneypot] = useState(false)
+
   useEffect(() => {
     fetchSettings().then(data => {
       setDeleteDataOnUninstall(data?.delete_data_on_uninstall === true)
+      setHoneypot(data?.honeypot !== false)
       setSettingsLoaded(true)
     }).catch(() => {})
   }, [])
+
+  function handleHoneypotChange(e) {
+    const value = e.target.checked
+    const previous = honeypot
+    setHoneypot(value)
+    setSavingHoneypot(true)
+    updateSettings({ honeypot: value })
+      .then(response => {
+        if (!response?.result) setHoneypot(previous)
+        setSavingHoneypot(false)
+      })
+      .catch(() => {
+        setHoneypot(previous)
+        setSavingHoneypot(false)
+      })
+  }
 
   function handleMadeByChange(e) {
     const value = e.target.checked
@@ -110,6 +131,32 @@ export default function Settings () {
                   />
                   Show "Made with Epic Forms" badge on forms
                 </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="block__item">
+            <div className="settings__item">
+              <div className="settings__title" style={{ marginBottom: 12 }}>
+                Spam protection
+              </div>
+              <div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14 }}>
+                  <input
+                    type="checkbox"
+                    checked={ honeypot }
+                    onChange={ handleHoneypotChange }
+                    disabled={ ! settingsLoaded || savingHoneypot }
+                    style={{ accentColor: '#3b82f6' }}
+                  />
+                  Catch spam bots with a hidden field on every form
+                </label>
+                <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4, marginLeft: 24 }}>
+                  Visitors never see this field. Bots that fill it in go to the Spam folder. Separately, a
+                  submission sent within 2 seconds of the form loading always goes there too. Nothing is
+                  thrown away: spam stays in the Spam folder of your submissions for 30 days, and you can
+                  mark any of it Not spam.
+                </div>
               </div>
             </div>
           </div>

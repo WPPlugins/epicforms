@@ -341,7 +341,13 @@ export function deleteForm (uid) {
     .then(data => data.json())
 }
 
-export function deleteSubmission (uid) {
+/**
+ * Deletes a submission. An inbox entry is soft-deleted; a spam entry is
+ * deleted for good with its uploaded files, and comes back with
+ * `{ result: false, filesKept: [...] }` when a file couldn't be removed,
+ * unless `force` deletes it anyway.
+ */
+export function deleteSubmission (uid, force = false) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
   return window.fetch(
@@ -349,11 +355,140 @@ export function deleteSubmission (uid) {
       wpApi.root,
       'api.admin.submission.delete',
       { submission: uid },
-      {}
+      force ? { force: 1 } : {}
     ),
     tunnelMethod('DELETE', fetchInit())
   )
     .then(data => data.json())
+}
+
+/* A WP_Error parses as JSON too: reject it so callers can show its message. */
+const jsonOrReject = response => response.json().catch(() => ({})).then(body =>
+  response.ok ? body : Promise.reject(body)
+)
+
+/**
+ * One page of the spam folder, grouped by day like the inbox lists.
+ *
+ * @param form   Form uid, or null for every form.
+ */
+export function fetchSpam (form, start, limit) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const queryParameters = Object.assign(
+    {},
+    form && { form },
+    start && { start },
+    limit && { limit }
+  )
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.spam.get', {}, queryParameters),
+    fetchInit()
+  )
+    .then(jsonOrReject)
+}
+
+/** How many entries the spam folder holds: `{ count }`. */
+export function fetchSpamCount (form) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.spam.count', {}, form ? { form } : {}),
+    fetchInit()
+  )
+    .then(jsonOrReject)
+}
+
+/** Moves an inbox entry to the spam folder. */
+export function markSpam (uid) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.submission.spam', { submission: uid }, {}),
+    { ...fetchInit(), method: 'POST' }
+  )
+    .then(jsonOrReject)
+}
+
+/** Moves a spam entry to the inbox: `{ result, notified, message }`. */
+export function notSpam (uid) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.submission.not-spam', { submission: uid }, {}),
+    { ...fetchInit(), method: 'POST' }
+  )
+    .then(jsonOrReject)
+}
+
+/**
+ * Sends one email (or add-on action) of an entry again, with the latest
+ * published form's settings: `{ result, actionLog: { rows, blocked } }`.
+ */
+export function resendAction (uid, actionId) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.submission.action.resend', { submission: uid, action: actionId }, {}),
+    { ...fetchInit(), method: 'POST' }
+  )
+    .then(jsonOrReject)
+}
+
+/**
+ * Sends a test message with a Telegram, Slack or Discord alert's settings as
+ * they are in the editor, published or not. The token or webhook link goes
+ * to this site only. Resolves `{ result, message }`; rejects `{ message }`.
+ *
+ * @param {{ component: string, botToken?: string, chatId?: string, webhookUrl?: string, formTitle?: string }} settings
+ */
+export function testAlert (settings) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const init = fetchInit()
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.alerts.test', {}, {}),
+    {
+      ...init,
+      method: 'POST',
+      headers: { ...init.headers, 'Content-Type': 'application/json;charset=utf-8' },
+      body: JSON.stringify(settings),
+    }
+  )
+    .then(jsonOrReject)
+}
+
+/**
+ * Deletes the spam folder for good (one form's, or every form's), repeating
+ * the request while the server says there is more.
+ *
+ * @return Promise<{ removed, kept }>
+ */
+export async function deleteAllSpam (form) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const total = { removed: 0, kept: 0 }
+
+  for ( let pass = 0; pass < 100; pass++ ) {
+    const body = await window.fetch(
+      router.urlFor(wpApi.root, 'api.admin.spam.delete', {}, form ? { form } : {}),
+      tunnelMethod('DELETE', fetchInit())
+    )
+      .then(jsonOrReject)
+
+    total.removed += body.removed || 0
+    total.kept += body.kept || 0
+
+    if ( ! body.more ) break
+  }
+
+  return total
 }
 
 export function getNumberOfPublishedForms () {

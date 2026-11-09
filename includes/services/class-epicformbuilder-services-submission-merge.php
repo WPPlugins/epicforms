@@ -42,17 +42,45 @@ class Epicformbuilder_Services_Submission_Merge {
 	 * Prefixed so it cannot collide with a form field id. Field values
 	 * themselves are never changed by this — every reader that expects
 	 * `$submission->json[ $field_id ]` in its original shape (the renderer,
-	 * the CSV export, the download-url handler, every addon) keeps seeing
-	 * exactly that. Locators live only under
-	 * `$json[ self::META_KEY ][ $field_id ][ $url ]`, one sidecar entry per
-	 * recorded item that carried a bucket and key, keyed by that item's
-	 * `value['url']` — the same identity `select()` already matches items
-	 * by.
+	 * the CSV export, every addon) keeps seeing exactly that. Locators live
+	 * only under `$json[ self::META_KEY ][ $field_id ][ $item_id ]`, one
+	 * sidecar entry per recorded item whose meta named a `storage` and a
+	 * `locator`, keyed by that item's `value['id']` — the same identity
+	 * `select()` matches items by. Each entry is
+	 * `[ 'storage' => backend id, 'locator' => array ]` (since 1.2.0).
 	 *
 	 * @since 1.0.0
 	 * @var string
 	 */
 	public const META_KEY = '__epicforms_meta';
+
+	/**
+	 * The component types whose values the server establishes, after add-ons
+	 * had their say. Core's own File field is always a MULTI one unless an
+	 * add-on removes it.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return array component type => self::SINGLE | self::MULTI.
+	 */
+	public static function attesting_components(): array {
+		/**
+		 * Filters which component types produce values the server establishes.
+		 *
+		 * Core needs this to know a field's client-supplied value must be
+		 * ignored even when nothing was recorded — otherwise omitting the
+		 * record would be enough to fall back to a value the visitor chose.
+		 * Core's File field is in the list from the start (since 1.2.0).
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array $types component type => self::SINGLE | self::MULTI.
+		 */
+		return (array) apply_filters(
+			'epicforms_attesting_components',
+			[ Epicformbuilder_Models_Form_Json_Field::TYPE_FILE => self::MULTI ]
+		);
+	}
 
 	/**
 	 * Merges a client payload with recorded values.
@@ -66,18 +94,7 @@ class Epicformbuilder_Services_Submission_Merge {
 	 * @return Epicformbuilder_Models_Merge_Result|WP_Error
 	 */
 	public static function merge( array $client_json, array $pending, Epicformbuilder_Models_Form $form ) {
-		/**
-		 * Filters which component types produce values the server establishes.
-		 *
-		 * Core needs this to know a field's client-supplied value must be
-		 * ignored even when nothing was recorded — otherwise omitting the
-		 * record would be enough to fall back to a value the visitor chose.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param array $types component type => self::SINGLE | self::MULTI.
-		 */
-		$attesting = (array) apply_filters( 'epicforms_attesting_components', [] );
+		$attesting = self::attesting_components();
 
 		$json      = [];
 		$released  = [];
@@ -144,12 +161,7 @@ class Epicformbuilder_Services_Submission_Merge {
 				$locator = self::locator_for( $single[0] );
 
 				if ( null !== $locator ) {
-					$locators[ $field_id ] = [
-						$locator['url'] => [
-							'bucket' => $locator['bucket'],
-							'key'    => $locator['key'],
-						],
-					];
+					$locators[ $field_id ] = [ $locator['id'] => $locator['entry'] ];
 				}
 			}
 
@@ -196,47 +208,49 @@ class Epicformbuilder_Services_Submission_Merge {
 	/**
 	 * Extracts a recorded item's storage locator, if it has one.
 	 *
-	 * Uploaded objects live in the customer's bucket, and removing one needs
-	 * the bucket and key. Those are recorded on the pending row, which is
-	 * consumed the moment the submission is created — so unless the locator
-	 * is carried into the sidecar here, a completed submission's files can
-	 * never be erased.
+	 * An uploaded file lives in a storage backend (this site's own private
+	 * folder, or an add-on's bucket), and removing or downloading it needs the
+	 * backend id and its locator. Those are recorded on the pending row, which
+	 * is consumed the moment the submission is created — so unless the
+	 * locator is carried into the sidecar here, a completed submission's
+	 * files can never be reached again.
 	 *
-	 * Field values themselves are never touched: an item with no bucket and
-	 * key contributes nothing, and one that does still keeps its original
-	 * `value` in `$json[ $field_id ]` — only a copy of the locator, keyed by
-	 * the item's url, goes into the sidecar.
+	 * Field values themselves are never touched: an item without a storage
+	 * locator contributes nothing, and one that has one still keeps its
+	 * original `value` in `$json[ $field_id ]` — only a copy of the locator,
+	 * keyed by the item's id, goes into the sidecar.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param array $item Recorded item, with 'value' and optionally 'meta'.
 	 *
-	 * @return array|null [ 'url' => string, 'bucket' => string, 'key' => string ], or null.
+	 * @return array|null [ 'id' => string, 'entry' => [ 'storage' => string, 'locator' => array ] ], or null.
 	 */
 	private static function locator_for( array $item ): ?array {
-		$meta = $item['meta'] ?? [];
+		$meta  = $item['meta'] ?? [];
+		$value = $item['value'] ?? null;
+		$id    = ( is_array( $value ) && isset( $value['id'] ) && is_scalar( $value['id'] ) ) ? (string) $value['id'] : '';
 
-		if ( ! isset( $meta['bucket'], $meta['key'] ) ) {
+		if ( '' === $id || ! is_array( $meta ) || ! isset( $meta['storage'], $meta['locator'] )
+			|| ! is_string( $meta['storage'] ) || ! is_array( $meta['locator'] ) ) {
 			return null;
 		}
 
-		$value = $item['value'] ?? null;
-		$url   = ( is_array( $value ) && isset( $value['url'] ) ) ? (string) $value['url'] : '';
-
 		return [
-			'url'    => $url,
-			'bucket' => (string) $meta['bucket'],
-			'key'    => (string) $meta['key'],
+			'id'    => $id,
+			'entry' => [
+				'storage' => $meta['storage'],
+				'locator' => $meta['locator'],
+			],
 		];
 	}
 
 	/**
 	 * Narrows recorded items to those the visitor kept.
 	 *
-	 * Matching is by `value['url']`, so this assumes each pending item's URL
-	 * is unique within the field — two recorded rows sharing a URL would
-	 * collide and one would become unreachable. A recorded row with no `url`
-	 * can never be selected and is always released.
+	 * Matching is by `value['id']` (since 1.2.0; the item key the server
+	 * generated), so each pending item's id is unique within the field. A
+	 * recorded row with no `id` can never be selected and is always released.
 	 *
 	 * @since 1.0.0
 	 *
@@ -251,11 +265,11 @@ class Epicformbuilder_Services_Submission_Merge {
 			? $client_json[ $field_id ]
 			: [];
 
-		$by_url = [];
+		$by_id = [];
 
 		foreach ( $recorded as $item_key => $row ) {
-			if ( isset( $row['value']['url'] ) ) {
-				$by_url[ (string) $row['value']['url'] ] = $item_key;
+			if ( isset( $row['value']['id'] ) && is_scalar( $row['value']['id'] ) && '' !== (string) $row['value']['id'] ) {
+				$by_id[ (string) $row['value']['id'] ] = $item_key;
 			}
 		}
 
@@ -264,9 +278,9 @@ class Epicformbuilder_Services_Submission_Merge {
 		$locators  = [];
 
 		foreach ( $claimed as $entry ) {
-			$url = is_array( $entry ) && isset( $entry['url'] ) ? (string) $entry['url'] : '';
+			$id = is_array( $entry ) && isset( $entry['id'] ) && is_scalar( $entry['id'] ) ? (string) $entry['id'] : '';
 
-			if ( '' === $url || ! isset( $by_url[ $url ] ) ) {
+			if ( '' === $id || ! isset( $by_id[ $id ] ) ) {
 				return new WP_Error(
 					'epicforms_unknown_attested_item',
 					__( 'This submission refers to a file the server did not store.', 'epicforms' ),
@@ -274,10 +288,10 @@ class Epicformbuilder_Services_Submission_Merge {
 				);
 			}
 
-			$item_key = $by_url[ $url ];
+			$item_key = $by_id[ $id ];
 
 			// Each recorded row may be claimed at most once: a client
-			// repeating the same url in its selection must not multiply a
+			// repeating the same id in its selection must not multiply a
 			// single server-established value into several copies of the
 			// stored submission.
 			if ( in_array( $item_key, $kept_keys, true ) ) {
@@ -293,10 +307,7 @@ class Epicformbuilder_Services_Submission_Merge {
 			$locator = self::locator_for( $recorded[ $item_key ] );
 
 			if ( null !== $locator ) {
-				$locators[ $locator['url'] ] = [
-					'bucket' => $locator['bucket'],
-					'key'    => $locator['key'],
-				];
+				$locators[ $locator['id'] ] = $locator['entry'];
 			}
 		}
 

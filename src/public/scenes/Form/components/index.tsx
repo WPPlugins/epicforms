@@ -14,7 +14,7 @@ import Checkbox             from '@epicformbuilder/public/form/components/Checkb
 import Radio                from '@epicformbuilder/public/form/components/Radio'
 import Date                 from '@epicformbuilder/public/form/components/Date'
 import Time                 from '@epicformbuilder/public/form/components/Time'
-import Confirm              from '@epicformbuilder/public/form/components/Confirm'
+import Consent              from '@epicformbuilder/public/form/components/Consent'
 import Submit               from '@epicformbuilder/public/form/components/Submit'
 import FullName             from '@epicformbuilder/public/form/components/FullName'
 import FirstName            from '@epicformbuilder/public/form/components/FirstName'
@@ -25,18 +25,22 @@ import Country              from '@epicformbuilder/public/form/components/Countr
 import State                from '@epicformbuilder/public/form/components/State'
 import City                 from '@epicformbuilder/public/form/components/City'
 import PostCode             from '@epicformbuilder/public/form/components/PostCode'
+import File                 from '@epicformbuilder/public/form/components/File'
 import SuccessMessage       from '@epicformbuilder/public/form/components/SuccessMessage'
 import FailureMessage       from '@epicformbuilder/public/form/components/FailureMessage'
 import ProcessingMessage    from '@epicformbuilder/public/form/components/ProcessingMessage'
 
 import { PluginsContextType } from '@epicformbuilder/common/contexts/Plugins'
 
+// Consent is stored as the `Confirm` component (its name before 1.2.0): saved
+// forms and submissions carry that key, so it stays the key here.
 const registry: Record<string, React.ComponentType<any>> = {
     // Fields
     Title, Subtitle, Blank, FreeText,
     Text, Email, Phone, Paragraph, Password: null as any, Select, Checkbox, Radio,
-    Date, Time, Confirm, Submit,
+    Date, Time, Confirm: Consent, Submit,
     FullName, FirstName, LastName, Address1, Address2, Country, State, City, PostCode,
+    File,
 
     SuccessMessage, FailureMessage, ProcessingMessage,
 }

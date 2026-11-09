@@ -4,6 +4,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-spam-folder.php';
+require_once __DIR__ . '/../../services/class-epicformbuilder-services-files.php';
+
 trait Epicformbuilder_Views_Json_Response_Trait {
 
 	public function response_value( Epicformbuilder_Models_Form_Json_Field $field, $value ) {
@@ -21,6 +24,16 @@ trait Epicformbuilder_Views_Json_Response_Trait {
 						$value['values']
 					)
 					: [];
+			case Epicformbuilder_Models_Form_Json_Field::TYPE_FILE:
+				// The file names and sizes (since 1.2.0); the files themselves
+				// stay with the site owner.
+				return implode(
+					', ',
+					array_map(
+						static fn( array $item ) => sprintf( '%1$s (%2$s)', $item['name'], size_format( $item['size'] ) ),
+						Epicformbuilder_Services_Files::items( $value )
+					)
+				);
 			default:
 				return $value ?? '';
 		}
@@ -116,6 +129,8 @@ trait Epicformbuilder_Views_Json_Response_Trait {
 					'blurred'    => false,
 					'createdUTC' => $submission->created_utc->getTimestamp(),
 					'viewedUTC'  => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
+					// Null in the inbox; reason, time and the files warning in the spam folder.
+					'spam'       => Epicformbuilder_Services_Spam_Folder::describe( $submission ),
 				];
 
 				$acc[ $key ][] = $output;

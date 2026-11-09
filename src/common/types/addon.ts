@@ -47,13 +47,28 @@ export interface SubmitContext {
   submissionToken: string
 }
 
+// What core hands PublicPart.afterSuccess (core 1.2.0+): `tracked` settles
+// once the conversion tracking calls have had their chance to send (under a
+// second, never rejects). Wait for it before leaving the page.
+export interface AfterSuccessContext {
+  tracked: Promise<void>
+}
+
+// A payment's amount for conversion tracking (core 1.2.0+): `value` in the
+// currency's main unit (49.99, not 4999), `currency` an ISO 4217 code.
+export interface ConversionMoney {
+  value: number
+  currency: string
+}
+
 export interface PublicPart {
   Field?: ComponentType<any>
   Action?: unknown
   initialValue?: unknown                // react-hook-form default for this component
   recordsPendingValues?: boolean        // value holds server-recorded items (uploads)
   beforeSubmit?: ( form: unknown, setLock: ( lock: BotLock ) => void, ctx: SubmitContext ) => void | Promise<void>
-  afterSuccess?: ( form: unknown, action: unknown ) => boolean   // true = handled (e.g. redirected)
+  afterSuccess?: ( form: unknown, action: unknown, ctx: AfterSuccessContext ) => boolean   // true = handled (e.g. redirected)
+  conversionValue?: ( value: unknown, field: any, form: unknown ) => ConversionMoney | null | undefined   // the amount a sent field paid, for conversion tracking. Core 1.2.0+
   Header?: ComponentType<PinnedRegionProps>   // a pinned part, drawn above the current step's fields
   Footer?: ComponentType<PinnedRegionProps>   // a pinned part, drawn below the current step's fields
   hidden?: ( form: unknown, values: Record<string, unknown> ) => Iterable<string>   // ids (fields, actions) to hide for these values; core unions every add-on's. Core 1.1.0+
@@ -133,6 +148,61 @@ export interface FieldBadge {
   Component: ComponentType<FieldBadgeProps>
 }
 
+// Props core hands a file storage backend's settings: drawn in a File field's
+// Settings, under Storage, while the field uses that backend. Core 1.2.0+.
+export interface FileStorageSettingsProps {
+  field: any                            // the File field (its `storageSettings` belong to the backend)
+  form: any                             // the form being edited
+  update: ( settings: Record<string, unknown> ) => void   // replaces the field's `storageSettings`
+}
+
+// The editor side of a storage backend an add-on registered on the server
+// (`epicforms_file_storage_backends`); `id` is the backend's id. Core 1.2.0+.
+export interface FileStoragePart {
+  id: string
+  Settings?: ComponentType<FileStorageSettingsProps>
+  validate?: ( field: any, form: any ) => string | null   // non-null blocks Publish with that message
+}
+
+// Lookups core hands an AI operation while it applies one reply's operations.
+// The model numbers steps, fields and actions as the form was before the
+// reply, so later operations can't shift what an earlier number meant.
+// Core 1.2.0+.
+export interface AIOperationContext {
+  step: ( index: unknown ) => number | null                     // a step number as the model read it -> its index now
+  fieldId: ( step: unknown, index: unknown ) => string | null   // a field as the model read it -> its id
+  actionId: ( index: unknown ) => string | null                 // an action as the model read it -> its id
+  locate: ( id: string ) => { step: number, index: number } | null   // where a field is now
+  newStep: <T extends object>( step: T ) => T                   // tags a step an operation adds, so later operations can name it: new steps are numbered after the form's own, in the order added
+  warn: ( message: string ) => void                             // something the user should hear about
+}
+
+export type AIOperationResult = { form: any, done: string } | { error: string }
+
+// An edit operation the AI Assistant may send, declared on the server in the
+// `epicforms_ai_catalog` filter (operations); this is how the editor applies
+// it. `apply` returns the changed form (never mutate the one it gets) or why
+// it can't. Core 1.2.0+.
+export interface AIOperation {
+  name: string
+  apply: ( form: any, op: Record<string, unknown>, ctx: AIOperationContext ) => AIOperationResult
+}
+
+// Props core hands an entry action: a control on one entry's page in the
+// dashboard, drawn next to Mark as spam / Not spam. Core 1.2.0+.
+export interface EntryActionProps {
+  uid: string                           // the entry (submission) uid
+  form: { title: string }               // the form it belongs to
+  createdUTC: number | null             // when it arrived, seconds since the epoch
+  spam: { reason: string } | null       // non-null while the entry is in the spam folder
+}
+
+// Render null to add nothing for a given entry.
+export interface EntryAction {
+  id: string
+  Component: ComponentType<EntryActionProps>
+}
+
 export interface AdminParts {
   headerItems?: ComponentType<any>[]
   settingsSections?: AdminSettingsSection[]
@@ -141,6 +211,9 @@ export interface AdminParts {
   fieldActions?: FieldAction[]
   componentSettings?: ComponentSettingsSection[]
   fieldBadges?: FieldBadge[]
+  fileStorages?: FileStoragePart[]
+  aiOperations?: AIOperation[]
+  entryActions?: EntryAction[]
 }
 
 export interface RegisteredAddon {

@@ -81,16 +81,13 @@ class Epicformbuilder_Privacy_Classifier {
 		Epicformbuilder_Models_Form_Json_Field::TYPE_SIGNATURE => self::CATEGORY_BIOMETRIC,
 
 		Epicformbuilder_Models_Form_Json_Field::TYPE_FILE  => self::CATEGORY_FILE,
-		Epicformbuilder_Models_Form_Json_Field::TYPE_AWS_S3_UPLOAD => self::CATEGORY_FILE,
-		Epicformbuilder_Models_Form_Json_Field::TYPE_CLOUDFLARE_R2_UPLOAD => self::CATEGORY_FILE,
-		Epicformbuilder_Models_Form_Json_Field::TYPE_GOOGLE_CLOUD_STORAGE => self::CATEGORY_FILE,
 
 		Epicformbuilder_Models_Form_Json_Field::TYPE_HIDDEN => self::CATEGORY_OPAQUE,
 
 		Epicformbuilder_Models_Form_Json_Field::TYPE_CHECKBOX => self::CATEGORY_STRUCTURED,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_RADIO => self::CATEGORY_STRUCTURED,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_SELECT => self::CATEGORY_STRUCTURED,
-		Epicformbuilder_Models_Form_Json_Field::TYPE_CONFIRM => self::CATEGORY_STRUCTURED,
+		Epicformbuilder_Models_Form_Json_Field::TYPE_CONSENT => self::CATEGORY_STRUCTURED,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_DATE  => self::CATEGORY_STRUCTURED,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_TIME  => self::CATEGORY_STRUCTURED,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_PRICING => self::CATEGORY_STRUCTURED,

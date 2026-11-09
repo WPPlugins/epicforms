@@ -13,6 +13,10 @@ import {
   SET_VALUE
 } from './actions'
 
+/* Only a plain object of strings is kept as the success messages. */
+const isMessageMap = messages => null !== messages && 'object' === typeof messages && ! Array.isArray(messages)
+    && Object.values(messages).every(text => 'string' === typeof text)
+
 export const FAILED = 1
 export const SUCCEEDED = 0
 export const IN_PROGRESS = 2
@@ -38,6 +42,9 @@ export const reducer = createReducer(
            default. Cleared on the next attempt along with `result`. */
         errorMessage: '',
         errorStatus: null,
+        /* The server's filled-in success messages (action id => text) for
+           the current `result`, shown instead of their #tag templates. */
+        messages: {},
     },
     builder => {
         builder
@@ -61,10 +68,12 @@ export const reducer = createReducer(
                 state.result = IDLE
                 state.errorMessage = ''
                 state.errorStatus = null
+                state.messages = {}
             })
             .addCase(RESPONSE_SEND_SUCCESS, (state, action) => {
                 state.sending = SUCCEEDED
                 state.result = SUCCEEDED
+                state.messages = isMessageMap(action.messages) ? action.messages : {}
             })
             .addCase(RESPONSE_SEND_ERROR, (state, action) => {
                 state.sending = FAILED
@@ -83,6 +92,7 @@ export const reducer = createReducer(
                 state.result = IDLE
                 state.errorMessage = ''
                 state.errorStatus = null
+                state.messages = {}
             })
 
             // Setting value.

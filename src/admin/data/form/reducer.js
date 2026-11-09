@@ -16,11 +16,13 @@ import {
   UPDATE_LAYOUT_HEIGHT,
   UPDATE_FORM_TITLE,
   UPDATE_FORM_DESCRIPTION,
+  UPDATE_FORM_TRACKING,
   REPLACE_FORM,
   ADD_PINNED,
   REMOVE_PINNED,
   UPDATE_PINNED_PROPERTY,
 } from '@epicformbuilder/admin/data'
+import { trackingSettings } from '@epicformbuilder/common/services/ConversionTracking'
 
 const initialState = {
   id: null,
@@ -253,16 +255,21 @@ export const reducer = (state = initialState, action) =>
         case UPDATE_FORM_DESCRIPTION:
           return { ...state, description: action.description }
 
+        case UPDATE_FORM_TRACKING:
+          return { ...state, tracking: { ...trackingSettings( state ), [ action.property ]: action.value } }
+
         case REPLACE_FORM:
-          /* The edited form keeps its id, and keeps its pinned components and its
-             logic when the replacement doesn't mention them (an add-on that rebuilds
-             the form without knowing about pinned parts or rules must not drop them;
-             pass `pinned: []` or `logic: []` to clear them) */
+          /* The edited form keeps its id, and keeps its pinned components, its
+             logic and its conversion tracking settings when the replacement doesn't
+             mention them (an add-on that rebuilds the form without knowing about
+             pinned parts, rules or tracking must not drop them; pass `pinned: []`
+             or `logic: []` to clear them) */
           return {
             ...action.form,
             id: state.id,
             pinned: Array.isArray( action.form?.pinned ) ? action.form.pinned : ( state.pinned ?? [] ),
             ...( ! Array.isArray( action.form?.logic ) && Array.isArray( state.logic ) ? { logic: state.logic } : {} ),
+            ...( ! action.form?.tracking && state.tracking ? { tracking: state.tracking } : {} ),
           }
 
         case ADD_PINNED:

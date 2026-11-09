@@ -9,6 +9,7 @@ require_once __DIR__ . '/../models/class-epicformbuilder-models-submission-token
 require_once __DIR__ . '/../models/class-epicformbuilder-models-no-form.php';
 require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
+require_once __DIR__ . '/class-epicformbuilder-services-submission-merge.php';
 
 /**
  * Values the server established while a submission was still being prepared.
@@ -368,8 +369,7 @@ class Epicformbuilder_Services_Pending_Values {
 			return false;
 		}
 
-		/** This filter is documented in class-epicformbuilder-services-submission-merge.php. */
-		$attesting = (array) apply_filters( 'epicforms_attesting_components', [] );
+		$attesting = Epicformbuilder_Services_Submission_Merge::attesting_components();
 
 		return isset( $attesting[ $component ] );
 	}

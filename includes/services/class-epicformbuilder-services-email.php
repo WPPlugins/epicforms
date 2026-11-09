@@ -6,6 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/../models/class-epicformbuilder-models-form-traits.php';
 require_once __DIR__ . '/../models/class-epicformbuilder-models-submission-traits.php';
+require_once __DIR__ . '/class-epicformbuilder-services-email-sender.php';
+require_once __DIR__ . '/class-epicformbuilder-services-action-log.php';
 
 /**
  * Service class for handling email notifications.
@@ -43,7 +45,9 @@ class Epicformbuilder_Services_Email {
 
 
 	/**
-	 * Processes email notifications for a given submission and form.
+	 * Sends every active Notification email of the form for a submission,
+	 * recording each one's result (a condition that skips one is recorded
+	 * as such).
 	 *
 	 * @param Epicformbuilder_Models_Submission $submission Submission object containing the data to be processed.
 	 * @param Epicformbuilder_Models_Form       $form Form object containing the form structure and actions.
@@ -51,96 +55,98 @@ class Epicformbuilder_Services_Email {
 	 * @return void
 	 */
 	public function process( Epicformbuilder_Models_Submission $submission, Epicformbuilder_Models_Form $form ) {
+		foreach ( self::extract_actions_by_component( $form, Epicformbuilder_Models_Form_Json_Action::TYPE_NOTIFICATION ) as $notification ) {
+			if ( $notification->active ) {
+				Epicformbuilder_Services_Action_Log::run( $notification, $submission, $form, [ $this, 'send_action' ] );
+			}
+		}
+	}
 
-		$notifications = self::extract_actions_by_component( $form, Epicformbuilder_Models_Form_Json_Action::TYPE_NOTIFICATION );
-
-		array_map(
-			fn ( Epicformbuilder_Models_Form_Json_Action $notification ) => $this->send_email(
-				$notification,
-				$submission,
-				$form
-			),
-			array_filter(
-				$notifications,
-				/**
-				 * Filters whether a form action runs for this submission. Core's
-				 * notification email asks before sending; add-on actions should ask
-				 * too. An add-on (e.g. conditional rules) returns false to skip it.
-				 *
-				 * @since 1.1.0
-				 *
-				 * @param bool                              $applies    Whether the action runs. Default true.
-				 * @param object                            $action     The form action.
-				 * @param Epicformbuilder_Models_Submission $submission The stored submission.
-				 * @param Epicformbuilder_Models_Form       $form       The form.
-				 */
-				fn ( $notification ) => $notification->active && (bool) apply_filters( 'epicforms_action_applies', true, $notification, $submission, $form )
-			)
+	/**
+	 * Sends one Notification email now, and records the result. Used for
+	 * each email of a new submission and by Resend.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param Epicformbuilder_Models_Form_Json_Action $notification Notification action to be processed.
+	 * @param Epicformbuilder_Models_Submission       $submission   The stored submission.
+	 * @param Epicformbuilder_Models_Form             $form         The form whose settings apply.
+	 *
+	 * @return bool Whether the mail system accepted it.
+	 */
+	public function send_action( Epicformbuilder_Models_Form_Json_Action $notification, Epicformbuilder_Models_Submission $submission, Epicformbuilder_Models_Form $form ): bool {
+		return Epicformbuilder_Services_Email_Sender::deliver(
+			fn () => $this->prepare( $notification, $submission, $form ),
+			$notification,
+			$submission,
+			$form
 		);
 	}
 
 	/**
-	 * Sends an email notification based on the provided action and submission data.
+	 * The wp_mail() arguments of one Notification email.
 	 *
 	 * @param Epicformbuilder_Models_Form_Json_Action $notification Notification action to be processed.
 	 * @param Epicformbuilder_Models_Submission       $submission Submission object containing the data to be sent in the email.
 	 * @param Epicformbuilder_Models_Form             $form Form object containing the form structure and metadata.
 	 *
-	 * @return bool|mixed
-	 * @throws Exception If there is an error during email sending.
+	 * @return array|string The arguments, or why the email can't be sent.
 	 */
-	private function send_email( Epicformbuilder_Models_Form_Json_Action $notification, Epicformbuilder_Models_Submission $submission, Epicformbuilder_Models_Form $form ) {
-		try {
+	private function prepare( Epicformbuilder_Models_Form_Json_Action $notification, Epicformbuilder_Models_Submission $submission, Epicformbuilder_Models_Form $form ) {
+		// No "To", or one that isn't an address: nothing to send.
+		if ( '' === trim( (string) ( $notification->to ?? '' ) ) ) {
+			return __( 'The notification has no “To” address. Add one in the form’s settings and publish it.', 'epicforms' );
+		}
 
-			// No "To", or one that isn't an address: nothing to send.
-			$to = filter_var( $notification->to, FILTER_VALIDATE_EMAIL );
-			if ( false === $to ) {
-				return false;
-			}
+		$to = filter_var( $notification->to, FILTER_VALIDATE_EMAIL );
+		if ( false === $to ) {
+			return __( 'The notification’s “To” address isn’t a valid email address. Correct it in the form’s settings and publish it.', 'epicforms' );
+		}
 
-			$reply_to_addresses = array_filter(
-				array_map(
-					fn ( Epicformbuilder_Models_Form_Json_Field $field ) => self::extract_by_id( $submission, $field->id ),
-					self::extract_fields_by_component( $form, Epicformbuilder_Models_Form_Json_Field::TYPE_EMAIL )
-				)
+		$reply_to_addresses = array_filter(
+			array_map(
+				fn ( Epicformbuilder_Models_Form_Json_Field $field ) => self::extract_by_id( $submission, $field->id ),
+				self::extract_fields_by_component( $form, Epicformbuilder_Models_Form_Json_Field::TYPE_EMAIL )
+			)
+		);
+
+		$subject = ! empty( $notification->subject ) ? $notification->subject : self::SUBJECT;
+
+		/* there is no mistake, $content is an implicit variable for the included files */
+		$content = $this->tags_service->apply( $notification->body, $submission, $form );
+		$content = $this->tags_service->clear( $content );
+
+		$content = ( function ( string $content, Epicformbuilder_Models_Form $form, Epicformbuilder_Models_Submission $submission ) {
+			$title = $form->json->title;
+			$date  = $submission->created_utc->setTimezone( new \DateTimeZone( wp_timezone_string() ) )->format( 'd M, Y H:i' );
+
+			$submission_link = sprintf(
+				'%s/wp-admin/admin.php?page=epicforms#/response/%s?from=/form/%s/responses',
+				site_url(),
+				$submission->uid,
+				$form->json->id
 			);
 
-			$subject = ! empty( $notification->subject ) ? $notification->subject : self::SUBJECT;
+			return include __DIR__ . '/../views/html/emails/notification.php';
+		} )( $content, $form, $submission );
 
-			/* there is no mistake, $content is an implicit variable for the included files */
-			$content = $this->tags_service->apply( $notification->body, $submission, $form );
-			$content = $this->tags_service->clear( $content );
+		$email_message = include __DIR__ . '/../views/html/emails/layout.php';
 
-			$content = ( function ( string $content, Epicformbuilder_Models_Form $form, Epicformbuilder_Models_Submission $submission ) {
-				$title = $form->json->title;
-				$date  = $submission->created_utc->setTimezone( new \DateTimeZone( wp_timezone_string() ) )->format( 'd M, Y H:i' );
+		$email_headers = array( 'Content-Type: text/html; charset=UTF-8' );
 
-				$submission_link = sprintf(
-					'%s/wp-admin/admin.php?page=epicforms#/response/%s?from=/form/%s/responses',
-					site_url(),
-					$submission->uid,
-					$form->json->id
-				);
-
-				return include __DIR__ . '/../views/html/emails/notification.php';
-			} )( $content, $form, $submission );
-
-			$email_message = include __DIR__ . '/../views/html/emails/layout.php';
-
-			$email_headers = array( 'Content-Type: text/html; charset=UTF-8' );
-
-			foreach ( $reply_to_addresses as $reply_to ) {
-				$reply_to = filter_var( trim( $reply_to ), FILTER_VALIDATE_EMAIL );
-				if ( $reply_to ) {
-					$email_headers[] = 'Reply-To: ' . $reply_to;
-					break;
-				}
+		foreach ( $reply_to_addresses as $reply_to ) {
+			$reply_to = filter_var( trim( $reply_to ), FILTER_VALIDATE_EMAIL );
+			if ( $reply_to ) {
+				$email_headers[] = 'Reply-To: ' . $reply_to;
+				break;
 			}
-
-			return wp_mail( $to, $subject, $email_message, $email_headers );
-
-		} catch ( Exception $e ) {
-			return false;
 		}
+
+		return [
+			'to'      => $to,
+			'subject' => $subject,
+			'message' => $email_message,
+			'headers' => $email_headers,
+		];
 	}
 }

@@ -6,6 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/../../models/form/json/class-epicformbuilder-models-form-json-tracking.php';
+
 class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 
 	/** @var Epicformbuilder_Models_Form_Draft|Epicformbuilder_Models_No_Form */
@@ -37,6 +39,7 @@ class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 			],
 			'actions'     => [],
 			'logic'       => [],
+			'tracking'    => Epicformbuilder_Models_Form_Json_Tracking::DEFAULTS,
 		];
 		if ( Epicformbuilder_Models_No_Form::class !== get_class( $this->form ) ) {
 			$output = $this->form->json;

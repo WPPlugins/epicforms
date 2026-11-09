@@ -7,7 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/services/class-epicformbuilder-services-pending-values.php';
 
 /**
- * Scheduled maintenance for values recorded before a submission existed.
+ * Scheduled maintenance: values recorded before a submission existed, and
+ * (since 1.2.0) spam entries past their retention period.
  *
  * @since 1.0.0
  *
@@ -83,5 +84,21 @@ class Epicformbuilder_Cron {
 		}
 
 		return count( $rows );
+	}
+
+	/**
+	 * Removes spam entries past their retention period, one batch per pass.
+	 *
+	 * Runs on the same hourly event as purge(), after it.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return int Number of spam entries removed.
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	public static function purge_spam(): int {
+		require_once __DIR__ . '/services/class-epicformbuilder-services-spam-folder.php';
+
+		return Epicformbuilder_Services_Spam_Folder::purge();
 	}
 }

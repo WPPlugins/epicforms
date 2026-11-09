@@ -24,13 +24,14 @@ class Epicformbuilder_Builders_Step implements Epicformbuilder_Builder {
 		Epicformbuilder_Models_Form_Json_Field::TYPE_CHECKBOX  => Epicformbuilder_Models_Form_Json_Field_Checkbox::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_RADIO     => Epicformbuilder_Models_Form_Json_Field_Radio::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_SELECT    => Epicformbuilder_Models_Form_Json_Field_Select::class,
-		Epicformbuilder_Models_Form_Json_Field::TYPE_CONFIRM   => Epicformbuilder_Models_Form_Json_Field_Confirm::class,
+		Epicformbuilder_Models_Form_Json_Field::TYPE_CONSENT   => Epicformbuilder_Models_Form_Json_Field_Consent::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_DATE      => Epicformbuilder_Models_Form_Json_Field_Date::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_TIME      => Epicformbuilder_Models_Form_Json_Field_Time::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_COUNTRY   => Epicformbuilder_Models_Form_Json_Field_Country::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_STATE     => Epicformbuilder_Models_Form_Json_Field_State::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_FREE_TEXT => Epicformbuilder_Models_Form_Json_Field_FreeText::class,
 		Epicformbuilder_Models_Form_Json_Field::TYPE_PARAGRAPH => Epicformbuilder_Models_Form_Json_Field_Paragraph::class,
+		Epicformbuilder_Models_Form_Json_Field::TYPE_FILE      => Epicformbuilder_Models_Form_Json_Field_File_Upload::class,
 	);
 	// phpcs:enable
 

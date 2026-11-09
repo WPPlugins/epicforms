@@ -69,6 +69,7 @@ class Epicformbuilder_Handlers_REST_API_Settings_Update implements Epicformbuild
 			Epicformbuilder_Services_Settings::SETTING_ENABLE_LOGGING,
 			Epicformbuilder_Services_Settings::SETTING_FORMS_AND_RESPONSES_VIEW,
 			Epicformbuilder_Services_Settings::SETTING_DELETE_DATA_ON_UNINSTALL,
+			Epicformbuilder_Services_Settings::SETTING_HONEYPOT,
 		];
 	}
 
