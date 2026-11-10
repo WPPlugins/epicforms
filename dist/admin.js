@@ -2813,7 +2813,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         ...t,
         ...ie.keepDirty ? { isDirty: P() } : {}
       }), !ie.keepIsValid && C();
-    }, te = ({ disabled: $, name: ie, field: ue, fields: Ee }) => {
+    }, ee = ({ disabled: $, name: ie, field: ue, fields: Ee }) => {
       (Fo($) && r.mount || $ || s.disabled.has(ie)) && ($ ? s.disabled.add(ie) : s.disabled.delete(ie), E(ie, _p(ue ? ue._f : Me(Ee, ie)._f), !1, !1, !0));
     }, ne = ($, ie = {}) => {
       let ue = Me(n, $);
@@ -2826,7 +2826,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
           mount: !0,
           ...ie
         }
-      }), s.mount.add($), ue ? te({
+      }), s.mount.add($), ue ? ee({
         field: ue,
         disabled: Fo(ie.disabled) ? ie.disabled : e.disabled,
         name: $
@@ -2959,7 +2959,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         isSubmitSuccessful: ie.keepIsSubmitSuccessful ? t.isSubmitSuccessful : !1,
         isSubmitting: !1
       });
-    }, ee = ($, ie) => oe(Ba($) ? $(a) : $, ie);
+    }, te = ($, ie) => oe(Ba($) ? $(a) : $, ie);
     return {
       control: {
         register: ne,
@@ -2973,11 +2973,11 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         _updateValid: C,
         _removeUnmounted: T,
         _updateFieldArray: v,
-        _updateDisabledField: te,
+        _updateDisabledField: ee,
         _getFieldArray: O,
         _reset: oe,
         _resetDefaultValues: () => Ba(e.defaultValues) && e.defaultValues().then(($) => {
-          ee($, e.resetOptions), d.state.next({
+          te($, e.resetOptions), d.state.next({
             isLoading: !1
           });
         }),
@@ -3034,7 +3034,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       watch: W,
       setValue: U,
       getValues: ce,
-      reset: ee,
+      reset: te,
       resetField: K,
       clearErrors: R,
       unregister: Q,
@@ -9665,8 +9665,8 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
           ])
         ) : ce(O);
         function ce(Q) {
-          return te;
-          function te(ne) {
+          return ee;
+          function ee(ne) {
             const re = ne !== null && Q[ne], se = ne !== null && Q.null, de = [
               // To do: add more extension tests.
               /* c8 ignore next 2 */
@@ -9680,8 +9680,8 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
           return U = Q, G = 0, Q.length === 0 ? B : R(Q[G]);
         }
         function R(Q) {
-          return te;
-          function te(ne) {
+          return ee;
+          function ee(ne) {
             return L = N(), Z = Q, Q.partial || (u.currentConstruct = Q), Q.name && u.parser.constructs.disable.null.includes(Q.name) ? W() : Q.tokenize.call(
               // If we do have fields, create an object w/ `context` as its
               // prototype.
@@ -9863,7 +9863,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         definitionDestinationString: r,
         definitionLabelString: r,
         definitionTitleString: r,
-        emphasis: a(ee),
+        emphasis: a(te),
         hardBreakEscape: a(Ae),
         hardBreakTrailing: a(Ae),
         htmlFlow: a(Ke, r),
@@ -9897,7 +9897,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         characterReferenceMarkerHexadecimal: W,
         characterReferenceMarkerNumeric: W,
         characterReferenceValue: Q,
-        characterReference: te,
+        characterReference: ee,
         codeFenced: l(C),
         codeFencedFence: p,
         codeFencedFenceInfo: m,
@@ -10230,7 +10230,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       const Je = this.stack[this.stack.length - 1];
       Je.value += Xe;
     }
-    function te(le) {
+    function ee(le) {
       const ge = this.stack.pop();
       ge.position.end = Kr(le.end);
     }
@@ -10273,7 +10273,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         url: ""
       };
     }
-    function ee() {
+    function te() {
       return {
         type: "emphasis",
         children: []
@@ -13149,7 +13149,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         Hm(() => (W.current = !0, () => {
           W.current = !1;
         }), []);
-        const te = Tt.useMemo(() => () => R.current && D === Y.current ? R.current : U(I.getState(), D), [I, D]), ne = Tt.useMemo(() => (oe) => G ? uH(
+        const ee = Tt.useMemo(() => () => R.current && D === Y.current ? R.current : U(I.getState(), D), [I, D]), ne = Tt.useMemo(() => (oe) => G ? uH(
           g,
           I,
           G,
@@ -13179,8 +13179,8 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
             ne,
             // TODO This is incredibly hacky. We've already processed the store update and calculated new child props,
             // TODO and we're just passing that through so it triggers a re-render for us rather than relying on `uSES`.
-            te,
-            B ? () => U(B(), D) : te
+            ee,
+            B ? () => U(B(), D) : ee
           );
         } catch (K) {
           throw Q.current && (K.message += `
@@ -15876,10 +15876,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }, B = t, U = B.implementation, G = B.createNodeIterator, Z = B.createDocumentFragment, L = B.getElementsByTagName, ce = n.importNode;
     let Y = T5();
     e.isSupported = typeof yE == "function" && typeof y == "function" && U && U.createHTMLDocument !== void 0;
-    const R = DV, X = PV, W = OV, Q = RV, te = LV, ne = IV, re = BV, se = FV;
+    const R = DV, X = PV, W = OV, Q = RV, ee = LV, ne = IV, re = BV, se = FV;
     let de = E5, K = null;
     const oe = At({}, [...b5, ...a1, ...r1, ...s1, ...x5]);
-    let ee = null;
+    let te = null;
     const ye = At({}, [...w5, ...l1, ...S5, ...ch]);
     let Ae = Object.seal(mu(null, {
       tagNameCheck: {
@@ -15977,7 +15977,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       (!H || typeof H != "object") && (H = {}), H = Ri(H), Yi = // eslint-disable-next-line unicorn/prefer-includes
       Hr.indexOf(H.PARSER_MEDIA_TYPE) === -1 ? Nc : H.PARSER_MEDIA_TYPE, cn = Yi === "application/xhtml+xml" ? o1 : md, K = qr(H, "ALLOWED_TAGS", oe, {
         transform: cn
-      }), ee = qr(H, "ALLOWED_ATTR", ye, {
+      }), te = qr(H, "ALLOWED_ATTR", ye, {
         transform: cn
       }), jn = qr(H, "ALLOWED_NAMESPACES", ai, {
         transform: o1
@@ -15995,7 +15995,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         transform: cn
       }), Nn = hi(H, "USE_PROFILES") ? H.USE_PROFILES && typeof H.USE_PROFILES == "object" ? Ri(H.USE_PROFILES) : H.USE_PROFILES : !1, ue = H.ALLOW_ARIA_ATTR !== !1, Ee = H.ALLOW_DATA_ATTR !== !1, ve = H.ALLOW_UNKNOWN_PROTOCOLS || !1, we = H.ALLOW_SELF_CLOSE_IN_ATTR !== !1, De = H.SAFE_FOR_TEMPLATES || !1, Fe = H.SAFE_FOR_XML !== !1, le = H.WHOLE_DOCUMENT || !1, ht = H.RETURN_DOM || !1, yn = H.RETURN_DOM_FRAGMENT || !1, hn = H.RETURN_TRUSTED_TYPE || !1, Je = H.FORCE_BODY || !1, $n = H.SANITIZE_DOM !== !1, mn = H.SANITIZE_NAMED_PROPS || !1, _n = H.KEEP_CONTENT !== !1, un = H.IN_PLACE || !1, de = _V(H.ALLOWED_URI_REGEXP) ? H.ALLOWED_URI_REGEXP : E5, En = typeof H.NAMESPACE == "string" ? H.NAMESPACE : Pt, si = hi(H, "MATHML_TEXT_INTEGRATION_POINTS") && H.MATHML_TEXT_INTEGRATION_POINTS && typeof H.MATHML_TEXT_INTEGRATION_POINTS == "object" ? Ri(H.MATHML_TEXT_INTEGRATION_POINTS) : At({}, ri), kt = hi(H, "HTML_INTEGRATION_POINTS") && H.HTML_INTEGRATION_POINTS && typeof H.HTML_INTEGRATION_POINTS == "object" ? Ri(H.HTML_INTEGRATION_POINTS) : At({}, pi);
       const ae = hi(H, "CUSTOM_ELEMENT_HANDLING") && H.CUSTOM_ELEMENT_HANDLING && typeof H.CUSTOM_ELEMENT_HANDLING == "object" ? Ri(H.CUSTOM_ELEMENT_HANDLING) : mu(null);
-      if (Ae = mu(null), hi(ae, "tagNameCheck") && Hl(ae.tagNameCheck) && (Ae.tagNameCheck = ae.tagNameCheck), hi(ae, "attributeNameCheck") && Hl(ae.attributeNameCheck) && (Ae.attributeNameCheck = ae.attributeNameCheck), hi(ae, "allowCustomizedBuiltInElements") && typeof ae.allowCustomizedBuiltInElements == "boolean" && (Ae.allowCustomizedBuiltInElements = ae.allowCustomizedBuiltInElements), ki(Ae), De && (Ee = !1), yn && (ht = !0), Nn && (K = At({}, x5), ee = mu(null), Nn.html === !0 && (At(K, b5), At(ee, w5)), Nn.svg === !0 && (At(K, a1), At(ee, l1), At(ee, ch)), Nn.svgFilters === !0 && (At(K, r1), At(ee, l1), At(ee, ch)), Nn.mathMl === !0 && (At(K, s1), At(ee, S5), At(ee, ch))), ie.tagCheck = null, ie.attributeCheck = null, hi(H, "ADD_TAGS") && (typeof H.ADD_TAGS == "function" ? ie.tagCheck = H.ADD_TAGS : os(H.ADD_TAGS) && (K === oe && (K = Ri(K)), At(K, H.ADD_TAGS, cn))), hi(H, "ADD_ATTR") && (typeof H.ADD_ATTR == "function" ? ie.attributeCheck = H.ADD_ATTR : os(H.ADD_ATTR) && (ee === ye && (ee = Ri(ee)), At(ee, H.ADD_ATTR, cn))), hi(H, "ADD_URI_SAFE_ATTR") && os(H.ADD_URI_SAFE_ATTR) && At(He, H.ADD_URI_SAFE_ATTR, cn), hi(H, "FORBID_CONTENTS") && os(H.FORBID_CONTENTS) && (Ve === fe && (Ve = Ri(Ve)), At(Ve, H.FORBID_CONTENTS, cn)), hi(H, "ADD_FORBID_CONTENTS") && os(H.ADD_FORBID_CONTENTS) && (Ve === fe && (Ve = Ri(Ve)), At(Ve, H.ADD_FORBID_CONTENTS, cn)), _n && (K["#text"] = !0), le && At(K, ["html", "head", "body"]), K.table && (At(K, ["tbody"]), delete Ke.tbody), H.TRUSTED_TYPES_POLICY) {
+      if (Ae = mu(null), hi(ae, "tagNameCheck") && Hl(ae.tagNameCheck) && (Ae.tagNameCheck = ae.tagNameCheck), hi(ae, "attributeNameCheck") && Hl(ae.attributeNameCheck) && (Ae.attributeNameCheck = ae.attributeNameCheck), hi(ae, "allowCustomizedBuiltInElements") && typeof ae.allowCustomizedBuiltInElements == "boolean" && (Ae.allowCustomizedBuiltInElements = ae.allowCustomizedBuiltInElements), ki(Ae), De && (Ee = !1), yn && (ht = !0), Nn && (K = At({}, x5), te = mu(null), Nn.html === !0 && (At(K, b5), At(te, w5)), Nn.svg === !0 && (At(K, a1), At(te, l1), At(te, ch)), Nn.svgFilters === !0 && (At(K, r1), At(te, l1), At(te, ch)), Nn.mathMl === !0 && (At(K, s1), At(te, S5), At(te, ch))), ie.tagCheck = null, ie.attributeCheck = null, hi(H, "ADD_TAGS") && (typeof H.ADD_TAGS == "function" ? ie.tagCheck = H.ADD_TAGS : os(H.ADD_TAGS) && (K === oe && (K = Ri(K)), At(K, H.ADD_TAGS, cn))), hi(H, "ADD_ATTR") && (typeof H.ADD_ATTR == "function" ? ie.attributeCheck = H.ADD_ATTR : os(H.ADD_ATTR) && (te === ye && (te = Ri(te)), At(te, H.ADD_ATTR, cn))), hi(H, "ADD_URI_SAFE_ATTR") && os(H.ADD_URI_SAFE_ATTR) && At(He, H.ADD_URI_SAFE_ATTR, cn), hi(H, "FORBID_CONTENTS") && os(H.FORBID_CONTENTS) && (Ve === fe && (Ve = Ri(Ve)), At(Ve, H.FORBID_CONTENTS, cn)), hi(H, "ADD_FORBID_CONTENTS") && os(H.ADD_FORBID_CONTENTS) && (Ve === fe && (Ve = Ri(Ve)), At(Ve, H.ADD_FORBID_CONTENTS, cn)), _n && (K["#text"] = !0), le && At(K, ["html", "head", "body"]), K.table && (At(K, ["tbody"]), delete Ke.tbody), H.TRUSTED_TYPES_POLICY) {
         if (typeof H.TRUSTED_TYPES_POLICY.createHTML != "function")
           throw Bs('TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.');
         if (typeof H.TRUSTED_TYPES_POLICY.createScriptURL != "function")
@@ -16085,7 +16085,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       if (ae)
         for (let Ce = ae.length - 1; Ce >= 0; --Ce) {
           const ze = ae[Ce], qe = ze && ze.name;
-          if (!(typeof qe != "string" || ee[cn(qe)]))
+          if (!(typeof qe != "string" || te[cn(qe)]))
             try {
               H.removeAttribute(qe);
             } catch {
@@ -16273,9 +16273,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }, jl = function(H, ae, Ce) {
       if ($[ae] || Fe && ae === "patchsrc" || Fe && ae === "for" && H !== "label" && H !== "output" || $n && (ae === "id" || ae === "name") && (Ce in t || Ce in Mc))
         return !1;
-      const ze = ee[ae] || ie.attributeCheck instanceof Function && ie.attributeCheck(ae, H);
+      const ze = te[ae] || ie.attributeCheck instanceof Function && ie.attributeCheck(ae, H);
       if (!(Ee && ui(Q, ae))) {
-        if (!(ue && ui(te, ae))) {
+        if (!(ue && ui(ee, ae))) {
           if (ze) {
             if (!He[ae]) {
               if (!ui(de, jc(Ce, re, ""))) {
@@ -16320,12 +16320,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       const ae = H.attributes;
       if (!ae || Vr(H))
         return;
-      ee = Os(Y.uponSanitizeAttribute, ee, ye, Xe);
+      te = Os(Y.uponSanitizeAttribute, te, ye, Xe);
       const Ce = {
         attrName: "",
         attrValue: "",
         keepAttr: !0,
-        allowedAttributes: ee,
+        allowedAttributes: te,
         forceKeepAttr: void 0
       };
       let ze = ae.length;
@@ -16413,7 +16413,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         throw Bs("dirty is not a string, aborting");
       if (!e.isSupported)
         return Se;
-      ge ? (K = Le, ee = Xe) : Ds(H), (Y.uponSanitizeElement.length > 0 || Y.uponSanitizeAttribute.length > 0) && (K = Ri(K)), Y.uponSanitizeAttribute.length > 0 && (ee = Ri(ee)), e.removed = [];
+      ge ? (K = Le, te = Xe) : Ds(H), (Y.uponSanitizeElement.length > 0 || Y.uponSanitizeAttribute.length > 0) && (K = Ri(K)), Y.uponSanitizeAttribute.length > 0 && (te = Ri(te)), e.removed = [];
       const ut = un && typeof Se != "string" && Ro(Se);
       if (ut) {
         Oo(Se);
@@ -16460,14 +16460,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             qe.appendChild(ae.firstChild);
         else
           qe = ae;
-        return (ee.shadowroot || ee.shadowrootmode) && (qe = ce.call(n, qe, !0)), qe;
+        return (te.shadowroot || te.shadowrootmode) && (qe = ce.call(n, qe, !0)), qe;
       }
       let on = le ? ae.outerHTML : ae.innerHTML;
       return le && K["!doctype"] && ae.ownerDocument && ae.ownerDocument.doctype && ae.ownerDocument.doctype.name && ui(zV, ae.ownerDocument.doctype.name) && (on = "<!DOCTYPE " + ae.ownerDocument.doctype.name + `>
 ` + on), De && (on = Wr(on)), w && hn ? M(on) : on;
     }, e.setConfig = function() {
       let Se = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
-      Ds(Se), ge = !0, Le = K, Xe = ee;
+      Ds(Se), ge = !0, Le = K, Xe = te;
     }, e.clearConfig = function() {
       kn = null, ge = !1, Le = null, Xe = null, w = N, k = "";
     }, e.isValidAttribute = function(Se, H, ae) {
@@ -19553,28 +19553,28 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         ve(fe);
       },
       when: s
-    }), W = nu(X, 2), Q = W[0], te = W[1], ne = function(fe) {
-      return !(o.content || ee(fe, "tooltip"));
+    }), W = nu(X, 2), Q = W[0], ee = W[1], ne = function(fe) {
+      return !(o.content || te(fe, "tooltip"));
     }, re = function(fe) {
-      return !(o.content || ee(fe, "tooltip") || o.children);
+      return !(o.content || te(fe, "tooltip") || o.children);
     }, se = function(fe) {
-      return ee(fe, "mousetrack") || o.mouseTrack;
+      return te(fe, "mousetrack") || o.mouseTrack;
     }, de = function(fe) {
-      return ee(fe, "disabled") === "true" || ye(fe, "disabled") || o.disabled;
+      return te(fe, "disabled") === "true" || ye(fe, "disabled") || o.disabled;
     }, K = function(fe) {
-      return ee(fe, "showondisabled") || o.showOnDisabled;
+      return te(fe, "showondisabled") || o.showOnDisabled;
     }, oe = function() {
-      return ee(I.current, "autohide") || o.autoHide;
-    }, ee = function(fe, Ne) {
+      return te(I.current, "autohide") || o.autoHide;
+    }, te = function(fe, Ne) {
       return ye(fe, "data-pr-".concat(Ne)) ? fe.getAttribute("data-pr-".concat(Ne)) : null;
     }, ye = function(fe, Ne) {
       return fe && fe.hasAttribute(Ne);
     }, Ae = function(fe) {
-      var Ne = [ee(fe, "showevent") || o.showEvent], et = [ee(fe, "hideevent") || o.hideEvent];
+      var Ne = [te(fe, "showevent") || o.showEvent], et = [te(fe, "hideevent") || o.hideEvent];
       if (se(fe))
         Ne = ["mousemove"], et = ["mouseleave"];
       else {
-        var He = ee(fe, "event") || o.event;
+        var He = te(fe, "event") || o.event;
         He === "focus" && (Ne = ["focus"], et = ["blur"]), He === "both" && (Ne = ["focus", "mouseenter"], et = b ? ["blur"] : ["mouseleave", "blur"]);
       }
       return {
@@ -19582,16 +19582,16 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         hideEvents: et
       };
     }, Ke = function(fe) {
-      return ee(fe, "position") || d;
+      return te(fe, "position") || d;
     }, $ = function(fe) {
-      var Ne = ee(fe, "mousetracktop") || o.mouseTrackTop, et = ee(fe, "mousetrackleft") || o.mouseTrackLeft;
+      var Ne = te(fe, "mousetracktop") || o.mouseTrackTop, et = te(fe, "mousetrackleft") || o.mouseTrackLeft;
       return {
         top: Ne,
         left: et
       };
     }, ie = function(fe, Ne) {
       if (O.current) {
-        var et = ee(fe, "tooltip") || o.content;
+        var et = te(fe, "tooltip") || o.content;
         et ? (O.current.innerHTML = "", O.current.appendChild(document.createTextNode(et)), Ne()) : o.children && Ne();
       }
     }, ue = function(fe) {
@@ -19664,7 +19664,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
         He <= 0 || B.current.width > Et.width ? (M.current.style.left = "0px", M.current.style.right = window.innerWidth - Et.width - He + "px") : (M.current.style.right = "", M.current.style.left = He + "px"), M.current.style.top = nt + "px", pt.addClass(M.current, "p-tooltip-active");
       } else {
-        var jn = pt.findCollisionPosition(gt), ai = ee(fe, "my") || o.my || jn.my, ri = ee(fe, "at") || o.at || jn.at;
+        var jn = pt.findCollisionPosition(gt), ai = te(fe, "my") || o.my || jn.my, ri = te(fe, "at") || o.at || jn.at;
         M.current.style.padding = "0px", pt.flipfitCollision(M.current, fe, ai, ri, function(si) {
           var pi = si.at, kt = pi.x, go = pi.y, Yi = si.my.x, Hr = o.at ? kt !== "center" && kt !== Yi ? kt : go : si.at["".concat(jn.axis)];
           M.current.style.padding = "", h(Hr), De(Hr), pt.addClass(M.current, "p-tooltip-active");
@@ -19698,7 +19698,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         });
       }
     }, Xe = function(fe) {
-      return ee(I.current, fe.toLowerCase()) || o[fe];
+      return te(I.current, fe.toLowerCase()) || o[fe];
     }, Je = function(fe, Ne) {
       yn();
       var et = Xe(fe);
@@ -19762,12 +19762,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       };
     }, [Ee, ve, o.target]), us(function() {
       if (s) {
-        var Ve = Ke(I.current), fe = ee(I.current, "classname");
+        var Ve = Ke(I.current), fe = te(I.current, "classname");
         h(Ve), C(fe), ue(Ve), Y(), Q();
       } else
         h(o.position || "right"), C(""), I.current = null, B.current = null, U.current = !0;
       return function() {
-        R(), te();
+        R(), ee();
       };
     }, [s]), us(function() {
       var Ve = Ke(I.current);
@@ -20033,8 +20033,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     var t = We(Nl), n = c1.getProps(i, t), o = be(null), a = be(null), r = be(0), s = be([]), l = be([]), u = be(0), c = be(null), d = be(!1), h = be(null), m = be(null), g = be(null), p = be(null), C = be(null), y = be(!1), v = {
       props: n
     }, b = c1.setMetaData(v), S = b.cx, x = function(K, oe) {
-      var ee, ye, Ae, Ke = o.current;
-      return !Ke || !Ke.offsetParent || Ke !== document.activeElement ? null : (typeof K == "number" ? (ye = K, Ae = typeof oe == "number" ? oe : ye, Ke.setSelectionRange ? Ke.setSelectionRange(ye, Ae) : Ke.createTextRange && (ee = Ke.createTextRange(), ee.collapse(!0), ee.moveEnd("character", Ae), ee.moveStart("character", ye), ee.select())) : Ke.setSelectionRange ? (ye = Ke.selectionStart, Ae = Ke.selectionEnd) : document.selection && document.selection.createRange && (ee = document.selection.createRange(), ye = 0 - ee.duplicate().moveStart("character", -1e5), Ae = ye + ee.text.length), {
+      var te, ye, Ae, Ke = o.current;
+      return !Ke || !Ke.offsetParent || Ke !== document.activeElement ? null : (typeof K == "number" ? (ye = K, Ae = typeof oe == "number" ? oe : ye, Ke.setSelectionRange ? Ke.setSelectionRange(ye, Ae) : Ke.createTextRange && (te = Ke.createTextRange(), te.collapse(!0), te.moveEnd("character", Ae), te.moveStart("character", ye), te.select())) : Ke.setSelectionRange ? (ye = Ke.selectionStart, Ae = Ke.selectionEnd) : document.selection && document.selection.createRange && (te = document.selection.createRange(), ye = 0 - te.duplicate().moveStart("character", -1e5), Ae = ye + te.text.length), {
         begin: ye,
         end: Ae
       });
@@ -20056,12 +20056,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         ;
       return K;
     }, T = function(K, oe) {
-      var ee, ye;
+      var te, ye;
       if (!(K < 0)) {
-        for (ee = K, ye = N(oe); ee < u.current; ee++)
-          if (s.current[ee]) {
-            if (ye < u.current && s.current[ee].test(l.current[ye]))
-              l.current[ee] = l.current[ye], l.current[ye] = w(ye);
+        for (te = K, ye = N(oe); te < u.current; te++)
+          if (s.current[te]) {
+            if (ye < u.current && s.current[te].test(l.current[ye]))
+              l.current[te] = l.current[ye], l.current[ye] = w(ye);
             else
               break;
             ye = N(ye);
@@ -20069,27 +20069,27 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         G(), x(Math.max(a.current, K));
       }
     }, P = function(K) {
-      var oe, ee, ye, Ae;
-      for (oe = K, ee = w(K); oe < u.current; oe++)
+      var oe, te, ye, Ae;
+      for (oe = K, te = w(K); oe < u.current; oe++)
         if (s.current[oe])
-          if (ye = N(oe), Ae = l.current[oe], l.current[oe] = ee, ye < u.current && s.current[ye].test(Ae))
-            ee = Ae;
+          if (ye = N(oe), Ae = l.current[oe], l.current[oe] = te, ye < u.current && s.current[ye].test(Ae))
+            te = Ae;
           else
             break;
     }, M = function(K) {
-      var oe = o.current.value, ee = x();
-      if (ee) {
+      var oe = o.current.value, te = x();
+      if (te) {
         if (c.current.length && c.current.length > oe.length) {
-          for (Z(!0); ee.begin > 0 && !s.current[ee.begin - 1]; )
-            ee.begin--;
-          if (ee.begin === 0)
-            for (; ee.begin < a.current && !s.current[ee.begin]; )
-              ee.begin++;
-          x(ee.begin, ee.begin);
+          for (Z(!0); te.begin > 0 && !s.current[te.begin - 1]; )
+            te.begin--;
+          if (te.begin === 0)
+            for (; te.begin < a.current && !s.current[te.begin]; )
+              te.begin++;
+          x(te.begin, te.begin);
         } else {
-          for (Z(!0); ee.begin < u.current && !s.current[ee.begin]; )
-            ee.begin++;
-          x(ee.begin, ee.begin);
+          for (Z(!0); te.begin < u.current && !s.current[te.begin]; )
+            te.begin++;
+          x(te.begin, te.begin);
         }
         n.onComplete && E() && n.onComplete({
           originalEvent: K,
@@ -20103,21 +20103,21 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
     }, I = function(K) {
       if (!n.readOnly) {
-        var oe = K.which || K.keyCode, ee, ye, Ae;
+        var oe = K.which || K.keyCode, te, ye, Ae;
         if (c.current = o.current.value, oe === 8 || oe === 46 || pt.isIOS() && oe === 127) {
-          if (ee = x(), !ee)
+          if (te = x(), !te)
             return;
-          ye = ee.begin, Ae = ee.end, Ae - ye === 0 && (ye = oe !== 46 ? D(ye) : Ae = N(ye - 1), Ae = oe === 46 ? N(Ae) : Ae), U(ye, Ae), T(ye, Ae - 1), X(K), K.preventDefault();
+          ye = te.begin, Ae = te.end, Ae - ye === 0 && (ye = oe !== 46 ? D(ye) : Ae = N(ye - 1), Ae = oe === 46 ? N(Ae) : Ae), U(ye, Ae), T(ye, Ae - 1), X(K), K.preventDefault();
         } else oe === 13 ? (O(K), X(K)) : oe === 27 && (o.current.value = h.current, x(0, Z()), X(K), K.preventDefault());
       }
     }, B = function(K) {
       if (!n.readOnly) {
         var oe = x();
         if (oe) {
-          var ee = K.which || K.keyCode, ye, Ae, Ke, $;
-          if (!(K.ctrlKey || K.altKey || K.metaKey || ee < 32)) {
-            if (ee && ee !== 13) {
-              if (oe.end - oe.begin !== 0 && (U(oe.begin, oe.end), T(oe.begin, oe.end - 1)), ye = N(oe.begin - 1), ye < u.current && (Ae = String.fromCharCode(ee), s.current[ye].test(Ae))) {
+          var te = K.which || K.keyCode, ye, Ae, Ke, $;
+          if (!(K.ctrlKey || K.altKey || K.metaKey || te < 32)) {
+            if (te && te !== 13) {
+              if (oe.end - oe.begin !== 0 && (U(oe.begin, oe.end), T(oe.begin, oe.end - 1)), ye = N(oe.begin - 1), ye < u.current && (Ae = String.fromCharCode(te), s.current[ye].test(Ae))) {
                 if (P(ye), l.current[ye] = Ae, G(), Ke = N(ye), pt.isAndroid()) {
                   var ie = function() {
                     x(Ke);
@@ -20137,19 +20137,19 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
       }
     }, U = function(K, oe) {
-      var ee;
-      for (ee = K; ee < oe && ee < u.current; ee++)
-        s.current[ee] && (l.current[ee] = w(ee));
+      var te;
+      for (te = K; te < oe && te < u.current; te++)
+        s.current[te] && (l.current[te] = w(te));
     }, G = function() {
       o.current && (o.current.value = l.current.join(""));
     }, Z = function(K) {
       m.current = !0;
-      var oe = o.current && o.current.value, ee = -1, ye, Ae, Ke;
+      var oe = o.current && o.current.value, te = -1, ye, Ae, Ke;
       for (ye = 0, Ke = 0; ye < u.current; ye++)
         if (s.current[ye]) {
           for (l.current[ye] = w(ye); Ke++ < oe.length; )
             if (Ae = oe.charAt(Ke - 1), s.current[ye].test(Ae)) {
-              l.current[ye] = Ae, ee = ye;
+              l.current[ye] = Ae, te = ye;
               break;
             }
           if (Ke > oe.length) {
@@ -20157,8 +20157,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             break;
           }
         } else
-          l.current[ye] === oe.charAt(Ke) && Ke++, ye < g.current && (ee = ye);
-      return K ? G() : ee + 1 < g.current ? n.autoClear || l.current.join("") === p.current ? (o.current && o.current.value && (o.current.value = ""), U(0, u.current)) : G() : (G(), o.current && (o.current.value = o.current.value.substring(0, ee + 1))), g.current ? ye : a.current;
+          l.current[ye] === oe.charAt(Ke) && Ke++, ye < g.current && (te = ye);
+      return K ? G() : te + 1 < g.current ? n.autoClear || l.current.join("") === p.current ? (o.current && o.current.value && (o.current.value = ""), U(0, u.current)) : G() : (G(), o.current && (o.current.value = o.current.value.substring(0, te + 1))), g.current ? ye : a.current;
     }, L = function(K) {
       if (!n.readOnly) {
         d.current = !0, clearTimeout(C.current);
@@ -20173,8 +20173,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       var oe = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1;
       if (!n.readOnly) {
         if (!oe) {
-          var ee = Z(!0);
-          x(ee);
+          var te = Z(!0);
+          x(te);
         }
         X(K), n.onComplete && E() && n.onComplete({
           originalEvent: K,
@@ -20214,7 +20214,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         if (o.current)
           return G(), Z(K);
       }, 10)), h.current = o.current.value), W(), oe;
-    }, te = Ue(function() {
+    }, ee = Ue(function() {
       return n.unmask ? n.value !== R() : p.current !== o.current.value && o.current.value !== n.value;
     }, [n.unmask, n.value, R]), ne = function() {
       if (n.mask) {
@@ -20225,9 +20225,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           "*": "[A-Za-z0-9]"
         };
         y.current = pt.isChrome() && pt.isAndroid();
-        for (var oe = n.mask.split(""), ee = 0; ee < oe.length; ee++) {
-          var ye = oe[ee];
-          ye === "?" ? (u.current--, g.current = ee) : K[ye] ? (s.current.push(new RegExp(K[ye])), a.current === null && (a.current = s.current.length - 1), ee < g.current && (r.current = s.current.length - 1)) : s.current.push(null);
+        for (var oe = n.mask.split(""), te = 0; te < oe.length; te++) {
+          var ye = oe[te];
+          ye === "?" ? (u.current--, g.current = te) : K[ye] ? (s.current.push(new RegExp(K[ye])), a.current === null && (a.current = s.current.length - 1), te < g.current && (r.current = s.current.length - 1)) : s.current.push(null);
         }
         l.current = [];
         for (var Ae = 0; Ae < oe.length; Ae++) {
@@ -20254,8 +20254,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }), us(function() {
       ne(), x(Q(!0)), n.unmask && X();
     }, [n.mask]), us(function() {
-      te() && Q();
-    }, [te]), us(function() {
+      ee() && Q();
+    }, [ee]), us(function() {
       W();
     }, [n.disabled]);
     var re = c1.getOtherProps(n), se = gs(n.className, S("root", {
@@ -22053,10 +22053,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       for (var M = T.length, O = P.length, I = Math.ceil((M + O) / 2), B = I, U = 2 * I, G = new Array(U), Z = new Array(U), L = 0; L < U; L++)
         G[L] = -1, Z[L] = -1;
       G[B + 1] = 0, Z[B + 1] = 0;
-      for (var ce = M - O, Y = ce % 2 !== 0, R = 0, X = 0, W = 0, Q = 0, te = 0; te < I; te++) {
-        for (var ne = -te + R; ne <= te - X; ne += 2) {
+      for (var ce = M - O, Y = ce % 2 !== 0, R = 0, X = 0, W = 0, Q = 0, ee = 0; ee < I; ee++) {
+        for (var ne = -ee + R; ne <= ee - X; ne += 2) {
           var re = B + ne, se;
-          ne === -te || ne !== te && G[re - 1] < G[re + 1] ? se = G[re + 1] : se = G[re - 1] + 1;
+          ne === -ee || ne !== ee && G[re - 1] < G[re + 1] ? se = G[re + 1] : se = G[re - 1] + 1;
           for (var de = se - ne; se < M && de < O && T.charAt(se) === P.charAt(de); )
             se++, de++;
           if (G[re] = se, se > M)
@@ -22072,17 +22072,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             }
           }
         }
-        for (var ee = -te + W; ee <= te - Q; ee += 2) {
-          var K = B + ee, oe;
-          ee === -te || ee !== te && Z[K - 1] < Z[K + 1] ? oe = Z[K + 1] : oe = Z[K - 1] + 1;
-          for (var ye = oe - ee; oe < M && ye < O && T.charAt(M - oe - 1) === P.charAt(O - ye - 1); )
+        for (var te = -ee + W; te <= ee - Q; te += 2) {
+          var K = B + te, oe;
+          te === -ee || te !== ee && Z[K - 1] < Z[K + 1] ? oe = Z[K + 1] : oe = Z[K - 1] + 1;
+          for (var ye = oe - te; oe < M && ye < O && T.charAt(M - oe - 1) === P.charAt(O - ye - 1); )
             oe++, ye++;
           if (Z[K] = oe, oe > M)
             Q += 2;
           else if (ye > O)
             W += 2;
           else if (!Y) {
-            var re = B + ce - ee;
+            var re = B + ce - te;
             if (re >= 0 && re < U && G[re] !== -1) {
               var se = G[re], de = B + se - re;
               if (oe = M - oe, se >= oe)
@@ -22134,15 +22134,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       if (M.length < 4 || O.length * 2 < M.length)
         return null;
       function I(X, W, Q) {
-        for (var te = X.substring(Q, Q + Math.floor(X.length / 4)), ne = -1, re = "", se, de, K, oe; (ne = W.indexOf(te, ne + 1)) !== -1; ) {
-          var ee = s(
+        for (var ee = X.substring(Q, Q + Math.floor(X.length / 4)), ne = -1, re = "", se, de, K, oe; (ne = W.indexOf(ee, ne + 1)) !== -1; ) {
+          var te = s(
             X.substring(Q),
             W.substring(ne)
           ), ye = u(
             X.substring(0, Q),
             W.substring(0, ne)
           );
-          re.length < ye + ee && (re = W.substring(ne - ye, ne) + W.substring(ne, ne + ee), se = X.substring(0, Q - ye), de = X.substring(Q + ee), K = W.substring(0, ne - ye), oe = W.substring(ne + ee));
+          re.length < ye + te && (re = W.substring(ne - ye, ne) + W.substring(ne, ne + te), se = X.substring(0, Q - ye), de = X.substring(Q + te), K = W.substring(0, ne - ye), oe = W.substring(ne + te));
         }
         return re.length * 2 >= X.length ? [
           se,
@@ -22200,8 +22200,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       function P(X, W) {
         if (!X || !W)
           return 6;
-        var Q = X.charAt(X.length - 1), te = W.charAt(0), ne = Q.match(h), re = te.match(h), se = ne && Q.match(m), de = re && te.match(m), K = se && Q.match(g), oe = de && te.match(g), ee = K && X.match(p), ye = oe && W.match(C);
-        return ee || ye ? 5 : K || oe ? 4 : ne && !se && de ? 3 : se || de ? 2 : ne || re ? 1 : 0;
+        var Q = X.charAt(X.length - 1), ee = W.charAt(0), ne = Q.match(h), re = ee.match(h), se = ne && Q.match(m), de = re && ee.match(m), K = se && Q.match(g), oe = de && ee.match(g), te = K && X.match(p), ye = oe && W.match(C);
+        return te || ye ? 5 : K || oe ? 4 : ne && !se && de ? 3 : se || de ? 2 : ne || re ? 1 : 0;
       }
       for (var M = 1; M < T.length - 1; ) {
         if (T[M - 1][0] == t && T[M + 1][0] == t) {
@@ -22330,8 +22330,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           var R = P.slice(0, Y), X = P.slice(Y);
           if (X !== L)
             break e;
-          var W = Math.min(G, Y), Q = Z.slice(0, W), te = R.slice(0, W);
-          if (Q !== te)
+          var W = Math.min(G, Y), Q = Z.slice(0, W), ee = R.slice(0, W);
+          if (Q !== ee)
             break e;
           var ne = Z.slice(W), re = R.slice(W);
           return k(Q, ne, re, L);
@@ -22354,8 +22354,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           var Q = T.slice(0, O.index), K = T.slice(O.index + O.length), W = Q.length, de = K.length;
           if (U < W + de)
             break e;
-          var te = P.slice(0, W), oe = P.slice(U - de);
-          if (Q !== te || K !== oe)
+          var ee = P.slice(0, W), oe = P.slice(U - de);
+          if (Q !== ee || K !== oe)
             break e;
           var ne = T.slice(W, B - de), re = P.slice(W, U - de);
           return k(Q, ne, re, K);
@@ -22375,7 +22375,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       var t = 200, n = "__lodash_hash_undefined__", o = 9007199254740991, a = "[object Arguments]", r = "[object Array]", s = "[object Boolean]", l = "[object Date]", u = "[object Error]", c = "[object Function]", d = "[object GeneratorFunction]", h = "[object Map]", m = "[object Number]", g = "[object Object]", p = "[object Promise]", C = "[object RegExp]", y = "[object Set]", v = "[object String]", b = "[object Symbol]", S = "[object WeakMap]", x = "[object ArrayBuffer]", E = "[object DataView]", w = "[object Float32Array]", k = "[object Float64Array]", N = "[object Int8Array]", D = "[object Int16Array]", T = "[object Int32Array]", P = "[object Uint8Array]", M = "[object Uint8ClampedArray]", O = "[object Uint16Array]", I = "[object Uint32Array]", B = /[\\^$.*+?()[\]{}|]/g, U = /\w*$/, G = /^\[object .+?Constructor\]$/, Z = /^(?:0|[1-9]\d*)$/, L = {};
       L[a] = L[r] = L[x] = L[E] = L[s] = L[l] = L[w] = L[k] = L[N] = L[D] = L[T] = L[h] = L[m] = L[g] = L[C] = L[y] = L[v] = L[b] = L[P] = L[M] = L[O] = L[I] = !0, L[u] = L[c] = L[S] = !1;
       var ce = typeof rs == "object" && rs && rs.Object === Object && rs, Y = typeof self == "object" && self && self.Object === Object && self, R = ce || Y || Function("return this")(), X = e && !e.nodeType && e, W = X && !0 && i && !i.nodeType && i, Q = W && W.exports === X;
-      function te(_, z) {
+      function ee(_, z) {
         return _.set(z[0], z[1]), _;
       }
       function ne(_, z) {
@@ -22404,7 +22404,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       function oe(_, z) {
         return _ == null ? void 0 : _[z];
       }
-      function ee(_) {
+      function te(_) {
         var z = !1;
         if (_ != null && typeof _.toString != "function")
           try {
@@ -22582,7 +22582,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           if (J0(_))
             return Ro(_, z);
           if (Vt == g || Vt == a || Mi && !Qe) {
-            if (ee(_))
+            if (te(_))
               return Qe ? _ : {};
             if (Ot = Ce(Mi ? {} : _), !z)
               return Lc(_, Oo(Ot, _));
@@ -22615,7 +22615,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       function Vr(_) {
         if (!Aa(_) || Lt(_))
           return !1;
-        var z = Bc(_) || ee(_) ? le : G;
+        var z = Bc(_) || te(_) ? le : G;
         return z.test(Wt(_));
       }
       function ka(_) {
@@ -22642,7 +22642,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
       function Yl(_, z, q) {
         var me = z ? q(ye(_), !0) : ye(_);
-        return de(me, te, new _.constructor());
+        return de(me, ee, new _.constructor());
       }
       function Os(_) {
         var z = new _.constructor(_.source, U.exec(_));
@@ -22822,12 +22822,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return g6 || (g6 = 1, (function(i, e) {
       var t = 200, n = "__lodash_hash_undefined__", o = 1, a = 2, r = 9007199254740991, s = "[object Arguments]", l = "[object Array]", u = "[object AsyncFunction]", c = "[object Boolean]", d = "[object Date]", h = "[object Error]", m = "[object Function]", g = "[object GeneratorFunction]", p = "[object Map]", C = "[object Number]", y = "[object Null]", v = "[object Object]", b = "[object Promise]", S = "[object Proxy]", x = "[object RegExp]", E = "[object Set]", w = "[object String]", k = "[object Symbol]", N = "[object Undefined]", D = "[object WeakMap]", T = "[object ArrayBuffer]", P = "[object DataView]", M = "[object Float32Array]", O = "[object Float64Array]", I = "[object Int8Array]", B = "[object Int16Array]", U = "[object Int32Array]", G = "[object Uint8Array]", Z = "[object Uint8ClampedArray]", L = "[object Uint16Array]", ce = "[object Uint32Array]", Y = /[\\^$.*+?()[\]{}|]/g, R = /^\[object .+?Constructor\]$/, X = /^(?:0|[1-9]\d*)$/, W = {};
       W[M] = W[O] = W[I] = W[B] = W[U] = W[G] = W[Z] = W[L] = W[ce] = !0, W[s] = W[l] = W[T] = W[c] = W[P] = W[d] = W[h] = W[m] = W[p] = W[C] = W[v] = W[x] = W[E] = W[w] = W[D] = !1;
-      var Q = typeof rs == "object" && rs && rs.Object === Object && rs, te = typeof self == "object" && self && self.Object === Object && self, ne = Q || te || Function("return this")(), re = e && !e.nodeType && e, se = re && !0 && i && !i.nodeType && i, de = se && se.exports === re, K = de && Q.process, oe = (function() {
+      var Q = typeof rs == "object" && rs && rs.Object === Object && rs, ee = typeof self == "object" && self && self.Object === Object && self, ne = Q || ee || Function("return this")(), re = e && !e.nodeType && e, se = re && !0 && i && !i.nodeType && i, de = se && se.exports === re, K = de && Q.process, oe = (function() {
         try {
           return K && K.binding && K.binding("util");
         } catch {
         }
-      })(), ee = oe && oe.isTypedArray;
+      })(), te = oe && oe.isTypedArray;
       function ye(_, z) {
         for (var q = -1, me = _ == null ? 0 : _.length, dt = 0, Qe = []; ++q < me; ) {
           var It = _[q];
@@ -23283,7 +23283,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       function Aa(_) {
         return _ != null && typeof _ == "object";
       }
-      var eh = ee ? ie(ee) : Rc;
+      var eh = te ? ie(te) : Rc;
       function zc(_) {
         return Ic(_) ? ka(_) : Kl(_);
       }
@@ -32844,12 +32844,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         var o = this, a = this.getComponents(), r = a.Group, s = a.GroupHeading, l = a.Menu, u = a.MenuList, c = a.MenuPortal, d = a.LoadingMessage, h = a.NoOptionsMessage, m = a.Option, g = this.commonProps, p = this.state.focusedOption, C = this.props, y = C.captureMenuScroll, v = C.inputValue, b = C.isLoading, S = C.loadingMessage, x = C.minMenuHeight, E = C.maxMenuHeight, w = C.menuIsOpen, k = C.menuPlacement, N = C.menuPosition, D = C.menuPortalTarget, T = C.menuShouldBlockScroll, P = C.menuShouldScrollIntoView, M = C.noOptionsMessage, O = C.onMenuScrollToTop, I = C.onMenuScrollToBottom;
         if (!w) return null;
         var B = function(R, X) {
-          var W = R.type, Q = R.data, te = R.isDisabled, ne = R.isSelected, re = R.label, se = R.value, de = p === Q, K = te ? void 0 : function() {
+          var W = R.type, Q = R.data, ee = R.isDisabled, ne = R.isSelected, re = R.label, se = R.value, de = p === Q, K = ee ? void 0 : function() {
             return o.onOptionHover(Q);
-          }, oe = te ? void 0 : function() {
+          }, oe = ee ? void 0 : function() {
             return o.selectOption(Q);
-          }, ee = "".concat(o.getElementId("option"), "-").concat(X), ye = {
-            id: ee,
+          }, te = "".concat(o.getElementId("option"), "-").concat(X), ye = {
+            id: te,
             onClick: oe,
             onMouseMove: K,
             onMouseOver: K,
@@ -32861,9 +32861,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return /* @__PURE__ */ A(m, rt({}, g, {
             innerProps: ye,
             data: Q,
-            isDisabled: te,
+            isDisabled: ee,
             isSelected: ne,
-            key: ee,
+            key: te,
             label: re,
             type: W,
             value: se,
@@ -32874,14 +32874,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         if (this.hasOptions())
           U = this.getCategorizedOptions().map(function(Y) {
             if (Y.type === "group") {
-              var R = Y.data, X = Y.options, W = Y.index, Q = "".concat(o.getElementId("group"), "-").concat(W), te = "".concat(Q, "-heading");
+              var R = Y.data, X = Y.options, W = Y.index, Q = "".concat(o.getElementId("group"), "-").concat(W), ee = "".concat(Q, "-heading");
               return /* @__PURE__ */ A(r, rt({}, g, {
                 key: Q,
                 data: R,
                 options: X,
                 Heading: s,
                 headingProps: {
-                  id: te,
+                  id: ee,
                   data: Y.data
                 },
                 label: o.formatGroupLabel(Y.data)
@@ -32925,10 +32925,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             onTopArrive: O,
             onBottomArrive: I,
             lockEnabled: T
-          }, function(te) {
+          }, function(ee) {
             return /* @__PURE__ */ A(u, rt({}, g, {
               innerRef: function(re) {
-                o.getMenuListRef(re), te(re);
+                o.getMenuListRef(re), ee(re);
               },
               innerProps: {
                 role: "listbox",
@@ -42535,7 +42535,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       dragging: E,
       dependencies: [N.x, N.y],
       config: Y.droppable
-    }), Q = Oue(k, w), te = $e(() => U ? Tf(U) : null, [U]), ne = fe(), re = Iue(Q, Y.draggable.measure);
+    }), Q = Oue(k, w), ee = $e(() => U ? Tf(U) : null, [U]), ne = fe(), re = Iue(Q, Y.draggable.measure);
     Que({
       activeNode: w != null ? k.get(w) : null,
       config: ne.layoutShiftCompensation,
@@ -42556,9 +42556,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       over: null,
       scrollableAncestors: [],
       scrollAdjustedTranslate: null
-    }), oe = D.getNodeFor((t = K.current.over) == null ? void 0 : t.id), ee = Yue({
+    }), oe = D.getNodeFor((t = K.current.over) == null ? void 0 : t.id), te = Yue({
       measure: Y.dragOverlay.measure
-    }), ye = (n = ee.nodeRef.current) != null ? n : Q, Ae = E ? (o = ee.rect) != null ? o : se : null, Ke = !!(ee.nodeRef.current && ee.rect), $ = Fue(Ke ? null : se), ie = DT(ye ? to(ye) : null), ue = Hue(E ? oe ?? Q : null), Ee = Vue(ue), ve = LT(m, {
+    }), ye = (n = te.nodeRef.current) != null ? n : Q, Ae = E ? (o = te.rect) != null ? o : se : null, Ke = !!(te.nodeRef.current && te.rect), $ = Fue(Ke ? null : se), ie = DT(ye ? to(ye) : null), ue = Hue(E ? oe ?? Q : null), Ee = Vue(ue), ve = LT(m, {
       transform: {
         x: N.x - $.x,
         y: N.y - $.y,
@@ -42571,11 +42571,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       containerNodeRect: de,
       draggingNodeRect: Ae,
       over: K.current.over,
-      overlayNodeRect: ee.rect,
+      overlayNodeRect: te.rect,
       scrollableAncestors: ue,
       scrollableAncestorRects: Ee,
       windowRect: ie
-    }), we = te ? Iu(te, N) : null, De = Uue(ue), Fe = f7(De), le = f7(De, [se]), ge = Iu(ve, Fe), Le = Ae ? due(Ae, ve) : null, Xe = M && Le ? d({
+    }), we = ee ? Iu(ee, N) : null, De = Uue(ue), Fe = f7(De), le = f7(De, [se]), ge = Iu(ve, Fe), Le = Ae ? due(Ae, ve) : null, Xe = M && Le ? d({
       active: M,
       collisionRect: Le,
       droppableRects: R,
@@ -42826,7 +42826,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       activatorEvent: U,
       collisions: Xe,
       containerNodeRect: de,
-      dragOverlay: ee,
+      dragOverlay: te,
       draggableNodes: k,
       droppableContainers: D,
       droppableRects: R,
@@ -42837,7 +42837,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       measuringConfiguration: Y,
       measuringScheduled: W,
       windowRect: ie
-    }), [M, Q, se, U, Xe, de, ee, k, D, R, ht, X, ue, Ee, Y, W, ie]), Ve = $e(() => ({
+    }), [M, Q, se, U, Xe, de, te, k, D, R, ht, X, ue, Ee, Y, W, ie]), Ve = $e(() => ({
       activatorEvent: U,
       activators: un,
       active: M,
@@ -43555,7 +43555,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         ...t
       },
       disabled: b.draggable
-    }), ce = Gle(D, I), Y = !!T, R = Y && !g && Lh(h) && Lh(C), X = !y && U, W = X && R ? L : null, te = R ? W ?? (s ?? v)({
+    }), ce = Gle(D, I), Y = !!T, R = Y && !g && Lh(h) && Lh(C), X = !y && U, W = X && R ? L : null, ee = R ? W ?? (s ?? v)({
       rects: p,
       activeNodeRect: M,
       activeIndex: h,
@@ -43623,10 +43623,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       setActivatorNodeRef: Z,
       setDroppableNodeRef: D,
       setDraggableNodeRef: I,
-      transform: oe ?? te,
-      transition: ee()
+      transform: oe ?? ee,
+      transition: te()
     };
-    function ee() {
+    function te() {
       if (
         // Temporarily disable transitions for a single frame to set up derived transforms
         oe || // Or to prevent items jumping to back to their "new" position when items change
@@ -48329,47 +48329,47 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       errorTextYouCanOnlyUploadFileTypes: S,
       errorTextNoMoreFilesAllowed: x,
       errorTextNoDuplicates: E
-    } = i, w = lt(), k = Rt(Vi), N = (te, ne) => w(St(e, te, ne)), D = (te, ne) => (re) => {
+    } = i, w = lt(), k = Rt(Vi), N = (ee, ne) => w(St(e, ee, ne)), D = (ee, ne) => (re) => {
       const { checked: se, value: de } = re.target, K = She[ne] ?? ne;
       K === "uploadedFilesViewType" ? N(K, se ? "grid" : "list") : xhe.includes(K) ? N(K, !!se) : whe.includes(K) ? N(K, parseInt(de, 10) || 0) : N(K, de);
-    }, T = Array.isArray(h) ? h : [], P = (te) => (ne) => {
-      N("allowedFileTypes", ne.target.checked ? [...T.filter((re) => re !== te), te] : T.filter((re) => re !== te));
-    }, M = (te, ne, re) => /* @__PURE__ */ f.createElement("div", { className: "component-settings__row" }, /* @__PURE__ */ f.createElement("label", { className: "component-settings__title-small", htmlFor: `${e}-${te}` }, re), /* @__PURE__ */ f.createElement(
+    }, T = Array.isArray(h) ? h : [], P = (ee) => (ne) => {
+      N("allowedFileTypes", ne.target.checked ? [...T.filter((re) => re !== ee), ee] : T.filter((re) => re !== ee));
+    }, M = (ee, ne, re) => /* @__PURE__ */ f.createElement("div", { className: "component-settings__row" }, /* @__PURE__ */ f.createElement(
       "input",
       {
-        id: `${e}-${te}`,
+        id: `${e}-${ee}`,
         type: "text",
         className: "input-default input-default_dark",
         value: ne ?? "",
-        onChange: D(e, te)
+        onChange: D(e, ee)
       }
-    )), O = (te, ne, re) => /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__row-flex" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__title" }, re), /* @__PURE__ */ f.createElement("div", { className: "switch__container" }, /* @__PURE__ */ f.createElement("label", { className: "switch", htmlFor: `${e}-${te}` }, /* @__PURE__ */ f.createElement(
+    ), /* @__PURE__ */ f.createElement("label", { className: "component-settings__description", htmlFor: `${e}-${ee}` }, re)), O = (ee, ne, re) => /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__row-flex" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__title" }, re), /* @__PURE__ */ f.createElement("div", { className: "switch__container" }, /* @__PURE__ */ f.createElement("label", { className: "switch", htmlFor: `${e}-${ee}` }, /* @__PURE__ */ f.createElement(
       "input",
       {
-        id: `${e}-${te}`,
+        id: `${e}-${ee}`,
         type: "checkbox",
         checked: ne,
-        onChange: D(e, te)
+        onChange: D(e, ee)
       }
-    ), /* @__PURE__ */ f.createElement("div", { className: "slider round" }))))), I = (te) => te.map((ne) => ({ value: String(ne.value), label: ne.label })), B = (te, ne, re) => {
+    ), /* @__PURE__ */ f.createElement("div", { className: "slider round" }))))), I = (ee) => ee.map((ne) => ({ value: String(ne.value), label: ne.label })), B = (ee, ne, re) => {
       const se = I(re), de = se.find((K) => K.value === String(ne ?? "")) ?? (ne ? { value: String(ne), label: R7(ne) } : null);
-      return /* @__PURE__ */ f.createElement(
+      return /* @__PURE__ */ f.createElement("div", { className: "component-settings__custom_select" }, /* @__PURE__ */ f.createElement(
         tr,
         {
-          inputId: `${e}-${te}`,
+          inputId: `${e}-${ee}`,
           className: "react-select",
           classNamePrefix: "select",
           isSearchable: !1,
           placeholder: "No limit",
           options: se,
           value: de,
-          onChange: (K) => K && N(te, parseInt(K.value, 10) || 0)
+          onChange: (K) => K && N(ee, parseInt(K.value, 10) || 0)
         }
-      );
-    }, U = iE(), G = oE(i), Z = U.map((te) => ({ value: te.id, label: te.label })), L = Z.find((te) => te.value === G) ?? { value: G, label: `${G} (not available)` }, ce = (Q = aE(G)) == null ? void 0 : Q.Settings, Y = U.length > 1 || !U.some((te) => te.id === G), R = (te) => {
-      te !== G && (N("storage", te), N("storageSettings", {}));
+      ));
+    }, U = iE(), G = oE(i), Z = U.map((ee) => ({ value: ee.id, label: ee.label })), L = Z.find((ee) => ee.value === G) ?? { value: G, label: `${G} (not available)` }, ce = (Q = aE(G)) == null ? void 0 : Q.Settings, Y = U.length > 1 || !U.some((ee) => ee.id === G), R = (ee) => {
+      ee !== G && (N("storage", ee), N("storageSettings", {}));
     }, X = KG(), W = X > 0 && Number(l) > X;
-    return /* @__PURE__ */ f.createElement("div", { className: "tabs" }, /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-general`, label: "general", checked: !0 }, /* @__PURE__ */ f.createElement(sn, { htmlId: "file", id: e, showLabel: n, label: t, onChange: D }), /* @__PURE__ */ f.createElement(eo, { htmlId: "file", id: e, placeholder: o, onChange: D }), /* @__PURE__ */ f.createElement(Sn, { htmlId: "file", id: e, showHint: r, hint: a, onChange: D }), O("multiple", s !== !1, "Allow more than one file"), O("uploadedFilesViewType", p === "grid", "Show chosen files as a grid")), Y && /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-storage`, label: "storage", checked: !1 }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__row" }, /* @__PURE__ */ f.createElement("label", { className: "component-settings__title", htmlFor: `${e}-storage` }, "Where files are stored"), /* @__PURE__ */ f.createElement(
+    return /* @__PURE__ */ f.createElement("div", { className: "tabs" }, /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-general`, label: "general", checked: !0 }, /* @__PURE__ */ f.createElement(sn, { htmlId: "file", id: e, showLabel: n, label: t, onChange: D }), /* @__PURE__ */ f.createElement(eo, { htmlId: "file", id: e, placeholder: o, onChange: D }), /* @__PURE__ */ f.createElement(Sn, { htmlId: "file", id: e, showHint: r, hint: a, onChange: D }), O("multiple", s !== !1, "Allow more than one file"), O("uploadedFilesViewType", p === "grid", "Show chosen files as a grid")), Y && /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-storage`, label: "storage", checked: !1 }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__row" }, /* @__PURE__ */ f.createElement("label", { className: "component-settings__title", htmlFor: `${e}-storage` }, "Where files are stored"), /* @__PURE__ */ f.createElement("div", { className: "component-settings__custom_select" }, /* @__PURE__ */ f.createElement(
       tr,
       {
         inputId: `${e}-storage`,
@@ -48378,14 +48378,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         isSearchable: !1,
         options: Z,
         value: L,
-        onChange: (te) => te && R(te.value)
+        onChange: (ee) => ee && R(ee.value)
       }
-    ), /* @__PURE__ */ f.createElement("div", { className: "component-settings__description" }, "Files stored on this website are kept in a private folder and only administrators can download them."))), ce && /* @__PURE__ */ f.createElement(Ea, null, /* @__PURE__ */ f.createElement(
+    )), /* @__PURE__ */ f.createElement("div", { className: "component-settings__description" }, "Files stored on this website are kept in a private folder and only administrators can download them."))), ce && /* @__PURE__ */ f.createElement(Ea, null, /* @__PURE__ */ f.createElement(
       ce,
       {
         field: i,
         form: k,
-        update: (te) => N("storageSettings", te)
+        update: (ee) => N("storageSettings", ee)
       }
     ))), /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-validation`, label: "validation and error messages", checked: !1 }, /* @__PURE__ */ f.createElement(
       Yn,
@@ -48418,15 +48418,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         value: s === !1 ? "1" : String(c ?? ""),
         onChange: D(e, "maxNumberOfFiles")
       }
-    )))), M("errorTextNoMoreFilesAllowed", x, "Shown when no more files can be added."), M("errorTextYouCanOnlyUploadX", y, "Shown when too many files are chosen (%{smart_count} is the limit).")), /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__row" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__title" }, "File types"), /* @__PURE__ */ f.createElement("div", { className: "component-settings__description" }, "Leave all unticked to accept every type Epic Forms allows. Web pages, scripts, SVG images and programs are never accepted."), bhe.map((te) => /* @__PURE__ */ f.createElement("label", { key: te.value, style: { display: "block" } }, /* @__PURE__ */ f.createElement(
+    )))), M("errorTextNoMoreFilesAllowed", x, "Shown when no more files can be added."), M("errorTextYouCanOnlyUploadX", y, "Shown when too many files are chosen (%{smart_count} is the limit).")), /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__row" }, /* @__PURE__ */ f.createElement("div", { className: "component-settings__title" }, "File types"), /* @__PURE__ */ f.createElement("div", { className: "component-settings__description" }, "Leave all unticked to accept every type Epic Forms allows. Web pages, scripts, SVG images and programs are never accepted."), /* @__PURE__ */ f.createElement("div", { className: "component-settings__checklist" }, bhe.map((ee) => /* @__PURE__ */ f.createElement("div", { key: ee.value }, /* @__PURE__ */ f.createElement(
       "input",
       {
+        id: `${e}-type-${ee.value}`,
+        className: "custom-checkbox",
         type: "checkbox",
-        value: te.value,
-        checked: T.includes(te.value),
-        onChange: P(te.value)
+        value: ee.value,
+        checked: T.includes(ee.value),
+        onChange: P(ee.value)
       }
-    ), " ", te.label))), M("errorTextYouCanOnlyUploadFileTypes", S, "Shown when a file’s type isn’t accepted (%{types} lists the types).")), /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, M("errorTextNoDuplicates", E, "Shown when the same file is added twice (%{fileName} is its name)."))), /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-advanced`, label: "advanced", checked: !1 }, /* @__PURE__ */ f.createElement(Vn, { id: e, tag: m, onChange: D(e, "tag") })));
+    ), /* @__PURE__ */ f.createElement("label", { htmlFor: `${e}-type-${ee.value}` }, ee.label))))), M("errorTextYouCanOnlyUploadFileTypes", S, "Shown when a file’s type isn’t accepted (%{types} lists the types).")), /* @__PURE__ */ f.createElement("div", { className: "component-settings__section" }, M("errorTextNoDuplicates", E, "Shown when the same file is added twice (%{fileName} is its name)."))), /* @__PURE__ */ f.createElement(Pe, { id: `${e}-file-advanced`, label: "advanced", checked: !1 }, /* @__PURE__ */ f.createElement(Vn, { id: e, tag: m, onChange: D(e, "tag") })));
   }
   function khe({ id: i, label: e, message: t }) {
     const n = {
@@ -60968,8 +60970,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           ce = r.isHorizontal ? r.drawHorizontalBoxPaths(Te(Te({}, Y), {}, { yDivision: y, barHeight: T, zeroW: b })) : r.drawVerticalBoxPaths(Te(Te({}, Y), {}, { xDivision: C, barWidth: P, zeroH: v })), x = ce.y, S = ce.x;
           var R = r.barHelpers.drawGoalLine({ barXPosition: ce.barXPosition, barYPosition: ce.barYPosition, goalX: ce.goalX, goalY: ce.goalY, barHeight: T, barWidth: P });
           R && B.add(R), Z > 0 && w.push(S + P / 2), E.push(x), ce.pathTo.forEach((function(X, W) {
-            var Q = !r.isBoxPlot && r.candlestickOptions.wick.useFillColor ? ce.color[W] : s.globals.stroke.colors[p], te = c.fillPath({ seriesNumber: k, dataPointIndex: Z, color: ce.color[W], value: n[p][Z] });
-            r.renderSeries({ realIndex: k, pathFill: te, lineFill: Q, j: Z, i: p, pathFrom: ce.pathFrom, pathTo: X, strokeWidth: L, elSeries: D, x: S, y: x, series: n, columnGroupIndex: N, barHeight: T, barWidth: P, elDataLabelsWrap: I, elGoalsMarkers: B, visibleSeries: r.visibleI, type: s.config.chart.type });
+            var Q = !r.isBoxPlot && r.candlestickOptions.wick.useFillColor ? ce.color[W] : s.globals.stroke.colors[p], ee = c.fillPath({ seriesNumber: k, dataPointIndex: Z, color: ce.color[W], value: n[p][Z] });
+            r.renderSeries({ realIndex: k, pathFill: ee, lineFill: Q, j: Z, i: p, pathFrom: ce.pathFrom, pathTo: X, strokeWidth: L, elSeries: D, x: S, y: x, series: n, columnGroupIndex: N, barHeight: T, barWidth: P, elDataLabelsWrap: I, elGoalsMarkers: B, visibleSeries: r.visibleI, type: s.config.chart.type });
           }));
         }, G = 0; G < s.globals.dataPoints; G++) U(G);
         s.globals.seriesXvalues[k] = w, s.globals.seriesYvalues[k] = E, h.add(D);
@@ -61730,8 +61732,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }
           return 0;
         })(c - 1)][X + 1] : b = this.zeroY : b = this.zeroY, W ? h = G(U, b) : (h = G(r[c][X + 1], b), a === "rangeArea" && (Z = G(k[c][X + 1], b))), S.push(r[c][X + 1] === null ? null : d), !W || N.config.stroke.curve !== "smooth" && N.config.stroke.curve !== "monotoneCubic" ? (x.push(h), E.push(Z)) : (x.push(null), E.push(null));
-        var te = this.lineHelpers.calculatePoints({ series: r, x: d, y: h, realIndex: l, i: c, j: X, prevY: P }), ne = this._createPaths({ type: a, series: r, i: c, realIndex: l, j: X, x: d, y: h, y2: Z, xArrj: S, yArrj: x, y2Arrj: E, pX: m, pY: g, pathState: R, segmentStartX: Y, linePath: M, areaPath: O, linePaths: C, areaPaths: y, curve: ce, isRangeStart: w });
-        y = ne.areaPaths, C = ne.linePaths, m = ne.pX, g = ne.pY, R = ne.pathState, Y = ne.segmentStartX, O = ne.areaPath, M = ne.linePath, !this.appendPathFrom || N.globals.hasNullValues || ce === "monotoneCubic" && a === "rangeArea" || (I += D.line(d, this.areaBottomY), B += D.line(d, this.areaBottomY)), this.handleNullDataPoints(r, te, c, X, l), this._handleMarkersAndLabels({ type: a, pointsPos: te, i: c, j: X, realIndex: l, isRangeStart: w });
+        var ee = this.lineHelpers.calculatePoints({ series: r, x: d, y: h, realIndex: l, i: c, j: X, prevY: P }), ne = this._createPaths({ type: a, series: r, i: c, realIndex: l, j: X, x: d, y: h, y2: Z, xArrj: S, yArrj: x, y2Arrj: E, pX: m, pY: g, pathState: R, segmentStartX: Y, linePath: M, areaPath: O, linePaths: C, areaPaths: y, curve: ce, isRangeStart: w });
+        y = ne.areaPaths, C = ne.linePaths, m = ne.pX, g = ne.pY, R = ne.pathState, Y = ne.segmentStartX, O = ne.areaPath, M = ne.linePath, !this.appendPathFrom || N.globals.hasNullValues || ce === "monotoneCubic" && a === "rangeArea" || (I += D.line(d, this.areaBottomY), B += D.line(d, this.areaBottomY)), this.handleNullDataPoints(r, ee, c, X, l), this._handleMarkersAndLabels({ type: a, pointsPos: ee, i: c, j: X, realIndex: l, isRangeStart: w });
       }
       return { yArrj: x, xArrj: S, pathFromArea: B, areaPaths: y, pathFromLine: I, linePaths: C, linePath: M, areaPath: O };
     } }, { key: "_handleMarkersAndLabels", value: function(e) {
@@ -61758,31 +61760,31 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             case 1:
               if (!(N ? u.length === n[o].length : r === n[o].length - 2)) break;
             case 2:
-              var P = E ? u : u.slice().reverse(), M = E ? T : T.slice().reverse(), O = (a = M, P.map((function(Q, te) {
-                return [Q, a[te]];
+              var P = E ? u : u.slice().reverse(), M = E ? T : T.slice().reverse(), O = (a = M, P.map((function(Q, ee) {
+                return [Q, a[ee]];
               })).filter((function(Q) {
                 return Q[1] !== null;
               }))), I = O.length > 1 ? bpe(O) : O, B = [];
               N && (D ? S = O : B = S.reverse());
               var U = 0, G = 0;
-              if ((function(Q, te) {
+              if ((function(Q, ee) {
                 for (var ne = (function(K) {
-                  var oe = [], ee = 0;
+                  var oe = [], te = 0;
                   return K.forEach((function(ye) {
-                    ye !== null ? ee++ : ee > 0 && (oe.push(ee), ee = 0);
-                  })), ee > 0 && oe.push(ee), oe;
-                })(Q), re = [], se = 0, de = 0; se < ne.length; de += ne[se++]) re[se] = xpe(te, de, de + ne[se]);
+                    ye !== null ? te++ : te > 0 && (oe.push(te), te = 0);
+                  })), te > 0 && oe.push(te), oe;
+                })(Q), re = [], se = 0, de = 0; se < ne.length; de += ne[se++]) re[se] = xpe(ee, de, de + ne[se]);
                 return re;
               })(M, I).forEach((function(Q) {
                 U++;
-                var te = (function(se) {
+                var ee = (function(se) {
                   for (var de = "", K = 0; K < se.length; K++) {
-                    var oe = se[K], ee = oe.length;
-                    ee > 4 ? (de += "C".concat(oe[0], ", ").concat(oe[1]), de += ", ".concat(oe[2], ", ").concat(oe[3]), de += ", ".concat(oe[4], ", ").concat(oe[5])) : ee > 2 && (de += "S".concat(oe[0], ", ").concat(oe[1]), de += ", ".concat(oe[2], ", ").concat(oe[3]));
+                    var oe = se[K], te = oe.length;
+                    te > 4 ? (de += "C".concat(oe[0], ", ").concat(oe[1]), de += ", ".concat(oe[2], ", ").concat(oe[3]), de += ", ".concat(oe[4], ", ").concat(oe[5])) : te > 2 && (de += "S".concat(oe[0], ", ").concat(oe[1]), de += ", ".concat(oe[2], ", ").concat(oe[3]));
                   }
                   return de;
                 })(Q), ne = G, re = (G += Q.length) - 1;
-                D ? y = w.move(O[ne][0], O[ne][1]) + te : N ? y = w.move(B[ne][0], B[ne][1]) + w.line(O[ne][0], O[ne][1]) + te + w.line(B[re][0], B[re][1]) : (y = w.move(O[ne][0], O[ne][1]) + te, v = y + w.line(O[re][0], k) + w.line(O[ne][0], k) + "z", S.push(v)), b.push(y);
+                D ? y = w.move(O[ne][0], O[ne][1]) + ee : N ? y = w.move(B[ne][0], B[ne][1]) + w.line(O[ne][0], O[ne][1]) + ee + w.line(B[re][0], B[re][1]) : (y = w.move(O[ne][0], O[ne][1]) + ee, v = y + w.line(O[re][0], k) + w.line(O[ne][0], k) + "z", S.push(v)), b.push(y);
               })), N && U > 1 && !D) {
                 var Z = b.slice(U).reverse();
                 b.splice(U), Z.forEach((function(Q) {
@@ -61816,17 +61818,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           m = s, g = l;
           break;
         default:
-          var R = function(Q, te, ne) {
+          var R = function(Q, ee, ne) {
             var re = [];
             switch (Q) {
               case "stepline":
-                re = w.line(te, null, "H") + w.line(null, ne, "V");
+                re = w.line(ee, null, "H") + w.line(null, ne, "V");
                 break;
               case "linestep":
-                re = w.line(null, ne, "V") + w.line(te, null, "H");
+                re = w.line(null, ne, "V") + w.line(ee, null, "H");
                 break;
               case "straight":
-                re = w.line(te, ne);
+                re = w.line(ee, ne);
             }
             return re;
           };
@@ -61966,8 +61968,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           X.attr({ cx: U, cy: G, index: u, i: u, j: B, width: Z - U, height: L - G, fill: R }), X.node.classList.add("apexcharts-treemap-rect"), t.helpers.addListeners(X);
           var W = { x: U + (Z - U) / 2, y: G + (L - G) / 2, width: 0, height: 0 }, Q = { x: U, y: G, width: Z - U, height: L - G };
           if (n.config.chart.animations.enabled && !n.globals.dataChanged) {
-            var te = 1;
-            n.globals.resized || (te = n.config.chart.animations.speed), t.animateTreemap(X, W, Q, te);
+            var ee = 1;
+            n.globals.resized || (ee = n.config.chart.animations.speed), t.animateTreemap(X, W, Q, ee);
           }
           if (n.globals.dataChanged) {
             var ne = 1;
@@ -62487,9 +62489,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           break;
         case "A":
           r = (function(s, l) {
-            var u, c, d, h, m, g, p, C, y, v, b, S, x, E, w, k, N, D, T, P, M, O, I, B, U, G, Z = Math.abs(l[1]), L = Math.abs(l[2]), ce = l[3] % 360, Y = l[4], R = l[5], X = l[6], W = l[7], Q = new Ht(s), te = new Ht(X, W), ne = [];
-            if (Z === 0 || L === 0 || Q.x === te.x && Q.y === te.y) return [["C", Q.x, Q.y, te.x, te.y, te.x, te.y]];
-            for (u = new Ht((Q.x - te.x) / 2, (Q.y - te.y) / 2).transform(new Ze().rotate(ce)), c = u.x * u.x / (Z * Z) + u.y * u.y / (L * L), c > 1 && (Z *= c = Math.sqrt(c), L *= c), d = new Ze().rotate(ce).scale(1 / Z, 1 / L).rotate(-ce), Q = Q.transform(d), te = te.transform(d), h = [te.x - Q.x, te.y - Q.y], g = h[0] * h[0] + h[1] * h[1], m = Math.sqrt(g), h[0] /= m, h[1] /= m, p = g < 4 ? Math.sqrt(1 - g / 4) : 0, Y === R && (p *= -1), C = new Ht((te.x + Q.x) / 2 + p * -h[1], (te.y + Q.y) / 2 + p * h[0]), y = new Ht(Q.x - C.x, Q.y - C.y), v = new Ht(te.x - C.x, te.y - C.y), b = Math.acos(y.x / Math.sqrt(y.x * y.x + y.y * y.y)), y.y < 0 && (b *= -1), S = Math.acos(v.x / Math.sqrt(v.x * v.x + v.y * v.y)), v.y < 0 && (S *= -1), R && b > S && (S += 2 * Math.PI), !R && b < S && (S -= 2 * Math.PI), E = Math.ceil(2 * Math.abs(b - S) / Math.PI), k = [], N = b, x = (S - b) / E, w = 4 * Math.tan(x / 4) / 3, M = 0; M <= E; M++) T = Math.cos(N), D = Math.sin(N), P = new Ht(C.x + T, C.y + D), k[M] = [new Ht(P.x + w * D, P.y - w * T), P, new Ht(P.x - w * D, P.y + w * T)], N += x;
+            var u, c, d, h, m, g, p, C, y, v, b, S, x, E, w, k, N, D, T, P, M, O, I, B, U, G, Z = Math.abs(l[1]), L = Math.abs(l[2]), ce = l[3] % 360, Y = l[4], R = l[5], X = l[6], W = l[7], Q = new Ht(s), ee = new Ht(X, W), ne = [];
+            if (Z === 0 || L === 0 || Q.x === ee.x && Q.y === ee.y) return [["C", Q.x, Q.y, ee.x, ee.y, ee.x, ee.y]];
+            for (u = new Ht((Q.x - ee.x) / 2, (Q.y - ee.y) / 2).transform(new Ze().rotate(ce)), c = u.x * u.x / (Z * Z) + u.y * u.y / (L * L), c > 1 && (Z *= c = Math.sqrt(c), L *= c), d = new Ze().rotate(ce).scale(1 / Z, 1 / L).rotate(-ce), Q = Q.transform(d), ee = ee.transform(d), h = [ee.x - Q.x, ee.y - Q.y], g = h[0] * h[0] + h[1] * h[1], m = Math.sqrt(g), h[0] /= m, h[1] /= m, p = g < 4 ? Math.sqrt(1 - g / 4) : 0, Y === R && (p *= -1), C = new Ht((ee.x + Q.x) / 2 + p * -h[1], (ee.y + Q.y) / 2 + p * h[0]), y = new Ht(Q.x - C.x, Q.y - C.y), v = new Ht(ee.x - C.x, ee.y - C.y), b = Math.acos(y.x / Math.sqrt(y.x * y.x + y.y * y.y)), y.y < 0 && (b *= -1), S = Math.acos(v.x / Math.sqrt(v.x * v.x + v.y * v.y)), v.y < 0 && (S *= -1), R && b > S && (S += 2 * Math.PI), !R && b < S && (S -= 2 * Math.PI), E = Math.ceil(2 * Math.abs(b - S) / Math.PI), k = [], N = b, x = (S - b) / E, w = 4 * Math.tan(x / 4) / 3, M = 0; M <= E; M++) T = Math.cos(N), D = Math.sin(N), P = new Ht(C.x + T, C.y + D), k[M] = [new Ht(P.x + w * D, P.y - w * T), P, new Ht(P.x - w * D, P.y + w * T)], N += x;
             for (k[0][0] = k[0][1].clone(), k[k.length - 1][2] = k[k.length - 1][1].clone(), d = new Ze().rotate(ce).scale(Z, L).rotate(-ce), M = 0, O = k.length; M < O; M++) k[M][0] = k[M][0].transform(d), k[M][1] = k[M][1].transform(d), k[M][2] = k[M][2].transform(d);
             for (M = 1, O = k.length; M < O; M++) I = (P = k[M - 1][2]).x, B = P.y, U = (P = k[M][0]).x, G = P.y, X = (P = k[M][1]).x, W = P.y, ne.push(["C", I, B, U, G, X, W]);
             return ne;
@@ -64557,10 +64559,10 @@ rect.legend-mouseover-inactive,
           var X = R.props.axis, W = R.scrollParent;
           return W === window ? window[E[X]] : W[S[X]];
         }, L = function(R, X) {
-          var W = R.length, Q = R.minSize, te = R.type, ne = X.from, re = X.size, se = X.itemsPerRow;
+          var W = R.length, Q = R.minSize, ee = R.type, ne = X.from, re = X.size, se = X.itemsPerRow;
           re = Math.max(re, Q);
           var de = re % se;
-          return de && (re += se - de), re > W && (re = W), ne = te === "simple" || !ne ? 0 : Math.max(Math.min(ne, W - re), 0), (de = ne % se) && (ne -= de, re += de), ne === X.from && re === X.size ? X : C(C({}, X), {}, {
+          return de && (re += se - de), re > W && (re = W), ne = ee === "simple" || !ne ? 0 : Math.max(Math.min(ne, W - re), 0), (de = ne % se) && (ne -= de, re += de), ne === X.from && re === X.size ? X : C(C({}, X), {}, {
             from: ne,
             size: re
           });
@@ -64604,11 +64606,11 @@ rect.legend-mouseover-inactive,
           }, {
             key: "getOffset",
             value: function(W) {
-              var Q = this.props.axis, te = W[x[Q]] || 0, ne = k[Q];
+              var Q = this.props.axis, ee = W[x[Q]] || 0, ne = k[Q];
               do
-                te += W[ne] || 0;
+                ee += W[ne] || 0;
               while (W = W.offsetParent);
-              return te;
+              return ee;
             }
           }, {
             key: "getEl",
@@ -64620,55 +64622,55 @@ rect.legend-mouseover-inactive,
             value: function() {
               if (typeof this.cachedScrollPosition == "number")
                 return this.cachedScrollPosition;
-              var W = this.scrollParent, Q = this.props.axis, te = T[Q], ne = W === window ? (
+              var W = this.scrollParent, Q = this.props.axis, ee = T[Q], ne = W === window ? (
                 // Firefox always returns document.body[scrollKey] as 0 and Chrome/Safari
                 // always return document.documentElement[scrollKey] as 0, so take
                 // whichever has a value.
-                document.body[te] || document.documentElement[te]
-              ) : W[te], re = this.getScrollSize() - this.props.scrollParentViewportSizeGetter(this), se = Math.max(0, Math.min(ne, re)), de = this.getEl();
+                document.body[ee] || document.documentElement[ee]
+              ) : W[ee], re = this.getScrollSize() - this.props.scrollParentViewportSizeGetter(this), se = Math.max(0, Math.min(ne, re)), de = this.getEl();
               return this.cachedScrollPosition = this.getOffset(W) + se - this.getOffset(de), this.cachedScrollPosition;
             }
           }, {
             key: "setScroll",
             value: function(W) {
-              var Q = this.scrollParent, te = this.props.axis;
+              var Q = this.scrollParent, ee = this.props.axis;
               if (W += this.getOffset(this.getEl()), Q === window) return window.scrollTo(0, W);
-              W -= this.getOffset(this.scrollParent), Q[T[te]] = W;
+              W -= this.getOffset(this.scrollParent), Q[T[ee]] = W;
             }
           }, {
             key: "getScrollSize",
             value: function() {
-              var W = this.scrollParent, Q = document, te = Q.body, ne = Q.documentElement, re = D[this.props.axis];
-              return W === window ? Math.max(te[re], ne[re]) : W[re];
+              var W = this.scrollParent, Q = document, ee = Q.body, ne = Q.documentElement, re = D[this.props.axis];
+              return W === window ? Math.max(ee[re], ne[re]) : W[re];
             }
           }, {
             key: "hasDeterminateSize",
             value: function() {
-              var W = this.props, Q = W.itemSizeGetter, te = W.type;
-              return te === "uniform" || Q;
+              var W = this.props, Q = W.itemSizeGetter, ee = W.type;
+              return ee === "uniform" || Q;
             }
           }, {
             key: "getStartAndEnd",
             value: function() {
-              var W = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : this.props.threshold, Q = this.getScrollPosition(), te = Math.max(0, Q - W), ne = Q + this.props.scrollParentViewportSizeGetter(this) + W;
+              var W = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : this.props.threshold, Q = this.getScrollPosition(), ee = Math.max(0, Q - W), ne = Q + this.props.scrollParentViewportSizeGetter(this) + W;
               return this.hasDeterminateSize() && (ne = Math.min(ne, this.getSpaceBefore(this.props.length))), {
-                start: te,
+                start: ee,
                 end: ne
               };
             }
           }, {
             key: "getItemSizeAndItemsPerRow",
             value: function() {
-              var W = this.props, Q = W.axis, te = W.useStaticSize, ne = this.state, re = ne.itemSize, se = ne.itemsPerRow;
-              if (te && re && se)
+              var W = this.props, Q = W.axis, ee = W.useStaticSize, ne = this.state, re = ne.itemSize, se = ne.itemsPerRow;
+              if (ee && re && se)
                 return {
                   itemSize: re,
                   itemsPerRow: se
                 };
               var de = this.items.children;
               if (!de.length) return {};
-              var K = de[0], oe = K[w[Q]], ee = Math.abs(oe - re);
-              if ((isNaN(ee) || ee >= 1) && (re = oe), !re) return {};
+              var K = de[0], oe = K[w[Q]], te = Math.abs(oe - re);
+              if ((isNaN(te) || te >= 1) && (re = oe), !re) return {};
               var ye = k[Q], Ae = K[ye];
               se = 1;
               for (var Ke = de[se]; Ke && Ke[ye] === Ae; Ke = de[se])
@@ -64710,13 +64712,13 @@ rect.legend-mouseover-inactive,
           }, {
             key: "updateSimpleFrame",
             value: function(W) {
-              var Q = this.getStartAndEnd(), te = Q.end, ne = this.items.children, re = 0;
+              var Q = this.getStartAndEnd(), ee = Q.end, ne = this.items.children, re = 0;
               if (ne.length) {
                 var se = this.props.axis, de = ne[0], K = ne[ne.length - 1];
                 re = this.getOffset(K) + K[w[se]] - this.getOffset(de);
               }
-              if (re > te) return W();
-              var oe = this.props, ee = oe.pageSize, ye = oe.length, Ae = Math.min(this.state.size + ee, ye);
+              if (re > ee) return W();
+              var oe = this.props, te = oe.pageSize, ye = oe.length, Ae = Math.min(this.state.size + te, ye);
               this.maybeSetState({
                 size: Ae
               }, W);
@@ -64725,40 +64727,40 @@ rect.legend-mouseover-inactive,
             key: "updateVariableFrame",
             value: function(W) {
               this.props.itemSizeGetter || this.cacheSizes();
-              for (var Q = this.getStartAndEnd(), te = Q.start, ne = Q.end, re = this.props, se = re.length, de = re.pageSize, K = 0, oe = 0, ee = 0, ye = se - 1; oe < ye; ) {
+              for (var Q = this.getStartAndEnd(), ee = Q.start, ne = Q.end, re = this.props, se = re.length, de = re.pageSize, K = 0, oe = 0, te = 0, ye = se - 1; oe < ye; ) {
                 var Ae = this.getSizeOfItem(oe);
-                if (Ae == null || K + Ae > te) break;
+                if (Ae == null || K + Ae > ee) break;
                 K += Ae, ++oe;
               }
-              for (var Ke = se - oe; ee < Ke && K < ne; ) {
-                var $ = this.getSizeOfItem(oe + ee);
+              for (var Ke = se - oe; te < Ke && K < ne; ) {
+                var $ = this.getSizeOfItem(oe + te);
                 if ($ == null) {
-                  ee = Math.min(ee + de, Ke);
+                  te = Math.min(te + de, Ke);
                   break;
                 }
-                K += $, ++ee;
+                K += $, ++te;
               }
               this.maybeSetState(L(this.props, {
                 from: oe,
                 itemsPerRow: 1,
-                size: ee
+                size: te
               }), W);
             }
           }, {
             key: "updateUniformFrame",
             value: function(W) {
-              var Q = this.getItemSizeAndItemsPerRow(), te = Q.itemSize, ne = Q.itemsPerRow;
-              if (!te || !ne) return W();
+              var Q = this.getItemSizeAndItemsPerRow(), ee = Q.itemSize, ne = Q.itemsPerRow;
+              if (!ee || !ne) return W();
               var re = this.getStartAndEnd(), se = re.start, de = re.end, K = L(this.props, {
-                from: Math.floor(se / te) * ne,
-                size: (Math.ceil((de - se) / te) + 1) * ne,
+                from: Math.floor(se / ee) * ne,
+                size: (Math.ceil((de - se) / ee) + 1) * ne,
                 itemsPerRow: ne
-              }), oe = K.from, ee = K.size;
+              }), oe = K.from, te = K.size;
               return this.maybeSetState({
                 itemsPerRow: ne,
                 from: oe,
-                itemSize: te,
-                size: ee
+                itemSize: ee,
+                size: te
               }, W);
             }
           }, {
@@ -64766,7 +64768,7 @@ rect.legend-mouseover-inactive,
             value: function(W) {
               var Q = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
               if (Q[W] != null) return Q[W];
-              var te = this.state, ne = te.itemSize, re = te.itemsPerRow;
+              var ee = this.state, ne = ee.itemSize, re = ee.itemsPerRow;
               if (ne)
                 return Q[W] = Math.floor(W / re) * ne;
               for (var se = W; se > 0 && Q[--se] == null; ) ;
@@ -64781,18 +64783,18 @@ rect.legend-mouseover-inactive,
           }, {
             key: "cacheSizes",
             value: function() {
-              for (var W = this.cache, Q = this.state.from, te = this.items.children, ne = w[this.props.axis], re = 0, se = te.length; re < se; ++re)
-                W[Q + re] = te[re][ne];
+              for (var W = this.cache, Q = this.state.from, ee = this.items.children, ne = w[this.props.axis], re = 0, se = ee.length; re < se; ++re)
+                W[Q + re] = ee[re][ne];
             }
           }, {
             key: "getSizeOfItem",
             value: function(W) {
-              var Q = this.cache, te = this.items, ne = this.props, re = ne.axis, se = ne.itemSizeGetter, de = ne.itemSizeEstimator, K = ne.type, oe = this.state, ee = oe.from, ye = oe.itemSize, Ae = oe.size;
+              var Q = this.cache, ee = this.items, ne = this.props, re = ne.axis, se = ne.itemSizeGetter, de = ne.itemSizeEstimator, K = ne.type, oe = this.state, te = oe.from, ye = oe.itemSize, Ae = oe.size;
               if (ye) return ye;
               if (se) return se(W);
               if (W in Q) return Q[W];
-              if (K === "simple" && W >= ee && W < ee + Ae && te) {
-                var Ke = te.children[W - ee];
+              if (K === "simple" && W >= te && W < te + Ae && ee) {
+                var Ke = ee.children[W - te];
                 if (Ke) return Ke[w[re]];
               }
               if (de) return de(W, Q);
@@ -64805,37 +64807,37 @@ rect.legend-mouseover-inactive,
           }, {
             key: "scrollAround",
             value: function(W) {
-              var Q = this.getScrollPosition(), te = this.getSpaceBefore(W), ne = te - this.props.scrollParentViewportSizeGetter(this) + this.getSizeOfItem(W), re = Math.min(ne, te), se = Math.max(ne, te);
+              var Q = this.getScrollPosition(), ee = this.getSpaceBefore(W), ne = ee - this.props.scrollParentViewportSizeGetter(this) + this.getSizeOfItem(W), re = Math.min(ne, ee), se = Math.max(ne, ee);
               if (Q <= re) return this.setScroll(re);
               if (Q > se) return this.setScroll(se);
             }
           }, {
             key: "getVisibleRange",
             value: function() {
-              for (var W = this.state, Q = W.from, te = W.size, ne = this.getStartAndEnd(0), re = ne.start, se = ne.end, de = {}, K, oe, ee = Q; ee < Q + te; ++ee) {
-                var ye = this.getSpaceBefore(ee, de), Ae = ye + this.getSizeOfItem(ee);
-                K == null && Ae > re && (K = ee), K != null && ye < se && (oe = ee);
+              for (var W = this.state, Q = W.from, ee = W.size, ne = this.getStartAndEnd(0), re = ne.start, se = ne.end, de = {}, K, oe, te = Q; te < Q + ee; ++te) {
+                var ye = this.getSpaceBefore(te, de), Ae = ye + this.getSizeOfItem(te);
+                K == null && Ae > re && (K = te), K != null && ye < se && (oe = te);
               }
               return [K, oe];
             }
           }, {
             key: "renderItems",
             value: function() {
-              for (var W = this, Q = this.props, te = Q.itemRenderer, ne = Q.itemsRenderer, re = this.state, se = re.from, de = re.size, K = [], oe = 0; oe < de; ++oe) K.push(te(se + oe, oe));
-              return ne(K, function(ee) {
-                return W.items = ee;
+              for (var W = this, Q = this.props, ee = Q.itemRenderer, ne = Q.itemsRenderer, re = this.state, se = re.from, de = re.size, K = [], oe = 0; oe < de; ++oe) K.push(ee(se + oe, oe));
+              return ne(K, function(te) {
+                return W.items = te;
               });
             }
           }, {
             key: "render",
             value: function() {
-              var W = this, Q = this.props, te = Q.axis, ne = Q.length, re = Q.type, se = Q.useTranslate3d, de = this.state, K = de.from, oe = de.itemsPerRow, ee = this.renderItems();
-              if (re === "simple") return ee;
+              var W = this, Q = this.props, ee = Q.axis, ne = Q.length, re = Q.type, se = Q.useTranslate3d, de = this.state, K = de.from, oe = de.itemsPerRow, te = this.renderItems();
+              if (re === "simple") return te;
               var ye = {
                 position: "relative"
               }, Ae = {}, Ke = Math.ceil(ne / oe) * oe, $ = this.getSpaceBefore(Ke, Ae);
-              $ && (ye[P[te]] = $, te === "x" && (ye.overflowX = "hidden"));
-              var ie = this.getSpaceBefore(K, Ae), ue = te === "x" ? ie : 0, Ee = te === "y" ? ie : 0, ve = se ? "translate3d(".concat(ue, "px, ").concat(Ee, "px, 0)") : "translate(".concat(ue, "px, ").concat(Ee, "px)"), we = {
+              $ && (ye[P[ee]] = $, ee === "x" && (ye.overflowX = "hidden"));
+              var ie = this.getSpaceBefore(K, Ae), ue = ee === "x" ? ie : 0, Ee = ee === "y" ? ie : 0, ve = se ? "translate3d(".concat(ue, "px, ").concat(Ee, "px, 0)") : "translate(".concat(ue, "px, ").concat(Ee, "px)"), we = {
                 msTransform: ve,
                 WebkitTransform: ve,
                 transform: ve
@@ -64847,15 +64849,15 @@ rect.legend-mouseover-inactive,
                 },
                 children: /* @__PURE__ */ (0, n.jsx)("div", {
                   style: we,
-                  children: ee
+                  children: te
                 })
               });
             }
           }], [{
             key: "getDerivedStateFromProps",
             value: function(W, Q) {
-              var te = L(W, Q);
-              return te === Q ? null : te;
+              var ee = L(W, Q);
+              return ee === Q ? null : ee;
             }
           }]);
         })(t.Component);

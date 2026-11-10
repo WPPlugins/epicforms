@@ -90,9 +90,10 @@ export default function File( props: FileSettingsProps ) {
       : types.filter( t => t !== type ) )
   }
 
+  // An error message input with its "Shown when..." text below it, the
+  // same layout the shared Required control uses.
   const textRow = ( property: string, value: string | undefined, description: string ) => (
     <div className="component-settings__row">
-      <label className="component-settings__title-small" htmlFor={ `${ id }-${ property }` }>{ description }</label>
       <input
         id={ `${ id }-${ property }` }
         type="text"
@@ -100,6 +101,7 @@ export default function File( props: FileSettingsProps ) {
         value={ value ?? '' }
         onChange={ onChange( id, property ) }
       />
+      <label className="component-settings__description" htmlFor={ `${ id }-${ property }` }>{ description }</label>
     </div>
   )
 
@@ -130,16 +132,18 @@ export default function File( props: FileSettingsProps ) {
       ?? ( value ? { value: String( value ), label: formatBytes( value ) } : null )
 
     return (
-      <ReactSelect<Option>
-        inputId={ `${ id }-${ property }` }
-        className="react-select"
-        classNamePrefix="select"
-        isSearchable={ false }
-        placeholder="No limit"
-        options={ options }
-        value={ current }
-        onChange={ option => option && update( property, parseInt( option.value, 10 ) || 0 ) }
-      />
+      <div className="component-settings__custom_select">
+        <ReactSelect<Option>
+          inputId={ `${ id }-${ property }` }
+          className="react-select"
+          classNamePrefix="select"
+          isSearchable={ false }
+          placeholder="No limit"
+          options={ options }
+          value={ current }
+          onChange={ option => option && update( property, parseInt( option.value, 10 ) || 0 ) }
+        />
+      </div>
     )
   }
 
@@ -176,15 +180,17 @@ export default function File( props: FileSettingsProps ) {
           <div className="component-settings__section">
             <div className="component-settings__row">
               <label className="component-settings__title" htmlFor={ `${ id }-storage` }>Where files are stored</label>
-              <ReactSelect<Option>
-                inputId={ `${ id }-storage` }
-                className="react-select"
-                classNamePrefix="select"
-                isSearchable={ false }
-                options={ storageOptions }
-                value={ currentStorage }
-                onChange={ option => option && chooseStorage( option.value ) }
-              />
+              <div className="component-settings__custom_select">
+                <ReactSelect<Option>
+                  inputId={ `${ id }-storage` }
+                  className="react-select"
+                  classNamePrefix="select"
+                  isSearchable={ false }
+                  options={ storageOptions }
+                  value={ currentStorage }
+                  onChange={ option => option && chooseStorage( option.value ) }
+                />
+              </div>
               <div className="component-settings__description">
                 Files stored on this website are kept in a private folder and only administrators can download them.
               </div>
@@ -273,17 +279,21 @@ export default function File( props: FileSettingsProps ) {
             <div className="component-settings__description">
               Leave all unticked to accept every type Epic Forms allows. Web pages, scripts, SVG images and programs are never accepted.
             </div>
-            { FILE_TYPES.map( type => (
-              <label key={ type.value } style={ { display: 'block' } }>
-                <input
-                  type="checkbox"
-                  value={ type.value }
-                  checked={ types.includes( type.value ) }
-                  onChange={ toggleType( type.value ) }
-                />
-                { ' ' }{ type.label }
-              </label>
-            ) ) }
+            <div className="component-settings__checklist">
+              { FILE_TYPES.map( type => (
+                <div key={ type.value }>
+                  <input
+                    id={ `${ id }-type-${ type.value }` }
+                    className="custom-checkbox"
+                    type="checkbox"
+                    value={ type.value }
+                    checked={ types.includes( type.value ) }
+                    onChange={ toggleType( type.value ) }
+                  />
+                  <label htmlFor={ `${ id }-type-${ type.value }` }>{ type.label }</label>
+                </div>
+              ) ) }
+            </div>
           </div>
           { textRow( 'errorTextYouCanOnlyUploadFileTypes', errorTextYouCanOnlyUploadFileTypes, 'Shown when a file’s type isn’t accepted (%{types} lists the types).' ) }
         </div>

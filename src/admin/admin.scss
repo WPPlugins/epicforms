@@ -3661,6 +3661,30 @@
         color: #61657a;
     }
 
+    /* A list of labelled checkboxes in a dark settings panel (File types). */
+    .component-settings__checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 15px;
+
+        .custom-checkbox + label {
+            display: inline-block;
+            font-family: "Roboto", sans-serif;
+            font-weight: normal;
+            color: #fff;
+        }
+
+        .custom-checkbox:checked + label {
+            color: #fe544b;
+        }
+
+        .custom-checkbox:focus-visible + label:before {
+            outline: 2px solid #fe544b;
+            outline-offset: 2px;
+        }
+    }
+
     .component-settings__custom_select {
         padding-top: 10px;
         font-family: "Roboto", sans-serif;
