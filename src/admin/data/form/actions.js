@@ -131,6 +131,14 @@ export const updateFormDescription = description => ({ type: UPDATE_FORM_DESCRIP
 export const UPDATE_FORM_TRACKING = 'scenes/Builder/data/form/UPDATE_FORM_TRACKING'
 export const updateFormTracking = ( property, value ) => ({ type: UPDATE_FORM_TRACKING, property, value })
 
+/* One schedule or entry limit setting (form.availability), by dotted path: 'opensAt', 'total.count', 'person.emailField', 'messages.closed' */
+export const UPDATE_FORM_AVAILABILITY = 'scenes/Builder/data/form/UPDATE_FORM_AVAILABILITY'
+export const updateFormAvailability = ( path, value ) => ({ type: UPDATE_FORM_AVAILABILITY, path, value })
+
+/* One add-on's own form-level settings (form.addons[name]); core never reads them */
+export const UPDATE_FORM_ADDON = 'scenes/Builder/data/form/UPDATE_FORM_ADDON'
+export const updateFormAddon = ( name, value ) => ({ type: UPDATE_FORM_ADDON, name, value })
+
 /* Swaps in a whole form built elsewhere (an add-on's editor panel); the form being edited keeps its id */
 export const REPLACE_FORM = 'scenes/Builder/data/form/REPLACE_FORM'
 export const replaceForm = form => ({ type: REPLACE_FORM, form })

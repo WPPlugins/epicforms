@@ -5,9 +5,13 @@ import {
   updateFormTitle,
   updateFormDescription,
   updateFormTracking,
+  updateFormAddon,
 } from '@epicformbuilder/admin/data'
 import { DEFAULT_EVENT, EVENT_NAME_MAX, trackingSettings } from '@epicformbuilder/common/services/ConversionTracking'
+import { AddonFormSettings } from '../../../../components/AddonSlots'
 import validateTracking from './validateTracking'
+import Availability from './Availability'
+import StandalonePage from './StandalonePage'
 
 /* One switch of the Conversion tracking section. */
 function TrackingSwitch( { id, checked, onChange, children } ) {
@@ -104,6 +108,16 @@ export default function General() {
         <div className="constructor__component-description">
           Leave empty to use <code>{ DEFAULT_EVENT }</code>. Letters, digits, underscores and dashes only. In Google Tag Manager, a Custom Event trigger with this name fires on each submission.
         </div>
+
+        <br/>
+
+        <Availability/>
+
+        <br/>
+
+        <StandalonePage formId={ form.id }/>
+
+        <AddonFormSettings form={ form } updateAddon={ ( name, value ) => dispatch( updateFormAddon( name, value ) ) }/>
       </section>
     </div>
   )

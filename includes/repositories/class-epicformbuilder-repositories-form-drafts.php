@@ -19,6 +19,14 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	 */
 	public static string $table = 'epicforms_form_drafts';
 
+	/**
+	 * Cached per-request result of {@see self::accepting_column_exists()}.
+	 *
+	 * @since 1.3.0
+	 * @var bool|null
+	 */
+	private static ?bool $accepting_column_exists = null;
+
 	private Epicformbuilder_Factories_Form $form_factory;
 
 	public function __construct( Epicformbuilder_Factories_Form $form_factory ) {
@@ -219,5 +227,124 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 			$wpdb->query( 'ROLLBACK' );
 		}
 		return $result;
+	}
+
+	/**
+	 * Whether the drafts table has the accepting switch yet.
+	 *
+	 * Until the migration has run every form accepts entries.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return bool
+	 */
+	private static function accepting_column_exists(): bool {
+		if ( null === self::$accepting_column_exists ) {
+			global $wpdb;
+
+			$table = $wpdb->prefix . self::$table;
+
+			// Table name cannot be bound; it is a plugin-authored constant.
+			$found = $wpdb->get_col(
+				$wpdb->prepare( "SHOW COLUMNS FROM `{$table}` LIKE %s", 'accepting\\_entries' ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			);
+
+			self::$accepting_column_exists = ! empty( $found );
+		}
+
+		return self::$accepting_column_exists;
+	}
+
+	/**
+	 * Clears the cached accepting column check.
+	 *
+	 * Registered on `switch_blog`, and called by the migration that adds the
+	 * column.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return void
+	 */
+	public static function reset_accepting_column_cache(): void {
+		self::$accepting_column_exists = null;
+	}
+
+	/**
+	 * Whether the owner has the form open to new entries.
+	 *
+	 * A form with no draft row, or a site that hasn't got the column yet,
+	 * accepts entries.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $uid Form UID.
+	 *
+	 * @return bool
+	 */
+	public static function is_accepting( string $uid ): bool {
+		global $wpdb;
+
+		if ( ! self::accepting_column_exists() ) {
+			return true;
+		}
+
+		$table = $wpdb->prefix . self::$table;
+		$value = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT accepting_entries FROM {$table} WHERE uid = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$uid
+			)
+		);
+
+		return null === $value || 0 !== (int) $value;
+	}
+
+	/**
+	 * Turns a form's new entries on or off, leaving its schedule alone.
+	 *
+	 * Kept out of {@see self::upsert()} so saving the editor never changes it.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $uid Form UID.
+	 * @param bool   $on  True to accept entries.
+	 *
+	 * @return bool True when the form has the switch set that way afterwards;
+	 *              false when there is no such draft or the column is missing.
+	 */
+	public static function set_accepting( string $uid, bool $on ): bool {
+		global $wpdb;
+
+		if ( ! self::accepting_column_exists() ) {
+			return false;
+		}
+
+		$table   = $wpdb->prefix . self::$table;
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$table} SET accepting_entries = %d WHERE uid = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$on ? 1 : 0,
+				$uid
+			)
+		);
+
+		if ( false === $updated ) {
+			return false;
+		}
+
+		if ( $updated > 0 ) {
+			return true;
+		}
+
+		// Nothing changed: either the switch already held this value or there
+		// is no such draft.
+		$stored = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT accepting_entries FROM {$table} WHERE uid = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$uid
+			)
+		);
+
+		return null !== $stored && (bool) (int) $stored === $on;
 	}
 }

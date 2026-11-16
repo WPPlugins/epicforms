@@ -1,6 +1,6 @@
 import LogoSVG from '../../images/logo.svg?react'
 
-export default function NoForm ({ message = 'Form Not Found' }) {
+export default function NoForm ({ message = 'This form isn\'t available right now.' }) {
   return (
     <div
       style={{

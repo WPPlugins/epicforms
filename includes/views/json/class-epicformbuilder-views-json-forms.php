@@ -16,12 +16,21 @@ class Epicformbuilder_Views_Json_Forms implements JsonSerializable {
 	private array $statistics;
 
 	/**
+	 * Links of the forms' published standalone pages, by form uid.
+	 *
+	 * @var array<string,string>
+	 */
+	private array $page_links;
+
+	/**
 	 * @param Epicformbuilder_Models_Form_Draft[] $drafts
 	 * @param Epicformbuilder_Models_Statistics[] $statistics
+	 * @param array<string,string>                $page_links Links of the published standalone pages, by form uid.
 	 */
-	public function __construct( array $drafts, array $statistics ) {
+	public function __construct( array $drafts, array $statistics, array $page_links = [] ) {
 		$this->drafts     = $drafts;
 		$this->statistics = $statistics;
+		$this->page_links = $page_links;
 	}
 
 	/**
@@ -65,6 +74,9 @@ class Epicformbuilder_Views_Json_Forms implements JsonSerializable {
 						'day'   => $statistics[ $draft->uid ]['day'] ?? 0,
 					],
 				];
+				if ( isset( $this->page_links[ $draft->uid ] ) ) {
+					$data['pageLink'] = $this->page_links[ $draft->uid ];
+				}
 				if ( ! is_null( $draft->published ) ) {
 					$data['publishedUTC'] = $draft->published->getTimestamp();
 				}

@@ -178,6 +178,10 @@ export default function UploadField( props: UploadFieldProps ) {
     ids.current = {}
 
     clearErrors( id )
+    /* The form's reset after a send zeroes submitCount and runs this again
+       with the value already empty: setting it would still announce a change
+       of the answers to whoever follows them. */
+    if ( 0 === valueRef.current.length ) return
     valueRef.current = []
     setValue( id, [], { shouldValidate: false, shouldDirty: false } )
   }, [ isSubmitSuccessful, submitCount, uppy, id, setValue, clearErrors ] )

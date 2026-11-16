@@ -17,12 +17,15 @@ import {
   UPDATE_FORM_TITLE,
   UPDATE_FORM_DESCRIPTION,
   UPDATE_FORM_TRACKING,
+  UPDATE_FORM_AVAILABILITY,
+  UPDATE_FORM_ADDON,
   REPLACE_FORM,
   ADD_PINNED,
   REMOVE_PINNED,
   UPDATE_PINNED_PROPERTY,
 } from '@epicformbuilder/admin/data'
 import { trackingSettings } from '@epicformbuilder/common/services/ConversionTracking'
+import { availabilitySettings } from '@epicformbuilder/common/services/Availability'
 
 const initialState = {
   id: null,
@@ -38,6 +41,33 @@ const withPinned = form => form && ! Array.isArray( form.pinned ) ? { ...form, p
 
 /* form.logic is opaque to core; entries are keyed by `target` (a field or action id) and go with it. */
 const withoutLogicFor = ( state, id ) => Array.isArray( state.logic ) ? { logic: state.logic.filter( entry => entry?.target !== id ) } : {}
+
+/* The per-person limit counts guests by an Email field; removing that field clears the choice (Publish would otherwise be blocked with nothing to fix). */
+const withoutEmailChoiceFor = ( state, id ) => state.availability?.person?.emailField === id
+  ? { availability: { ...state.availability, person: { ...state.availability.person, emailField: '' } } }
+  : {}
+
+/* The form's availability settings with the value at a dotted path replaced.
+   A limit's count is kept as the owner typed it, even when it isn't a valid
+   limit yet (Publish is blocked meanwhile), so changing another setting never
+   quietly rewrites it. */
+const withAvailability = ( state, path, value ) => {
+  const raw = state.availability ?? {}
+  const next = availabilitySettings( state )
+  for ( const group of [ 'total', 'person' ] ) {
+    if ( raw[ group ] && 'count' in raw[ group ] ) {
+      next[ group ].count = raw[ group ].count
+    }
+  }
+  const keys = path.split( '.' )
+  const last = keys.pop()
+  let target = next
+  for ( const key of keys ) {
+    target = target[ key ]
+  }
+  target[ last ] = value
+  return next
+}
 
 export const reducer = (state = initialState, action) =>
   typeof action === 'undefined'
@@ -76,7 +106,7 @@ export const reducer = (state = initialState, action) =>
                 fields: step.fields.filter(field => field.id !== action.id)
               })
             })
-          }, withoutLogicFor(state, action.id))
+          }, withoutLogicFor(state, action.id), withoutEmailChoiceFor(state, action.id))
 
         case DUPLICATE_COMPONENT:
           /*
@@ -258,18 +288,27 @@ export const reducer = (state = initialState, action) =>
         case UPDATE_FORM_TRACKING:
           return { ...state, tracking: { ...trackingSettings( state ), [ action.property ]: action.value } }
 
+        case UPDATE_FORM_AVAILABILITY:
+          return { ...state, availability: withAvailability( state, action.path, action.value ) }
+
+        case UPDATE_FORM_ADDON:
+          /* The server sends an empty addons as [] (a list): start a fresh map then */
+          return { ...state, addons: { ...( Array.isArray( state.addons ) ? {} : state.addons ), [ action.name ]: action.value } }
+
         case REPLACE_FORM:
           /* The edited form keeps its id, and keeps its pinned components, its
-             logic and its conversion tracking settings when the replacement doesn't
-             mention them (an add-on that rebuilds the form without knowing about
-             pinned parts, rules or tracking must not drop them; pass `pinned: []`
-             or `logic: []` to clear them) */
+             logic, its conversion tracking settings, its schedule and entry limits and its add-ons'
+             form settings when the replacement doesn't mention them (an add-on that rebuilds the
+             form without knowing about pinned parts, rules, tracking, availability or `addons`
+             must not drop them; pass `pinned: []`, `logic: []` or `addons: {}` to clear them) */
           return {
             ...action.form,
             id: state.id,
             pinned: Array.isArray( action.form?.pinned ) ? action.form.pinned : ( state.pinned ?? [] ),
             ...( ! Array.isArray( action.form?.logic ) && Array.isArray( state.logic ) ? { logic: state.logic } : {} ),
             ...( ! action.form?.tracking && state.tracking ? { tracking: state.tracking } : {} ),
+            ...( ! action.form?.availability && state.availability ? { availability: state.availability } : {} ),
+            ...( ! action.form?.addons && state.addons ? { addons: state.addons } : {} ),
           }
 
         case ADD_PINNED:

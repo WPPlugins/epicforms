@@ -1,24 +1,35 @@
 import { fetchForm, sendSubmission } from '../services/api'
+import { closedFromResponse, withoutClosed } from './closed'
 
 export const REQUEST_LOAD = 'scenes/Form/REQUEST_LOAD'
 export const requestLoad = id => ({ type: REQUEST_LOAD, id })
 
 export const RESPONSE_LOAD_SUCCESS = 'scenes/Form/RESPONSE_LOAD_SUCCESS'
-export const receiveLoadSuccess = (form, submissionToken) => ({ type: RESPONSE_LOAD_SUCCESS, form, submissionToken })
+/**
+ * @param closed  Why the form takes no entries right now (see ./closed), or
+ *                null when it is open.
+ */
+export const receiveLoadSuccess = (form, submissionToken, closed = null) => ({ type: RESPONSE_LOAD_SUCCESS, form, submissionToken, closed })
 
 export const RESPONSE_LOAD_ERROR = 'scenes/Form/RESPONSE_LOAD_ERROR'
 export const receiveLoadError = id => ({ type: RESPONSE_LOAD_ERROR, id })
 
-export const load = id => {
+/**
+ * @param id       Form uid.
+ * @param preview  True in the block editor and the Elementor editor: the
+ *                 server then sends the form of a closed form too, with the
+ *                 reason for its owner.
+ */
+export const load = (id, preview = false) => {
   return dispatch => {
     dispatch( requestLoad( id ) )
-    return fetchForm( id )
+    return fetchForm( id, { preview } )
       .then(
         response => response,
         error => dispatch( receiveLoadError( id ) )
       )
       .then(({ form, submission }) => {
-          dispatch( receiveLoadSuccess( form, submission ) )
+          dispatch( receiveLoadSuccess( withoutClosed( form ), submission, closedFromResponse( form ) ) )
         }
       )
   }
@@ -41,8 +52,11 @@ export const RESPONSE_SEND_ERROR = 'scenes/Form/RESPONSE_SEND_ERROR'
  *                  the submission failed instead of a generic default.
  * @param status   The rejection's HTTP status (a WP_Error's `data.status`),
  *                  e.g. 401 for an expired submission token.
+ * @param code     The rejection's WP_Error code, e.g. `epicforms_form_unavailable`.
+ * @param data     The rejection's WP_Error `data`, e.g. the `closed` reason or
+ *                  the `field` a guest's email is missing from.
  */
-export const receiveSendError = (message, status) => ({ type: RESPONSE_SEND_ERROR, message, status })
+export const receiveSendError = (message, status, code = '', data = null) => ({ type: RESPONSE_SEND_ERROR, message, status, code, data })
 
 export const RESET_SEND = 'scenes/Form/RESET_SEND'
 export const resetSend = () => ({ type: RESET_SEND })
@@ -92,7 +106,7 @@ export const send = (form, submission, data, minProcessingMs = 0, headers = {}) 
           return response
         }),
         error => settle().then(() => {
-          dispatch(receiveSendError(error?.message, error?.data?.status))
+          dispatch(receiveSendError(error?.message, error?.data?.status, error?.code, error?.data))
           return Promise.reject(error)
         })
       )

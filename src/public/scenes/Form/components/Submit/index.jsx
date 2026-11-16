@@ -5,7 +5,7 @@ import { Error } from '@epicformbuilder/public/form/components'
 
 export default function Submit({ id, label }) {
 
-  const { formState: { isSubmitting, errors } } = useFormContext()
+  const { formState: { isSubmitting, errors }, BesideSubmit } = useFormContext()
 
   return (
     <>
@@ -15,6 +15,7 @@ export default function Submit({ id, label }) {
         disabled={ isSubmitting }
         value={ label }
       />
+      { BesideSubmit && <BesideSubmit /> }
     </>
   )
 }

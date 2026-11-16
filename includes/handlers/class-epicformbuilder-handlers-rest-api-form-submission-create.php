@@ -26,6 +26,7 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-rate-limit.p
 require_once __DIR__ . '/../services/class-epicformbuilder-services-spam-verdict.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-spam-folder.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-success-messages.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-availability.php';
 
 /**
  * Handler for POST /epicforms/v1.0.0/form/{form}/submission.
@@ -139,6 +140,22 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 
 			$submission->json = $merged->json;
 
+			// A form that is switched off, not open, closed or full for
+			// everyone refuses before any add-on runs: something an add-on
+			// uses up in the filter below (a coupon claim) is not lost to an
+			// entry that is turned away, and a closed form doesn't ask a guest
+			// for an email first. This look needs no lock and no visitor (the
+			// person limit is checked after the filter); the locked check
+			// further down still has the last word.
+			$early = Epicformbuilder_Services_Availability::state( $form );
+
+			if ( Epicformbuilder_Services_Availability::OPEN !== $early['code'] ) {
+				/** This filter is documented below, where the locked check applies it. */
+				if ( ! apply_filters( 'epicforms_accept_over_limit', Epicformbuilder_Services_Availability::holds_settled_payment( $form, $pending ), $submission, $form, $early ) ) {
+					return Epicformbuilder_Services_Availability::refuse( $token->uid, $pending, $early );
+				}
+			}
+
 			/**
 			 * Filters the submission before creating it.
 			 *
@@ -159,34 +176,102 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 				return $submission;
 			}
 
-			// Suspected spam is stored, never refused: it goes to the spam
-			// folder and the visitor sees the same success as anyone else.
-			// Until the migration adding the spam columns has run there is
-			// no folder to put it in, so it goes to the inbox as before.
-			$spam_reason = Epicformbuilder_Repositories_Submissions::spam_columns_exist()
-				? Epicformbuilder_Services_Spam_Verdict::judge(
-					$submission,
-					$form,
-					[
-						'request' => $request,
-						'token'   => $token,
-						'pending' => $pending,
-					]
-				)
-				: null;
-
-			if ( null !== $spam_reason ) {
-				$submission->spam_utc    = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
-				$submission->spam_reason = $spam_reason;
+			// Who sent it: a signed-in visitor by account, and the email
+			// the per-person limit counts a guest by. A guest who left
+			// that email out can fix it and send again with this token,
+			// so their recorded values stay.
+			$user_id = get_current_user_id();
+			if ( $user_id > 0 ) {
+				$submission->user_id = $user_id;
 			}
 
-			$result = $submission_repository->upsert( $submission );
+			$email = Epicformbuilder_Services_Availability::person_email( $form, $submission->json, $user_id );
+			if ( is_wp_error( $email ) ) {
+				return $email;
+			}
+
+			if ( '' !== $email ) {
+				$submission->email = $email;
+			}
+
+			// Counting entries and storing this one happen under the form's
+			// lock, so two visitors racing for the last spot can't both get
+			// it. Schedule and switch need no lock.
+			$locked = Epicformbuilder_Services_Availability::limits_enabled( $form );
+
+			if ( $locked && ! Epicformbuilder_Services_Availability::lock( $form_uid ) ) {
+				return new WP_Error( 'epicforms_busy', __( 'The form is busy. Please try again.', 'epicforms' ), [ 'status' => 503 ] );
+			}
+
+			$refusal = null;
+
+			try {
+				$state = Epicformbuilder_Services_Availability::state( $form, $user_id, $email );
+
+				if ( Epicformbuilder_Services_Availability::OPEN !== $state['code'] ) {
+					/**
+					 * Filters whether a submission the form would refuse is stored
+					 * anyway, marked as accepted over the limit.
+					 *
+					 * True by default when the server recorded a settled payment
+					 * for it (not a free, 100%-discount one): the visitor has paid
+					 * (the spot went while they did, or the form closed), so
+					 * they're never turned away. The owner sees the mark and can
+					 * refund. What the browser sent never counts as a payment.
+					 *
+					 * @since 1.3.0
+					 *
+					 * @param bool                                                 $accept     Whether to store it.
+					 * @param Epicformbuilder_Models_Submission                    $submission The submission.
+					 * @param Epicformbuilder_Models_Form                          $form       The form.
+					 * @param array{code: string, message: string, reason: string} $state      Why the form would refuse it.
+					 */
+					if ( apply_filters( 'epicforms_accept_over_limit', Epicformbuilder_Services_Availability::holds_settled_payment( $form, $pending ), $submission, $form, $state ) ) {
+						$submission->over_limit_utc = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
+					} else {
+						$refusal = $state;
+					}
+				}
+
+				if ( null === $refusal ) {
+					// Suspected spam is stored, never refused: it goes to the spam
+					// folder and the visitor sees the same success as anyone else.
+					// Until the migration adding the spam columns has run there is
+					// no folder to put it in, so it goes to the inbox as before.
+					$spam_reason = Epicformbuilder_Repositories_Submissions::spam_columns_exist()
+						? Epicformbuilder_Services_Spam_Verdict::judge(
+							$submission,
+							$form,
+							[
+								'request' => $request,
+								'token'   => $token,
+								'pending' => $pending,
+							]
+						)
+						: null;
+
+					if ( null !== $spam_reason ) {
+						$submission->spam_utc    = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
+						$submission->spam_reason = $spam_reason;
+					}
+
+					$result = $submission_repository->upsert( $submission );
+				}
+			} finally {
+				if ( $locked ) {
+					Epicformbuilder_Services_Availability::unlock( $form_uid );
+				}
+			}
+
+			if ( null !== $refusal ) {
+				return Epicformbuilder_Services_Availability::refuse( $token->uid, $pending, $refusal );
+			}
 
 			if ( $result ) {
 				Epicformbuilder_Services_Pending_Values::consume( $token->uid );
 
 				if ( ! empty( $merged->released ) ) {
-					$released = [];
+					$kept_out = [];
 
 					foreach ( $merged->released as $item ) {
 						if ( ! isset( $pending[ $item['field_id'] ][ $item['item_key'] ] ) ) {
@@ -209,15 +294,10 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 							continue;
 						}
 
-						$row = $pending[ $item['field_id'] ][ $item['item_key'] ];
-
-						$released[] = [
-							'field_id' => $item['field_id'],
-							'item_key' => $item['item_key'],
-							'value'    => $row['value'],
-							'meta'     => $row['meta'],
-						];
+						$kept_out[ $item['field_id'] ][ $item['item_key'] ] = $pending[ $item['field_id'] ][ $item['item_key'] ];
 					}
+
+					$released = Epicformbuilder_Services_Pending_Values::items( $kept_out );
 
 					/**
 					 * Fires for recorded items that will not become part of a submission.

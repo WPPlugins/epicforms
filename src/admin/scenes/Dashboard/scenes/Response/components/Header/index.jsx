@@ -79,6 +79,14 @@ export default function Header ({ response, onSpamChange = () => {} }) {
             <span>Submission from { date }</span>
             <span>{ time }</span>
           </div>
+          { response.submittedBy &&
+            <div className="response__contact-info response__submitted-by">
+              <span>
+                Submitted by { response.submittedBy.url
+                  ? <a href={ response.submittedBy.url }>{ response.submittedBy.name }</a>
+                  : response.submittedBy.name }
+              </span>
+            </div> }
         </div>
         <div className="title-page__item" style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           <div className="btn btn__green">{/*show*/}
@@ -90,6 +98,10 @@ export default function Header ({ response, onSpamChange = () => {} }) {
             createdUTC={ response.createdUTC ?? null }
             spam={ response.spam ?? null }
           />
+          { response.overLimit &&
+            <div className="response__over-limit" style={{ fontSize: 13, color: '#b45309', border: '1px solid #b45309', borderRadius: 4, padding: '2px 8px' }}>
+              Accepted over the limit (paid)
+            </div> }
           <SpamControls
             uid={ response.uid }
             spam={ response.spam }

@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/../models/class-epicformbuilder-models-form-traits.php';
 require_once __DIR__ . '/../models/class-epicformbuilder-models-submission-traits.php';
 require_once __DIR__ . '/class-epicformbuilder-services-email-sender.php';
+require_once __DIR__ . '/class-epicformbuilder-services-email-layout.php';
 require_once __DIR__ . '/class-epicformbuilder-services-action-log.php';
 
 /**
@@ -116,6 +117,11 @@ class Epicformbuilder_Services_Email {
 		$content = $this->tags_service->apply( $notification->body, $submission, $form );
 		$content = $this->tags_service->clear( $content );
 
+		// Since 1.3.0: a paid entry accepted past the form's entry limit says so.
+		if ( null !== $submission->over_limit_utc ) {
+			$content = '<p>' . esc_html__( 'This entry was accepted over the form\'s entry limit because it was already paid.', 'epicforms' ) . '</p>' . $content;
+		}
+
 		$content = ( function ( string $content, Epicformbuilder_Models_Form $form, Epicformbuilder_Models_Submission $submission ) {
 			$title = $form->json->title;
 			$date  = $submission->created_utc->setTimezone( new \DateTimeZone( wp_timezone_string() ) )->format( 'd M, Y H:i' );
@@ -130,7 +136,7 @@ class Epicformbuilder_Services_Email {
 			return include __DIR__ . '/../views/html/emails/notification.php';
 		} )( $content, $form, $submission );
 
-		$email_message = include __DIR__ . '/../views/html/emails/layout.php';
+		$email_message = Epicformbuilder_Services_Email_Layout::render( $content, true );
 
 		$email_headers = array( 'Content-Type: text/html; charset=UTF-8' );
 

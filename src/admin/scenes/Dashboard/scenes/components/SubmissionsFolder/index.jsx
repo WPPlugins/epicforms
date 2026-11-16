@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
+import { AddonEntryFolder, addonEntryFolders, addonFolderCount } from '../../../../../components/AddonSlots'
 import Section from '../Section'
 import Preloader from '../../../../../components/preloaders/Pulse2'
 import usePopup from '../../../../../hooks/Popup'
@@ -19,10 +20,12 @@ export const SPAM = 'spam'
 const PER_REQUEST = 10
 
 /* `?folder=spam` in the location hash opens the spam folder (the captcha
-   problem alert links there). */
-export function folderFromHash ( hash = window.location.hash ) {
+   problem alert links there); `?folder=<id>` opens the add-on folder with
+   that id when it is one of `addonIds`. Anything else opens the inbox. */
+export function folderFromHash ( hash = window.location.hash, addonIds = [] ) {
   const query = String( hash || '' ).split( '?' )[ 1 ] || ''
-  return SPAM === new URLSearchParams( query ).get( 'folder' ) ? SPAM : INBOX
+  const wanted = new URLSearchParams( query ).get( 'folder' )
+  return SPAM === wanted || addonIds.includes( wanted ) ? wanted : INBOX
 }
 
 const tabStyle = active => ( {
@@ -72,6 +75,11 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
   const [ pages, setPages ] = useState( { [ INBOX ]: emptyPage, [ SPAM ]: emptyPage } )
   const [ spamCount, setSpamCount ] = useState( 0 )
   const [ notice, setNotice ] = useState( '' )
+  const [ addonCounts, setAddonCounts ] = useState( {} )
+
+  /* Add-ons' folders belong to one form's entries; the all-forms list has none. */
+  const addonFolders = form ? addonEntryFolders() : []
+  const addonFolder = addonFolders.find( f => f.id === folder )
 
   const fetchPage = ( which, start, limit ) => SPAM === which
     ? fetchSpam( form, start, limit )
@@ -80,6 +88,20 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
   const refreshCount = () => fetchSpamCount( form )
     .then( body => setSpamCount( Number( body?.count ) || 0 ) )
     .catch( () => {} )
+
+  /* Re-reads one add-on folder's count; while it can't be known the label
+     stands alone. */
+  const refreshAddonCount = f => addonFolderCount( f, form ).then( n => setAddonCounts( c => {
+    const next = { ...c }
+    if ( null === n ) delete next[ f.id ]
+    else next[ f.id ] = n
+    return next
+  } ) )
+
+  const refreshAddonCounts = () => {
+    setAddonCounts( {} )
+    addonFolders.forEach( refreshAddonCount )
+  }
 
   const load = which => {
     setPages( p => ( { ...p, [ which ]: emptyPage } ) )
@@ -92,11 +114,12 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
   }
 
   useEffect( () => {
-    const initial = folderFromHash()
+    const initial = folderFromHash( window.location.hash, addonFolders.map( f => f.id ) )
     setFolder( initial )
     setNotice( '' )
-    load( initial )
+    if ( ! addonFolders.some( f => f.id === initial ) ) load( initial )
     refreshCount()
+    refreshAddonCounts()
   }, [ form ] )
 
   const switchTo = which => e => {
@@ -104,7 +127,7 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
     if ( which === folder ) return
     setFolder( which )
     setNotice( '' )
-    load( which )
+    if ( ! addonFolders.some( f => f.id === which ) ) load( which )
   }
 
   const loadMore = () => {
@@ -175,7 +198,7 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
     </>
   )
 
-  const page = pages[ folder ]
+  const page = pages[ folder ] || emptyPage
   const days = Object.keys( page.submissions )
 
   return (
@@ -187,6 +210,11 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
         <button type="button" role="tab" aria-selected={ SPAM === folder } style={ tabStyle( SPAM === folder ) } onClick={ switchTo( SPAM ) }>
           Spam ({ spamCount })
         </button>
+        { addonFolders.map( f => (
+          <button key={ f.id } type="button" role="tab" aria-selected={ f.id === folder } style={ tabStyle( f.id === folder ) } onClick={ switchTo( f.id ) }>
+            { f.label }{ f.id in addonCounts ? ` (${ addonCounts[ f.id ] })` : '' }
+          </button>
+        ) ) }
         { SPAM === folder &&
           <>
             <span style={ { fontSize: 13, color: '#64748b', marginLeft: 8 } }>{ SPAM_RETENTION_NOTE }</span>
@@ -198,33 +226,37 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
 
       { notice && <div role="status" style={ noticeStyle }>{ notice }</div> }
 
-      <div className="tabs">
-        {
-          page.preloader
-            ? <Preloader/>
-            : 0 < days.length
-              ? days.map( ( date, index ) => (
-                  <Section key={ `${ folder }${ index }` } index={ index } title={ date } actions={ SPAM === folder ? spamActions : undefined }>
-                    { page.submissions[ date ] }
-                  </Section>
-                ) )
-              : SPAM === folder
-                ? <div style={ { textAlign: 'center', padding: '3rem 1rem', color: '#64748b' } }>
-                    <p style={ { fontSize: 16, margin: 0 } }>No spam. Suspected spam is kept here for you to check, never thrown away.</p>
-                  </div>
-                : emptyInbox
-        }
-      </div>
-      {
-        ! page.preloader && 0 < days.length &&
-        <div className="load-more">
+      { addonFolder
+        ? <AddonEntryFolder folder={ addonFolder } formId={ form } refreshCount={ () => { refreshAddonCount( addonFolder ) } } />
+        : <>
+          <div className="tabs">
+            {
+              page.preloader
+                ? <Preloader/>
+                : 0 < days.length
+                  ? days.map( ( date, index ) => (
+                      <Section key={ `${ folder }${ index }` } index={ index } title={ date } actions={ SPAM === folder ? spamActions : undefined }>
+                        { page.submissions[ date ] }
+                      </Section>
+                    ) )
+                  : SPAM === folder
+                    ? <div style={ { textAlign: 'center', padding: '3rem 1rem', color: '#64748b' } }>
+                        <p style={ { fontSize: 16, margin: 0 } }>No spam. Suspected spam is kept here for you to check, never thrown away.</p>
+                      </div>
+                    : emptyInbox
+            }
+          </div>
           {
-            page.more
-              ? <button onClick={ loadMore }>Load More</button>
-              : <span>The End</span>
+            ! page.preloader && 0 < days.length &&
+            <div className="load-more">
+              {
+                page.more
+                  ? <button onClick={ loadMore }>Load More</button>
+                  : <span>The End</span>
+              }
+            </div>
           }
-        </div>
-      }
+      </> }
     </section>
   )
 }

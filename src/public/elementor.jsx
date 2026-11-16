@@ -30,7 +30,7 @@ function init() {
           }
           const root = createRoot( element )
           root.render(
-            <App id={ id }/>
+            <App id={ id } preview={ !! window?.elementorFrontend?.isEditMode?.() }/>
           )
         } catch ( error ) {
           const root = createRoot( element )

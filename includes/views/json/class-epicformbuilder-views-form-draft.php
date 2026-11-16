@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/../../models/form/json/class-epicformbuilder-models-form-json-tracking.php';
+require_once __DIR__ . '/../../models/form/json/class-epicformbuilder-models-form-json-availability.php';
 
 class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 
@@ -26,10 +27,10 @@ class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 	 */
 	public function jsonSerialize(): array {
 		$output = [
-			'id'          => $this->form->uid,
-			'title'       => '',
-			'description' => '',
-			'steps'       => [
+			'id'           => $this->form->uid,
+			'title'        => '',
+			'description'  => '',
+			'steps'        => [
 				[
 					'title'       => 'Step 1. Title.',
 					'description' => 'Step 1. Description.',
@@ -37,9 +38,10 @@ class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 					'layout'      => [],
 				],
 			],
-			'actions'     => [],
-			'logic'       => [],
-			'tracking'    => Epicformbuilder_Models_Form_Json_Tracking::DEFAULTS,
+			'actions'      => [],
+			'logic'        => [],
+			'tracking'     => Epicformbuilder_Models_Form_Json_Tracking::DEFAULTS,
+			'availability' => Epicformbuilder_Models_Form_Json_Availability::DEFAULTS,
 		];
 		if ( Epicformbuilder_Models_No_Form::class !== get_class( $this->form ) ) {
 			$output = $this->form->json;

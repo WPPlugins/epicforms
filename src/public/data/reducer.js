@@ -42,6 +42,11 @@ export const reducer = createReducer(
            default. Cleared on the next attempt along with `result`. */
         errorMessage: '',
         errorStatus: null,
+        errorCode: '',
+        errorData: null,
+        /* Why the form takes no entries right now (see ./closed), or null.
+           For a visitor `form` is empty then; in an editor preview both are set. */
+        closed: null,
         /* The server's filled-in success messages (action id => text) for
            the current `result`, shown instead of their #tag templates. */
         messages: {},
@@ -57,6 +62,7 @@ export const reducer = createReducer(
                 state.loading = SUCCEEDED
                 state.form = action.form
                 state.submissionToken = action.submissionToken
+                state.closed = action.closed ?? null
             })
             .addCase(RESPONSE_LOAD_ERROR, (state, action) => {
                 state.loading = FAILED
@@ -68,6 +74,8 @@ export const reducer = createReducer(
                 state.result = IDLE
                 state.errorMessage = ''
                 state.errorStatus = null
+                state.errorCode = ''
+                state.errorData = null
                 state.messages = {}
             })
             .addCase(RESPONSE_SEND_SUCCESS, (state, action) => {
@@ -80,6 +88,8 @@ export const reducer = createReducer(
                 state.result = FAILED
                 state.errorMessage = action.message || ''
                 state.errorStatus = action.status ?? null
+                state.errorCode = action.code || ''
+                state.errorData = action.data ?? null
             })
             /* Re-arms the form for the next submission. `result` is deliberately
                left alone so the message the visitor just got stays visible. */
@@ -92,6 +102,8 @@ export const reducer = createReducer(
                 state.result = IDLE
                 state.errorMessage = ''
                 state.errorStatus = null
+                state.errorCode = ''
+                state.errorData = null
                 state.messages = {}
             })
 

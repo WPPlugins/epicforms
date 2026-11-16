@@ -35,7 +35,20 @@ trait Epicformbuilder_Views_Json_Response_Trait {
 					)
 				);
 			default:
-				return $value ?? '';
+				$value = $value ?? '';
+
+				if ( empty( $value ) ) {
+					return $value;
+				}
+
+				// A component core does not know (an add-on's) stores a
+				// structured value that may carry internals. The same filter
+				// the CSV export uses lets the add-on say what the data
+				// subject should read; without an answer the raw value stays.
+				/** This filter is documented in includes/services/class-epicformbuilder-services-export.php */
+				$readable = apply_filters( 'epicforms_export_field_value', $value, $field->component );
+
+				return is_scalar( $readable ) ? $readable : $value;
 		}
 	}
 

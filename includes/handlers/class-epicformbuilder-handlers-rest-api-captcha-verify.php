@@ -15,6 +15,7 @@ require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-form
 require_once __DIR__ . '/../services/class-epicformbuilder-services-submission-token.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-rate-limit.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-availability.php';
 require_once __DIR__ . '/../services/class-epicformbuilder-services-logger.php';
 
 /**
@@ -57,10 +58,20 @@ class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilde
 		}
 
 		try {
-			$form   = ( new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() ) )->get( $token->form_uid );
-			$action = $form instanceof Epicformbuilder_Models_Form && empty( $form->is_deleted )
-				? Epicformbuilder_Services_Captcha::form_action( $form )
-				: null;
+			$form = ( new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() ) )->get( $token->form_uid );
+			$live = $form instanceof Epicformbuilder_Models_Form && empty( $form->is_deleted );
+
+			// A form that takes no entries needs no spam check (the switch,
+			// dates and total only: no one is identified yet).
+			if ( $live ) {
+				$state = Epicformbuilder_Services_Availability::state( $form );
+
+				if ( Epicformbuilder_Services_Availability::OPEN !== $state['code'] ) {
+					return Epicformbuilder_Services_Availability::unavailable( $state );
+				}
+			}
+
+			$action = $live ? Epicformbuilder_Services_Captcha::form_action( $form ) : null;
 
 			if ( null === $action ) {
 				return new WP_Error(

@@ -28,7 +28,7 @@ function init() {
           }
 
           root.render(
-            <App id={ id }/>
+            <App id={ id } preview={ !! window?.elementorFrontend?.isEditMode?.() }/>
           )
         } catch ( error ) {
           await ConfigurationLoader.load( "public" )

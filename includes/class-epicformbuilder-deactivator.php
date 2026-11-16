@@ -37,5 +37,11 @@ class Epicformbuilder_Deactivator {
 		require_once __DIR__ . '/class-epicformbuilder-cron.php';
 
 		Epicformbuilder_Cron::unschedule();
+
+		// Drop the form pages' rewrite rules with the plugin (since 1.3.0).
+		require_once __DIR__ . '/services/class-epicformbuilder-services-form-pages.php';
+
+		unregister_post_type( Epicformbuilder_Services_Form_Pages::POST_TYPE );
+		flush_rewrite_rules( false );
 	}
 }

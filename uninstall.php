@@ -23,8 +23,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 // The plugin itself is not loaded during uninstall, so pull in the one file
-// that names its tables.
+// that names its tables and the one that deletes the form pages.
 require_once __DIR__ . '/includes/class-epicformbuilder-tables.php';
+require_once __DIR__ . '/includes/services/class-epicformbuilder-services-form-pages.php';
 
 /**
  * Removes every trace of the plugin from the current site.
@@ -40,6 +41,7 @@ function epicforms_uninstall_site() {
 		return;
 	}
 
+	Epicformbuilder_Services_Form_Pages::delete_all();
 	epicforms_uninstall_drop_tables();
 	epicforms_uninstall_delete_options();
 	epicforms_uninstall_delete_uploads();
@@ -77,6 +79,7 @@ function epicforms_uninstall_delete_options() {
 		'epicforms_db_version',
 		'epicforms_action_failures',
 		'epicforms_captcha_alert',
+		'epicforms_rewrite_version',
 	];
 
 	foreach ( $options as $option ) {

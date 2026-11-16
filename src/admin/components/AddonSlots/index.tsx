@@ -1,21 +1,27 @@
 import { Fragment } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
-import type { ComponentSettingsProps, EditorPanelProps, EntryActionProps, FieldActionProps, FieldBadgeProps } from '@epicformbuilder/common/types/addon'
+import type { ComponentSettingsProps, EditorPanelProps, EntryActionProps, EntryFolder, FieldActionProps, FieldBadgeProps } from '@epicformbuilder/common/types/addon'
 import ErrorBoundary from './ErrorBoundary'
+import { addonFormSettings } from './formSettings'
 
 // Renders every add-on-contributed header item as a <li className="navbar__item">,
 // each isolated in its own error boundary so one throwing add-on never blanks
-// the rest of the header.
+// the rest of the header. Each item gets the dashboard's current route as
+// `pathname` (e.g. '/settings', '/addon/account') and is drawn again on every
+// navigation, so it can underline itself like core's own links do, and stop
+// when the visitor moves on to Settings or Logs.
 export function AddonHeaderItems(): JSX.Element {
+  const { pathname } = useLocation()
+
   return (
     <Fragment>
       { PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
         ( part.headerItems ?? [] ).map( ( Item, itemIndex ) => (
           <li className="navbar__item" key={ `${ partIndex }-${ itemIndex }` }>
             <ErrorBoundary>
-              <Item />
+              <Item pathname={ pathname } />
             </ErrorBoundary>
           </li>
         ) )
@@ -175,5 +181,90 @@ export function AddonEntryActions( props: EntryActionProps ): JSX.Element {
         ) )
       ) }
     </Fragment>
+  )
+}
+
+type AddonFormSettingsProps = {
+  form: any
+  updateAddon: ( name: string, value: unknown ) => void
+}
+
+// Renders every add-on-contributed form settings section at the end of the
+// General tab, each under its title and in its own error boundary. The
+// section gets its own `form.addons[ id ]` and a way to replace it. A server
+// that sends no add-on settings sends them as [], which counts as none. A
+// section repeating an earlier id is ignored (see addonFormSettings).
+export function AddonFormSettings( { form, updateAddon }: AddonFormSettingsProps ): JSX.Element | null {
+  const sections = addonFormSettings().filter( section => section.Component )
+
+  if ( 0 === sections.length ) {
+    return null
+  }
+
+  const addons = form?.addons && ! Array.isArray( form.addons ) ? form.addons : {}
+
+  return (
+    <Fragment>
+      { sections.map( ( { id, title, Component } ) => (
+        <Fragment key={ id }>
+          <div className="constructor__component-title">
+            { title }
+          </div>
+          <ErrorBoundary>
+            <Component form={ form } settings={ addons[ id ] } update={ value => updateAddon( id, value ) } />
+          </ErrorBoundary>
+          <br/>
+        </Fragment>
+      ) ) }
+    </Fragment>
+  )
+}
+
+// Ids core's own entries folders use; an add-on folder can't take them.
+const RESERVED_FOLDER_IDS = [ 'inbox', 'spam' ]
+
+// Every add-on-contributed entries folder, in registration order. A folder
+// that is malformed (no id, no Component, a label that isn't a non-empty
+// string), reuses a core folder's id or repeats an earlier add-on's id is
+// left out.
+export function addonEntryFolders(): EntryFolder[] {
+  const seen = new Set<string>( RESERVED_FOLDER_IDS )
+
+  return PluginsLoader.adminParts().flatMap( part => part.entryFolders ?? [] ).filter( folder => {
+    if ( ! folder || 'string' !== typeof folder.id || ! folder.id || ! folder.Component || seen.has( folder.id ) ) {
+      return false
+    }
+
+    if ( 'string' !== typeof folder.label || '' === folder.label ) {
+      return false
+    }
+
+    seen.add( folder.id )
+    return true
+  } )
+}
+
+// Resolves a folder's count for one form to a number, or null while it can't
+// be known: no `count`, a throw, a rejection or something that isn't a number.
+export function addonFolderCount( folder: EntryFolder, formId: string ): Promise<number | null> {
+  try {
+    return Promise.resolve( folder.count?.( formId ) )
+      .then( n => ( 'number' === typeof n && Number.isFinite( n ) ? n : null ) )
+      .catch( () => null )
+  } catch {
+    return Promise.resolve( null )
+  }
+}
+
+// Draws one add-on entries folder in place of the entries list, in its own
+// error boundary so a throwing folder never blanks the entries screen.
+// `refreshCount` re-reads the folder's count for its tab.
+export function AddonEntryFolder( { folder, formId, refreshCount }: { folder: EntryFolder, formId: string, refreshCount: () => void } ): JSX.Element {
+  const { Component } = folder
+
+  return (
+    <ErrorBoundary key={ folder.id }>
+      <Component formId={ formId } refreshCount={ refreshCount } />
+    </ErrorBoundary>
   )
 }

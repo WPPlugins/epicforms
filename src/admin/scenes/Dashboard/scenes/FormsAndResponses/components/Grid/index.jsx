@@ -9,6 +9,7 @@ import EditButton from '../EditButton'
 import DeleteButton from '../DeleteButton'
 import CopyButton from '../CopyButton'
 import EmbedButton from '../EmbedButton'
+import ShareLinkButton from '../ShareLinkButton'
 import { userTime } from '../../../../../../services/time'
 import useFormsList from '../../../../../../hooks/FormsList'
 
@@ -104,6 +105,13 @@ export default function Grid() {
                   published={ !! form.publishedUTC }
                   showLabel
                 />
+                { form.pageLink && (
+                  <ShareLinkButton
+                    className="btn btn__block-link btn__block-link_share"
+                    link={ form.pageLink }
+                    showLabel
+                  />
+                ) }
                 <Link
                   to={ `/form/${ form.uid }/responses?from=/forms-and-responses` }
                   className="btn btn__block-link btn__block-link_responses"

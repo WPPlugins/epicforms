@@ -96,6 +96,9 @@ class Epicformbuilder_Activator {
 		Epicformbuilder_Migrations_Runner::stamp_all();
 
 		self::prepare_uploads_directory();
+
+		// The form page links need fresh rewrite rules; the next request flushes them on `wp_loaded` (since 1.3.0).
+		delete_option( 'epicforms_rewrite_version' );
 	}
 
 	/**
@@ -165,6 +168,7 @@ class Epicformbuilder_Activator {
 				uid varchar(40) NOT NULL DEFAULT '',
 				json longtext NOT NULL,
 				is_deleted tinyint(1) NOT NULL DEFAULT 0,
+				accepting_entries tinyint(1) NOT NULL DEFAULT 1,
 				created_utc datetime NOT NULL,
 				updated_utc datetime NOT NULL,
 			PRIMARY KEY  (uid)
@@ -262,12 +266,18 @@ class Epicformbuilder_Activator {
 				spam_utc datetime DEFAULT NULL,
 				spam_reason varchar(32) DEFAULT NULL,
 				spam_files_kept_utc datetime DEFAULT NULL,
+				user_id bigint(20) unsigned DEFAULT NULL,
+				email varchar(191) DEFAULT NULL,
+				over_limit_utc datetime DEFAULT NULL,
 				created_utc datetime NOT NULL,
 				serial_monthly_form_total smallint(6) DEFAULT NULL,
 				serial_monthly_total smallint(6) DEFAULT NULL,
 			PRIMARY KEY  (uid),
 			KEY form_uid (form_uid),
-			KEY spam_utc (spam_utc)
+			KEY spam_utc (spam_utc),
+			KEY form_user (form_uid,user_id),
+			KEY form_email (form_uid,email),
+			KEY form_created (form_uid,created_utc)
 			) ENGINE=InnoDB {$charset_collate};
 		";
 		dbDelta( $sql );

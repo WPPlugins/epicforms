@@ -1,18 +1,20 @@
 === Epic Forms – Contact Form & Form Builder for Elementor and Gutenberg ===
 Contributors: epicforms
-Tags: contact form, elementor form, form builder, elementor contact form, forms
+Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Contact form and form builder for Elementor and Gutenberg: drag and drop editor, submissions inbox, email notifications and CSV export.
+Forms with Telegram, Slack and Discord alerts, QR code form pages, Turnstile spam protection, entry limits, scheduling and a submissions inbox.
 
 == Description ==
 
-Epic Forms lets you build forms with a visual drag-and-drop editor, then add them to any page with the Elementor widget, the Gutenberg block or a shortcode. No coding required.
+Epic Forms is a free form builder for Elementor and Gutenberg and an easy alternative to Elementor Pro forms. Build a contact form with file upload fields, get every new entry in Telegram, Slack or Discord, and share standalone form pages by link or QR code. Block spam without Google reCAPTCHA, using a honeypot or Cloudflare Turnstile. Every submission goes to an inbox that shows whether each email was sent, so you can resend a failed one. Built-in conversion tracking works with GA4, Google Tag Manager, Google Ads and Meta Pixel.
+
+Build forms in a visual drag-and-drop editor, then add them to any page with the Elementor widget, the Gutenberg block or a shortcode. No coding required.
 
 **Features**
 
@@ -22,6 +24,8 @@ Epic Forms lets you build forms with a visual drag-and-drop editor, then add the
 * Email notifications to site owners, and a confirmation email to whoever fills in the form
 * Email status on every submission: see whether each email was sent, failed or skipped, and resend it
 * Redirect visitors to a page of your choice after they submit
+* Standalone form pages: share a form by link or QR code without adding it to a page
+* Open and close forms on a schedule or with one switch, and limit entries in total, per day, week, month or year, or per person
 * Spam protection without Google: a hidden honeypot field, a too-fast-submission check and a Spam folder, plus optional Cloudflare Turnstile, hCaptcha or reCAPTCHA v3
 * Instant alerts in Telegram, Slack or Discord for every new submission
 * Conversion tracking for Google Tag Manager, GA4, Google Ads and Meta Pixel
@@ -48,6 +52,7 @@ Epic Forms Pro is a separate, paid plugin. It is available from [epicformbuilder
 * Submission PDFs, attached to the notification and confirmation emails
 * File uploads to Amazon S3, Cloudflare R2 and Google Cloud Storage
 * Signatures
+* Save and resume: visitors save a long form and finish it later from a link, and you see unfinished entries
 * Mailchimp and Google Sheets integrations, and a Webhook action that sends submissions to any URL, including Zapier
 * AI credits for the AI form builder, without your own AI service key
 
@@ -109,6 +114,14 @@ Yes. Epic Forms includes a native Gutenberg block for embedding forms.
 
 Yes, with Epic Forms Pro, a separate paid plugin. The free plugin builds single-page forms that show every field.
 
+= How do I share a form as a link? =
+
+Open the form, go to the General tab and switch on "Share this form on its own page". The form gets its own page on your site, inside your theme's header and footer, with a link to copy and a QR code to download. Nothing on your site links to the page unless you add a link yourself, and search engines are asked not to index it unless you switch that on. "Customise page" opens it in Elementor when Elementor is active, otherwise in the WordPress editor. Turning the page off moves it to the trash.
+
+= Can I close a form or limit its entries? =
+
+Yes. In the form's General tab you can switch off "Accepting entries", set dates for the form to open and close, cap the number of entries in total or per day, week, month or year, and limit how many entries one person can send. Visitors see your message instead of the form while it is closed.
+
 = Does Epic Forms work with Elementor? =
 
 Yes. Epic Forms includes a dedicated Elementor widget.
@@ -144,6 +157,22 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.3.0 =
+* Added: share a form on its own page, with a link and a QR code
+* Added: copy a form's page link from the forms list
+* Added: open and close a form on a schedule
+* Added: close a form at once with an Accepting entries switch
+* Added: limit a form's entries in total or per day, week, month or year
+* Added: limit how many entries one person can send
+* Added: hooks for add-ons: form settings, starting answers, content around a form, entry folders and sent forms
+* Improved: show who sent each entry on the entry screen
+* Improved: say a form isn't available instead of "Form Not Found"
+* Improved: show add-on answers as readable text in a personal data export
+* Improved: Epic Forms sits with the other form plugins in the admin menu, with an icon that matches
+* Fixed: the Confirmation email tile fits its box
+* Fixed: only one dashboard header link is underlined at a time
+* Fixed: a typo in the title of notification emails
 
 = 1.2.1 =
 * Fixed: the File Upload field's settings now match the other fields: styled size and storage dropdowns, File types checkboxes and hint texts.

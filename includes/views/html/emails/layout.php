@@ -32,7 +32,7 @@ return '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://w
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-  <title>Epic Forms & Paymetns Submission Notification</title>
+  <title>Epic Forms & Payments Submission Notification</title>
 
   <style type="text/css">
 

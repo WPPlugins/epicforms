@@ -142,6 +142,34 @@ class Epicformbuilder_Builders_Form_Json implements Epicformbuilder_Builder {
 	}
 
 	/**
+	 * Hydrates the form's schedule and entry limit settings, every key present
+	 * and checked (see Epicformbuilder_Models_Form_Json_Availability::sanitize()).
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param mixed $data Raw `availability` value from the form JSON.
+	 */
+	public function with_availability( $data = [] ): Epicformbuilder_Builders_Form_Json {
+		$this->json->availability = Epicformbuilder_Models_Form_Json_Availability::sanitize( $data );
+
+		return $this;
+	}
+
+	/**
+	 * Hydrates the form's `addons` map: one settings object per add-on, kept
+	 * opaque but sanitized like an action's `addons`.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param mixed $data Raw `addons` value from the form JSON.
+	 */
+	public function with_addons( $data = [] ): Epicformbuilder_Builders_Form_Json {
+		$this->json->addons = Epicformbuilder_Builders_Opaque::addons( $data );
+
+		return $this;
+	}
+
+	/**
 	 * Hydrates the form's `logic` list. Core never interprets it: an add-on
 	 * stores rules there, one entry per `target` (a field or action id).
 	 * Entries are kept opaque but sanitized. Strings keep their text exactly

@@ -11,7 +11,8 @@ export interface PinnedHeaderProps {
 }
 
 // Props core hands a pinned part's Header/Footer on the public form. Step
-// state (step, setStep, stepCount) comes from useFormContext().
+// state (step, setStep, stepCount) comes from useFormContext(), as does
+// closeForm( closed ) (core 1.3.0+), which swaps the form for the Closed message.
 export interface PinnedRegionProps {
   item: any
   form: any
@@ -61,6 +62,45 @@ export interface ConversionMoney {
   currency: string
 }
 
+// What an add-on's PublicPart.startingState may hand core (core 1.3.0+).
+// `values` are answers by field id, in the JSON shape a submission sends
+// (ids the form doesn't have, and answers not shaped like the field's
+// default, are ignored); `step` is the step to open on (ignored unless
+// 0 <= step < the step count).
+export interface StartingState {
+  values?: Record<string, unknown>
+  step?: number
+}
+
+// What core hands PublicPart.startingState (core 1.3.0+): `preview` is true
+// when the form is drawn in the block editor or the Elementor editor, never on
+// a live page.
+export interface StartingStateContext {
+  preview: boolean
+}
+
+// What core hands PublicPart.onFormChange (core 1.3.0+): the step shown,
+// what changed (the answers, or the step), the signed token the form's next
+// submission will be sent with, and whether the form is an editor preview.
+export interface FormChangeContext {
+  step: number
+  reason: 'values' | 'step'
+  submissionToken: string
+  preview: boolean
+}
+
+// What core hands the BesideSubmit / AboveForm / BelowForm parts (core 1.3.0+).
+export interface FormSlotProps {
+  form: any
+  preview: boolean                      // true in the block editor and the Elementor editor
+}
+
+// What core hands PublicPart.onSent (core 1.3.0+).
+export interface SentContext {
+  submissionToken: string               // the token the send that just succeeded used (not the fresh one the next send gets)
+  preview: boolean                      // true in the block editor and the Elementor editor
+}
+
 export interface PublicPart {
   Field?: ComponentType<any>
   Action?: unknown
@@ -68,10 +108,16 @@ export interface PublicPart {
   recordsPendingValues?: boolean        // value holds server-recorded items (uploads)
   beforeSubmit?: ( form: unknown, setLock: ( lock: BotLock ) => void, ctx: SubmitContext ) => void | Promise<void>
   afterSuccess?: ( form: unknown, action: unknown, ctx: AfterSuccessContext ) => boolean   // true = handled (e.g. redirected)
+  onSent?: ( form: unknown, ctx: SentContext ) => void   // called once per successful send, for every add-on that defines it (afterSuccess runs once per action), before afterSuccess and core's reset; a throw is logged and ignored. Core 1.3.0+
   conversionValue?: ( value: unknown, field: any, form: unknown ) => ConversionMoney | null | undefined   // the amount a sent field paid, for conversion tracking. Core 1.2.0+
   Header?: ComponentType<PinnedRegionProps>   // a pinned part, drawn above the current step's fields
   Footer?: ComponentType<PinnedRegionProps>   // a pinned part, drawn below the current step's fields
   hidden?: ( form: unknown, values: Record<string, unknown> ) => Iterable<string>   // ids (fields, actions) to hide for these values; core unions every add-on's. Core 1.1.0+
+  startingState?: ( form: unknown, ctx: StartingStateContext ) => StartingState | null | Promise<StartingState | null>   // answers and step the form opens with; core awaits every add-on (5 s each; a throw or timeout counts as null) before showing the form, and later add-ons win. Core 1.3.0+
+  onFormChange?: ( form: unknown, values: Record<string, unknown>, ctx: FormChangeContext ) => void   // called on every change of the answers and of the step; a throw is logged and ignored. Core 1.3.0+
+  BesideSubmit?: ComponentType<FormSlotProps>   // rendered for every form inside core's Submit, next to the button (render null to add nothing). Also reachable as useFormContext().BesideSubmit. Core 1.3.0+
+  AboveForm?: ComponentType<FormSlotProps>   // rendered for every form, above the <form> (render null to add nothing). Core 1.3.0+
+  BelowForm?: ComponentType<FormSlotProps>   // rendered for every form, below the <form> (render null to add nothing). Core 1.3.0+
 }
 
 export interface AdminPage {
@@ -133,6 +179,25 @@ export interface ComponentSettingsProps {
 export interface ComponentSettingsSection {
   id: string
   Component: ComponentType<ComponentSettingsProps>
+}
+
+// Props core hands a form settings section: drawn at the end of the editor's
+// General tab, under its title. Core 1.3.0+.
+export interface FormSettingsProps {
+  form: any                             // the form being edited
+  settings: unknown                     // this section's saved settings: form.addons[ id ] (undefined until first written)
+  update: ( value: unknown ) => void    // replaces form.addons[ id ]
+}
+
+// An add-on's own form-level settings. `id` is the add-on's name and the key
+// the settings are saved under in the form's `addons`. Core keeps them
+// through save and publish, never reads them, and never sends them to the
+// public form (the server's `epicforms_public_form` filter does that).
+export interface FormSettingsSection {
+  id: string
+  title: string
+  Component: ComponentType<FormSettingsProps>
+  validate?: ( form: any ) => string | null   // non-null blocks Publish with that message
 }
 
 // Props core hands a field badge: a small marker drawn at a canvas field's
@@ -203,8 +268,36 @@ export interface EntryAction {
   Component: ComponentType<EntryActionProps>
 }
 
+// What core passes each header item (since 1.3.0): the dashboard's current
+// route, e.g. '/settings' or '/addon/account'.
+export interface HeaderItemProps {
+  pathname?: string
+}
+
+// What core hands an entries folder's Component: the form's uid, and
+// `refreshCount()`, which re-reads the folder's count for its tab (call it
+// after deleting or moving entries). Core 1.3.0+.
+export interface EntryFolderProps {
+  formId: string
+  refreshCount: () => void
+}
+
+// A folder (tab) an add-on adds to one form's entries screen, after Spam.
+// `label` is the tab's text (a non-empty string, or the folder is ignored);
+// core appends the count as "label (count)" once `count( formId )` resolves
+// to a number (a rejection, a throw or a non-number leaves the label alone).
+// Selecting the tab (or opening `#/form/<id>/responses?folder=<id>`) draws
+// `Component` in place of the entries list. `id` must differ from 'inbox'
+// and 'spam'; a repeated id is ignored. Core 1.3.0+.
+export interface EntryFolder {
+  id: string
+  label: string
+  count?: ( formId: string ) => Promise<number>
+  Component: ComponentType<EntryFolderProps>
+}
+
 export interface AdminParts {
-  headerItems?: ComponentType<any>[]
+  headerItems?: ComponentType<HeaderItemProps>[]
   settingsSections?: AdminSettingsSection[]
   pages?: AdminPage[]
   editorPanels?: EditorPanel[]
@@ -214,6 +307,8 @@ export interface AdminParts {
   fileStorages?: FileStoragePart[]
   aiOperations?: AIOperation[]
   entryActions?: EntryAction[]
+  formSettings?: FormSettingsSection[]
+  entryFolders?: EntryFolder[]
 }
 
 export interface RegisteredAddon {

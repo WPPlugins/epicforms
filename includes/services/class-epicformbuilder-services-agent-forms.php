@@ -423,6 +423,16 @@ class Epicformbuilder_Services_Agent_Forms {
 			'tracking'    => Epicformbuilder_Models_Form_Json_Tracking::sanitize( $tracking ),
 		];
 
+		// The schedule and entry limits aren't in the agents' vocabulary: an update carries them over as they are.
+		if ( is_array( $current['availability'] ?? null ) ) {
+			$form['availability'] = Epicformbuilder_Models_Form_Json_Availability::sanitize( $current['availability'] );
+		}
+
+		// Add-ons' own form settings aren't in the agents' vocabulary either.
+		if ( is_array( $current['addons'] ?? null ) ) {
+			$form['addons'] = Epicformbuilder_Builders_Opaque::addons( $current['addons'] );
+		}
+
 		// Through the form models, as the draft update does: what doesn't hydrate isn't saved.
 		try {
 			$now   = gmdate( 'Y-m-d H:i:s' );
@@ -1121,6 +1131,8 @@ class Epicformbuilder_Services_Agent_Forms {
 			}
 		}
 
+		array_push( $problems, ...self::availability_problems( $json, $form ) );
+
 		$captchas = 0;
 
 		foreach ( $form->json->actions as $action ) {
@@ -1183,6 +1195,66 @@ class Epicformbuilder_Services_Agent_Forms {
 		$problems = apply_filters( 'epicforms_form_publish_problems', $problems, $json );
 
 		return array_values( array_unique( array_filter( (array) $problems, 'is_string' ) ) );
+	}
+
+	/**
+	 * Why the form's schedule and entry limits shouldn't be published as they
+	 * are; the editor's validateAvailability() says the same in the same words.
+	 * Counts are read as stored (the form models would round a bad one up to 1),
+	 * and only enabled limits are checked.
+	 *
+	 * @param array                       $json Stored form JSON.
+	 * @param Epicformbuilder_Models_Form $form The form read from it.
+	 *
+	 * @return string[]
+	 */
+	private static function availability_problems( array $json, Epicformbuilder_Models_Form $form ): array {
+		$problems = [];
+		$raw      = is_array( $json['availability'] ?? null ) ? $json['availability'] : [];
+		$settings = Epicformbuilder_Models_Form_Json_Availability::sanitize( $raw );
+
+		// 'Y-m-d H:i' strings sort in time order.
+		if ( '' !== $settings['opensAt'] && '' !== $settings['closesAt'] && $settings['closesAt'] <= $settings['opensAt'] ) {
+			$problems[] = __( "The form's close date must be after its open date.", 'epicforms' );
+		}
+
+		$whole_number = static function ( $limit ): bool {
+			if ( ! is_array( $limit ) || ! array_key_exists( 'count', $limit ) ) {
+				return true; // Never set: the default applies.
+			}
+
+			$count = $limit['count'];
+
+			return ( is_int( $count ) || is_float( $count ) || ( is_string( $count ) && is_numeric( $count ) ) )
+				&& floor( (float) $count ) === (float) $count
+				&& (float) $count >= 1;
+		};
+
+		if ( ( $settings['total']['enabled'] && ! $whole_number( $raw['total'] ?? null ) ) || ( $settings['person']['enabled'] && ! $whole_number( $raw['person'] ?? null ) ) ) {
+			$problems[] = __( 'Entry limits must be whole numbers of 1 or more.', 'epicforms' );
+		}
+
+		$email_field = $settings['person']['emailField'];
+
+		if ( $settings['person']['enabled'] && '' !== $email_field ) {
+			$found = null;
+
+			foreach ( $form->json->steps as $step ) {
+				foreach ( $step->fields as $field ) {
+					if ( $field->id === $email_field && Epicformbuilder_Models_Form_Json_Field::TYPE_EMAIL === $field->component ) {
+						$found = $field;
+					}
+				}
+			}
+
+			if ( null === $found ) {
+				$problems[] = __( 'The per-person limit uses an email field that is no longer on the form.', 'epicforms' );
+			} elseif ( ! $found->required ) {
+				$problems[] = __( "The per-person limit's email field must be Required.", 'epicforms' );
+			}
+		}
+
+		return $problems;
 	}
 
 	// ---------------------------------------------------------------------

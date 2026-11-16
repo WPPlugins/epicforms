@@ -17,6 +17,8 @@ require_once __DIR__ . '/../models/class-epicformbuilder-models-no-form.php';
 require_once __DIR__ . '/../views/json/class-epicformbuilder-views-json-form-for-public.php';
 
 require_once __DIR__ . '/../services/class-epicformbuilder-services-submission-token.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-availability.php';
+require_once __DIR__ . '/../class-epicformbuilder-rest-admin-controller.php';
 
 /**
  * Handler for GET /epicforms/v1.0.0/form/{form}.
@@ -49,9 +51,40 @@ class Epicformbuilder_Handlers_REST_API_Form_Get implements Epicformbuilder_REST
 				? new Epicformbuilder_Views_Json_Form_For_Public( $form->json )
 				: new stdClass();
 
-			$response = new WP_REST_Response( $output );
+			$serves = $found;
 
 			if ( $found ) {
+				// A signed-in visitor is known at load, so a per-person limit
+				// shows now; a guest is only known by the email they type.
+				$state = Epicformbuilder_Services_Availability::state( $form, get_current_user_id() );
+				$owner = Epicformbuilder_REST_Admin_Controller::can_manage();
+
+				if ( Epicformbuilder_Services_Availability::OPEN !== $state['code'] ) {
+					$closed = [
+						'code'    => $state['code'],
+						'message' => $state['message'],
+					];
+
+					if ( $owner ) {
+						$closed['note'] = self::owner_note( $state );
+					}
+
+					if ( $owner && '1' === (string) $request->get_param( 'preview' ) ) {
+						// An owner's preview (the editors) still gets the form,
+						// to show it under the state.
+						$output = array_merge( $output->jsonSerialize(), [ 'closed' => $closed ] );
+					} else {
+						// Nothing of the form and no submission token: a closed
+						// form gives a visitor its message and nothing else.
+						$output = [ 'closed' => $closed ];
+						$serves = false;
+					}
+				}
+			}
+
+			$response = new WP_REST_Response( $output );
+
+			if ( $serves ) {
 				// The renderer needs an identifier for the submission it is about to
 				// prepare, so uploads and payments can be attached to it before that
 				// submission exists. It travels as a header to leave the form JSON
@@ -72,6 +105,19 @@ class Epicformbuilder_Handlers_REST_API_Form_Get implements Epicformbuilder_REST
 				[ 'status' => 500 ]
 			);
 		}
+	}
+
+	/**
+	 * The line only the form's owner sees beside a closed form.
+	 *
+	 * @param array $state The form's state.
+	 *
+	 * @return string
+	 */
+	private static function owner_note( array $state ): string {
+		$note = __( 'Visitors see this message. Change it in the form\'s General settings.', 'epicforms' );
+
+		return '' === $state['reason'] ? $note : rtrim( $state['reason'], '.' ) . '. ' . $note;
 	}
 
 	/**

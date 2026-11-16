@@ -25,6 +25,9 @@ require_once __DIR__ . '/../class-epicformbuilder-model.php';
  * @property DateTimeInterface                created_utc
  * @property ?int                             serial_monthly_form_total
  * @property ?int                             serial_monthly_total
+ * @property ?int                             user_id
+ * @property ?string                          email
+ * @property ?DateTimeInterface               over_limit_utc
  */
 class Epicformbuilder_Models_Submission implements Epicformbuilder_Model {
 
@@ -132,6 +135,36 @@ class Epicformbuilder_Models_Submission implements Epicformbuilder_Model {
 	 * @var DateTimeInterface|null
 	 */
 	public ?DateTimeInterface $spam_files_kept_utc = null;
+
+	/**
+	 * The signed-in user who sent the entry, or null for a guest. Entry limits
+	 * count a person by this before they fall back to the email.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @var int|null
+	 */
+	public ?int $user_id = null;
+
+	/**
+	 * The sender's normalized email address (lower case, trimmed), or null when
+	 * the form has no email to identify them by.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @var string|null
+	 */
+	public ?string $email = null;
+
+	/**
+	 * When the entry was stored beyond a limit (an entry that raced for the
+	 * last spot, or an add-on's over-limit mark), or null.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @var DateTimeInterface|null
+	 */
+	public ?DateTimeInterface $over_limit_utc = null;
 
 	/**
 	 * Whether the submission is in the spam folder.

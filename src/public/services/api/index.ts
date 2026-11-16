@@ -24,7 +24,12 @@ export function fetchConfiguration(): Promise<{
     .then(data => data.json())
 }
 
-export function fetchForm(uid: string) {
+/**
+ * @param options.preview  True in the block editor and the Elementor editor:
+ *                         the server then also sends a closed form's fields
+ *                         to its owner (`?preview=1`), with the reason.
+ */
+export function fetchForm(uid: string, { preview = false }: { preview?: boolean } = {}) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
   return window.fetch(
@@ -32,7 +37,7 @@ export function fetchForm(uid: string) {
           wpApi.root,
           'api.public.form.get',
           { form: uid },
-          {}
+          preview ? { preview: 1 } : {}
       ),
       fetchInit()
   )

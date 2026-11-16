@@ -6,12 +6,14 @@ import {
     getFormHasWrongNotificationEmailsSelector,
 } from '@epicformbuilder/admin/data'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
+import { addonFormSettings } from '../../components/AddonSlots/formSettings'
 import validateConfirmationEmail from '@epicformbuilder/admin/editor/components/ConfirmationEmail/validate'
 import validateRedirect from '@epicformbuilder/admin/editor/components/Redirect/validate'
 import validateCaptcha from '@epicformbuilder/admin/editor/components/Captcha/validate'
 import validateAlert from '@epicformbuilder/admin/editor/components/Alert/validate'
 import validateFile from '@epicformbuilder/admin/editor/components/File/validate'
 import validateTracking from '../../scenes/Editor/scenes/General/validateTracking'
+import validateAvailability from '../../scenes/Editor/scenes/General/validateAvailability'
 
 export type ConfigurationWatchContextType = {
     hasNonUniqueDataTags:       boolean
@@ -25,7 +27,7 @@ type ConfigurationWatchContextProviderProps = {
 }
 
 type FormComponent = { component: string }
-type EditorForm = { steps: Array<{ fields: FormComponent[] }>, pinned?: FormComponent[], actions: FormComponent[], tracking?: unknown }
+type EditorForm = { steps: Array<{ fields: FormComponent[] }>, pinned?: FormComponent[], actions: FormComponent[], tracking?: unknown, availability?: unknown }
 
 // Core components validated the same way as an add-on's (see EditorPart.validate).
 const CORE_VALIDATORS: Record<string, ( form: any ) => string | null> = {
@@ -52,13 +54,27 @@ const validateAddon = ( form: EditorForm, component: string ): string | null => 
     }
 }
 
-/** Runs the form-level checks (General tab), then each component's own validation against the whole form; each message once. */
+/** Runs each add-on form settings section's `validate()` (a repeated id is ignored), surfacing a throw as a message instead of blanking the editor. */
+const validateFormSettings = ( form: EditorForm ): Array<string | null> =>
+    addonFormSettings().map( section => {
+        if ( ! section.validate ) return null
+        try {
+            return section.validate( form ) ?? null
+        } catch ( error ) {
+            console.error( `EpicForms: validator for "${ section.title }" failed`, error )
+            return `"${ section.title }" could not be validated. Check the add-on is up to date.`
+        }
+    } )
+
+/** Runs the form-level checks (General tab), then each component's own validation against the whole form, then the add-ons' form settings sections; each message once. */
 export const getAddonErrors = ( form: EditorForm ): string[] =>
     [ ...new Set(
         [
             validateTracking( form ),
+            ...validateAvailability( form ),
             ...[ ...form.steps.flatMap( s => s.fields ), ...( form.pinned ?? [] ), ...form.actions ]
                 .map( c => validateAddon( form, c.component ) ),
+            ...validateFormSettings( form ),
         ].filter( Boolean ) as string[]
     ) ]
 

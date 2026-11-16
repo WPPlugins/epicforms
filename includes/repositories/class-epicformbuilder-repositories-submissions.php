@@ -45,6 +45,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	private static ?bool $spam_columns_exist = null;
 
 	/**
+	 * Cached per-request result of {@see self::limit_columns_exist()}.
+	 *
+	 * @since 1.3.0
+	 * @var bool|null
+	 */
+	private static ?bool $limit_columns_exist = null;
+
+	/**
 	 * How an inbox entry's `spam_reason` column notes that its captcha
 	 * couldn't be checked: this prefix and the provider's slug.
 	 *
@@ -171,6 +179,83 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	}
 
 	/**
+	 * Whether the submissions table has the entry limit columns yet.
+	 *
+	 * Same reasoning as {@see self::spam_columns_exist()}: until the
+	 * migration has run, who sent an entry is simply not stored and reads
+	 * leave it null.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return bool
+	 */
+	public static function limit_columns_exist(): bool {
+		if ( null !== self::$limit_columns_exist ) {
+			return self::$limit_columns_exist;
+		}
+
+		global $wpdb;
+
+		$table = $wpdb->prefix . self::$table;
+
+		// Table name cannot be bound; it is a plugin-authored constant,
+		// never request input. Backticked to survive reserved words.
+		$found = $wpdb->get_col( "SHOW COLUMNS FROM `{$table}`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		// All three, so a migration that stopped halfway reads as not applied.
+		self::$limit_columns_exist = 3 === count( array_intersect( (array) $found, [ 'user_id', 'email', 'over_limit_utc' ] ) );
+
+		return self::$limit_columns_exist;
+	}
+
+	/**
+	 * Clears the cached entry limit column check.
+	 *
+	 * Registered on `switch_blog` for the same reason as
+	 * {@see self::reset_spam_column_cache()}, and called by the migration
+	 * that adds the columns.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return void
+	 */
+	public static function reset_limit_column_cache(): void {
+		self::$limit_columns_exist = null;
+	}
+
+	/**
+	 * Extra SELECT columns for who sent the entry, or nothing on the old schema.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return string
+	 */
+	private static function limit_select(): string {
+		return self::limit_columns_exist()
+			? ', rsp.user_id AS response_user_id, rsp.email AS response_email, rsp.over_limit_utc AS response_over_limit_utc'
+			: '';
+	}
+
+	/**
+	 * Copies who sent the entry onto its submission model.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param Epicformbuilder_Models_Submission $submission Submission built from the row.
+	 * @param array                             $row        Row selected with limit_select().
+	 *
+	 * @return Epicformbuilder_Models_Submission
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	private static function hydrate_limits( Epicformbuilder_Models_Submission $submission, array $row ): Epicformbuilder_Models_Submission {
+		$submission->user_id        = empty( $row['response_user_id'] ) ? null : (int) $row['response_user_id'];
+		$submission->email          = isset( $row['response_email'] ) && '' !== $row['response_email'] ? (string) $row['response_email'] : null;
+		$submission->over_limit_utc = empty( $row['response_over_limit_utc'] ) ? null : new DateTime( $row['response_over_limit_utc'], new DateTimeZone( 'UTC' ) );
+
+		return $submission;
+	}
+
+	/**
 	 * Extra SELECT columns for the spam state, or nothing on the old schema.
 	 *
 	 * @return string
@@ -225,7 +310,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$table_submissions = $wpdb->prefix . self::$table;
 		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$spam              = self::spam_select();
+		$spam              = self::spam_select() . self::limit_select();
 
 		// Spam entries are included: the entry page shows them, and the
 		// create handler's replay guard must see them too.
@@ -273,6 +358,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			);
 
 			self::hydrate_spam( $submission, $data );
+			self::hydrate_limits( $submission, $data );
 
 			$form = $this->form_factory->form(
 				$data['form_uid'],
@@ -336,6 +422,10 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * stay stable across calls and the exporter can paginate without
 	 * silently dropping or duplicating a submission.
 	 *
+	 * Entries sent from the WordPress account that uses this address are found
+	 * too (since 1.3.0), through their user_id, and skip the identity-field
+	 * check: the account is the proof.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param string   $email   Address to match.
@@ -366,7 +456,15 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		// No spam predicate: a spam entry is still stored personal data, so
 		// privacy exports and erasures must find it.
-		$spam = self::spam_select();
+		$spam = self::spam_select() . self::limit_select();
+
+		// An entry also belongs to the person whose account sent it, whether
+		// or not the form asked for an email address (since 1.3.0). One OR in
+		// the same query, so a row matching both ways is still one row and
+		// the paging contract does not change.
+		$user    = self::limit_columns_exist() ? get_user_by( 'email', $email ) : false;
+		$user_id = $user ? (int) $user->ID : 0;
+		$match   = $user_id > 0 ? '(rsp.json LIKE %s OR rsp.user_id = %d)' : 'rsp.json LIKE %s';
 
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
@@ -386,19 +484,26 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				{$spam}
 			FROM {$table_submissions} AS rsp
 			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
-			WHERE {$anonymized_predicate}rsp.json LIKE %s
+			WHERE {$anonymized_predicate}{$match}
 			ORDER BY rsp.created_utc ASC, rsp.uid ASC
 			LIMIT %d OFFSET %d
 		";
 
 		// esc_like() first: an address containing _ or % would otherwise act
 		// as a LIKE wildcard and match submissions belonging to other people.
+		$args = [ '%' . $wpdb->esc_like( $email ) . '%' ];
+
+		if ( $user_id > 0 ) {
+			$args[] = $user_id;
+		}
+
+		$args[] = $limit;
+		$args[] = $offset;
+
 		$query = $wpdb->prepare(
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 			$sql,
-			'%' . $wpdb->esc_like( $email ) . '%',
-			$limit,
-			$offset
+			...$args
 		);
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -437,6 +542,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			);
 
 			self::hydrate_spam( $submission, $row );
+			self::hydrate_limits( $submission, $row );
 
 			if ( null === $row['form_json'] ) {
 				// The revision is gone. Hand it back with a No_Form so the
@@ -458,7 +564,10 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				$row['form_updated_utc']
 			);
 
-			if ( ! self::holds_email_in_identity_field( $form, $submission, $email ) ) {
+			// Sent from the account: theirs, whatever the answers hold.
+			$by_account = $user_id > 0 && $user_id === (int) $submission->user_id;
+
+			if ( ! $by_account && ! self::holds_email_in_identity_field( $form, $submission, $email ) ) {
 				continue;
 			}
 
@@ -598,7 +707,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$table       = $wpdb->prefix . self::$table;
 		$table_forms = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$columns     = self::spam_select();
+		$columns     = self::spam_select() . self::limit_select();
 
 		$where = 'rsp.is_deleted = 0';
 		$args  = [];
@@ -652,6 +761,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			);
 
 			self::hydrate_spam( $submission, $data );
+			self::hydrate_limits( $submission, $data );
 
 			$form = $this->form_factory->form(
 				$data['form_uid'],
@@ -692,6 +802,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$batch    = 500;
 		$cursor   = null;
 		$inbox    = self::inbox_predicate(); // Exports never include spam.
+		$limits   = self::limit_select();
 
 		// Read in keyset-paginated batches, newest first, so a large export
 		// never holds every row in memory. The (created_utc, uid) cursor stays
@@ -721,6 +832,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 					frm.json AS form,
 					frm.created_utc AS form_created_utc,
 					frm.updated_utc AS form_updated_utc
+					{$limits}
 				FROM {$table_submissions} AS rsp
 				LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
 				WHERE
@@ -759,6 +871,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 					intval( $row['serial_monthly_form_total'] ),
 					intval( $row['serial_monthly_total'] ),
 				);
+
+				self::hydrate_limits( $submission, $row );
 
 				yield array_reduce(
 					$form->json->steps,
@@ -879,6 +993,25 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			$spam_args    = [ substr( self::UNCHECKED_PREFIX . sanitize_key( $data->captcha_unchecked ), 0, 32 ) ];
 		}
 
+		/*
+		 * Who sent the entry, and whether it was stored over a limit. Like the
+		 * spam state, only a new row gets them. NULLIF() turns prepare()'s
+		 * rendering of a PHP null (0 or '') back into a real NULL.
+		 */
+		$limit_columns = '';
+		$limit_values  = '';
+		$limit_args    = [];
+
+		if ( self::limit_columns_exist() ) {
+			$limit_columns = ', `user_id`, `email`, `over_limit_utc`';
+			$limit_values  = ", NULLIF(%d, 0), NULLIF(%s, ''), NULLIF(%s, '')";
+			$limit_args    = [
+				(int) $data->user_id,
+				(string) $data->email,
+				null === $data->over_limit_utc ? '' : $data->over_limit_utc->format( 'Y-m-d H:i:s' ),
+			];
+		}
+
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
 			INSERT INTO {$table}
@@ -893,6 +1026,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				`serial_monthly_form_total`,
 				`serial_monthly_total`
 				{$spam_columns}
+				{$limit_columns}
 			)
 			SELECT
 				%s,
@@ -905,6 +1039,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				1 + COALESCE(SUM(CASE WHEN form_uid = %s THEN 1 ELSE 0 END), 0),
 				1 + COUNT(*)
 				{$spam_values}
+				{$limit_values}
 			FROM {$table}
 			WHERE
 				created_utc >= %s
@@ -941,6 +1076,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 					$data->form_uid,
 				],
 				$spam_args,
+				$limit_args,
 				[
 					$month_start->format( 'Y-m-d H:i:s' ),
 					$month_end->format( 'Y-m-d H:i:s' ),
@@ -952,6 +1088,185 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		return (bool) $wpdb->query( $sql );
+	}
+
+	/**
+	 * How many entries a form has stored.
+	 *
+	 * Spam counts (it is stored, and only frees its spot once purged);
+	 * deleted entries do not.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string      $form_uid  Form UID.
+	 * @param string|null $start_utc First moment counted (inclusive), `Y-m-d H:i:s` UTC; null for no lower bound.
+	 * @param string|null $end_utc   First moment not counted (exclusive); null for no upper bound.
+	 *
+	 * @return int
+	 */
+	public function count_entries( string $form_uid, ?string $start_utc = null, ?string $end_utc = null ): int {
+		global $wpdb;
+
+		$table = $wpdb->prefix . self::$table;
+
+		$where = 'form_uid = %s AND is_deleted = 0';
+		$args  = [ $form_uid ];
+
+		if ( null !== $start_utc ) {
+			$where .= ' AND created_utc >= %s';
+			$args[] = $start_utc;
+		}
+
+		if ( null !== $end_utc ) {
+			$where .= ' AND created_utc < %s';
+			$args[] = $end_utc;
+		}
+
+		$sql = "SELECT COUNT(*) FROM {$table} WHERE {$where}";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
+	}
+
+	/**
+	 * How many entries one person has stored in a form.
+	 *
+	 * A signed-in user is counted by their user ID; a guest by their email.
+	 * With neither there is no one to count, so it is 0.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string      $form_uid  Form UID.
+	 * @param int         $user_id   Signed-in user ID, or 0 for a guest.
+	 * @param string      $email     The guest's normalized email, or ''.
+	 * @param string|null $start_utc First moment counted (inclusive), `Y-m-d H:i:s` UTC; null for no lower bound.
+	 * @param string|null $end_utc   First moment not counted (exclusive); null for no upper bound.
+	 *
+	 * @return int
+	 */
+	public function count_person_entries( string $form_uid, int $user_id, string $email, ?string $start_utc = null, ?string $end_utc = null ): int {
+		global $wpdb;
+
+		if ( ! self::limit_columns_exist() ) {
+			return 0;
+		}
+
+		$table = $wpdb->prefix . self::$table;
+
+		$where = 'form_uid = %s AND is_deleted = 0';
+		$args  = [ $form_uid ];
+
+		if ( $user_id > 0 ) {
+			$where .= ' AND user_id = %d';
+			$args[] = $user_id;
+		} elseif ( '' !== $email ) {
+			$where .= ' AND email = %s';
+			$args[] = $email;
+		} else {
+			return 0;
+		}
+
+		if ( null !== $start_utc ) {
+			$where .= ' AND created_utc >= %s';
+			$args[] = $start_utc;
+		}
+
+		if ( null !== $end_utc ) {
+			$where .= ' AND created_utc < %s';
+			$args[] = $end_utc;
+		}
+
+		$sql = "SELECT COUNT(*) FROM {$table} WHERE {$where}";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
+	}
+
+	/**
+	 * Stores the sender's email on a batch of a form's existing entries.
+	 *
+	 * Used when an owner turns on a per-person limit identified by an Email
+	 * field, so entries sent before then count too. Rows are walked in `uid`
+	 * order; call again with the offset advanced by the returned count until
+	 * it returns 0. An entry whose answer is missing, not a string, not a valid
+	 * email or too long for the column gets a NULL email, so a changed field
+	 * leaves nothing stale behind.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $form_uid Form UID.
+	 * @param string $field_id The Email field whose answer identifies the sender.
+	 * @param int    $offset   How many of the form's rows (by uid) were already processed.
+	 * @param int    $batch    How many rows to process.
+	 *
+	 * @return int Rows processed.
+	 */
+	public function fill_person_email( string $form_uid, string $field_id, int $offset, int $batch ): int {
+		global $wpdb;
+
+		if ( ! self::limit_columns_exist() ) {
+			return 0;
+		}
+
+		$table = $wpdb->prefix . self::$table;
+
+		$sql  = "SELECT uid, json, email FROM {$table} WHERE form_uid = %s ORDER BY uid ASC LIMIT %d OFFSET %d";
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				$form_uid,
+				$batch,
+				$offset
+			),
+			ARRAY_A
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$answers = json_decode( (string) $row['json'], true );
+			$value   = is_array( $answers ) ? ( $answers[ $field_id ] ?? null ) : null;
+			$email   = is_string( $value ) ? strtolower( trim( $value ) ) : '';
+
+			// The column is varchar(191). An answer that can't identify the sender clears a stale email (the owner may have chosen another field).
+			if ( '' === $email || strlen( $email ) > 191 || false === is_email( $email ) ) {
+				$email = null;
+			}
+
+			if ( ( $row['email'] ?? null ) === $email ) {
+				continue;
+			}
+
+			$wpdb->update( $table, [ 'email' => $email ], [ 'uid' => $row['uid'] ] );
+		}
+
+		return count( (array) $rows );
+	}
+
+	/**
+	 * Detaches a user from every entry they sent (their account is going).
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int $user_id User ID.
+	 *
+	 * @return int Entries changed.
+	 */
+	public function clear_user( int $user_id ): int {
+		global $wpdb;
+
+		if ( ! self::limit_columns_exist() ) {
+			return 0;
+		}
+
+		$table = $wpdb->prefix . self::$table;
+
+		$sql = "UPDATE {$table} SET user_id = NULL WHERE user_id = %d";
+
+		return (int) $wpdb->query(
+			$wpdb->prepare(
+				$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				$user_id
+			)
+		);
 	}
 
 	/**
@@ -1008,12 +1323,16 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$table = $wpdb->prefix . static::$table;
 
+		// Who sent the entry goes with the answers (since 1.3.0).
+		$person = self::limit_columns_exist() ? ', user_id = NULL, email = NULL' : '';
+
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$sql = /** @lang MySQL SQL */ "
 			UPDATE {$table}
 			SET
 				json = %s,
 				anonymized_utc = COALESCE(anonymized_utc, %s)
+				{$person}
 			WHERE
 				uid = %s
 		";

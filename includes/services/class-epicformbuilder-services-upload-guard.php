@@ -8,6 +8,7 @@ require_once __DIR__ . '/class-epicformbuilder-services-rate-limit.php';
 require_once __DIR__ . '/class-epicformbuilder-services-submission-token.php';
 require_once __DIR__ . '/class-epicformbuilder-services-upload-rules.php';
 require_once __DIR__ . '/class-epicformbuilder-services-pending-values.php';
+require_once __DIR__ . '/class-epicformbuilder-services-availability.php';
 require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
 
@@ -22,7 +23,9 @@ require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-form
  * 2. the `X-Epicforms-Submission` token verifies and was issued for the
  *    route's form (route parameter only, never a body or query value);
  * 3. the per-token rate limit - both limits before the form is loaded;
- * 4. the field exists on the published form (any step) and is a File field.
+ * 4. the field exists on the published form (any step) and is a File field;
+ * 5. the form takes entries (its switch, dates and total; not a person's
+ *    limit, since no one is identified yet).
  *
  * Visitor errors are fixed strings; nothing from the request is echoed.
  *
@@ -87,6 +90,14 @@ class Epicformbuilder_Services_Upload_Guard {
 				__( 'That field does not accept uploads.', 'epicforms' ),
 				[ 'status' => 400 ]
 			);
+		}
+
+		// Not a visitor's own entry yet, so only the form's switch, dates and
+		// total apply here (no person check).
+		$state = Epicformbuilder_Services_Availability::state( $form );
+
+		if ( Epicformbuilder_Services_Availability::OPEN !== $state['code'] ) {
+			return Epicformbuilder_Services_Availability::unavailable( $state );
 		}
 
 		return [

@@ -19,6 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-config-controller.php';
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-forms-controller.php';
+require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-form-page-controller.php';
+require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-form-accepting-controller.php';
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-forms-statistics-controller.php';
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-statistics-controller.php';
 require_once __DIR__ . '/../admin/class-epicformbuilder-rest-admin-form-export-controller.php';
@@ -41,9 +43,15 @@ require_once __DIR__ . '/services/class-epicformbuilder-services-logger.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-uploads.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-addons.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-captcha.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-availability.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-email-layout.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-captcha-alert.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-action-log.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-files.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-form-pages.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-form-page-rest-controller.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-form-page-content.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-form-page-visibility.php';
 require_once __DIR__ . '/handlers/class-epicformbuilder-handlers-file-download.php';
 require_once __DIR__ . '/abilities/class-epicformbuilder-abilities.php';
 
@@ -123,6 +131,16 @@ class Epicformbuilder {
 	 * @access   private
 	 */
 	private function define_common_hooks() {
+		// Standalone form pages: the post type, its links, the slugs it keeps (since 1.3.0).
+		add_action( 'init', [ Epicformbuilder_Services_Form_Pages::class, 'register' ] );
+		add_action( 'wp_loaded', [ Epicformbuilder_Services_Form_Pages::class, 'maybe_flush_rewrites' ] );
+		add_filter( 'wp_unique_post_slug', [ Epicformbuilder_Services_Form_Pages::class, 'reserve_slugs' ], 10, 6 );
+		add_filter( 'wp_unique_post_slug', [ Epicformbuilder_Services_Form_Pages::class, 'keep_trashed_slug' ], 10, 6 );
+
+		add_action( 'epicforms_form_deleted', [ Epicformbuilder_Services_Form_Pages::class, 'form_deleted' ] );
+
+		Epicformbuilder_Services_Form_Page_Visibility::hooks();
+
 		// Abilities for AI agents, where WordPress has the Abilities API (since 1.2.0).
 		add_action(
 			'plugins_loaded',
@@ -190,12 +208,39 @@ class Epicformbuilder {
 				[ Epicformbuilder_Repositories_Submissions::class, 'reset_spam_column_cache' ]
 			);
 
+			// And for the entry limit columns (since 1.3.0).
+			add_action(
+				'switch_blog',
+				[ Epicformbuilder_Repositories_Submissions::class, 'reset_limit_column_cache' ]
+			);
+
+			// And for the form drafts' accepting switch (since 1.3.0).
+			add_action(
+				'switch_blog',
+				[ Epicformbuilder_Repositories_Form_Drafts::class, 'reset_accepting_column_cache' ]
+			);
+
 			// And for the action log table (since 1.2.0).
 			add_action(
 				'switch_blog',
 				[ Epicformbuilder_Repositories_Action_Log::class, 'reset_table_cache' ]
 			);
 		}
+
+		// A deleted account is detached from its entries; the entries stay (since 1.3.0).
+		add_action(
+			'deleted_user',
+			static function ( $user_id ) {
+				( new Epicformbuilder_Repositories_Submissions(
+					new Epicformbuilder_Factories_Form(),
+					new Epicformbuilder_Factories_Submission()
+				) )->clear_user( (int) $user_id );
+			}
+		);
+
+		// Entries sent before a per-person limit was published count towards it (since 1.3.0).
+		add_action( 'epicforms_form_published', [ Epicformbuilder_Services_Availability::class, 'form_published' ] );
+		add_action( Epicformbuilder_Services_Availability::BACKFILL_HOOK, [ Epicformbuilder_Services_Availability::class, 'backfill_person_email' ], 10, 2 );
 
 		// The per-submission action log (since 1.2.0): add-ons report their
 		// actions' results, and suspected spam gets "not sent" rows.
@@ -254,6 +299,12 @@ class Epicformbuilder {
 
 		$rest_api_forms = new Epicformbuilder_REST_Admin_Forms_Controller();
 		$this->loader->add_action( 'rest_api_init', $rest_api_forms, 'register_routes' );
+
+		$rest_api_form_page = new Epicformbuilder_REST_Admin_Form_Page_Controller();
+		$this->loader->add_action( 'rest_api_init', $rest_api_form_page, 'register_routes' );
+
+		$rest_api_form_accepting = new Epicformbuilder_REST_Admin_Form_Accepting_Controller();
+		$this->loader->add_action( 'rest_api_init', $rest_api_form_accepting, 'register_routes' );
 
 		$rest_api_form = new Epicformbuilder_REST_Admin_Forms_Statistics_Controller();
 		$this->loader->add_action( 'rest_api_init', $rest_api_form, 'register_routes' );

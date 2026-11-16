@@ -82,6 +82,13 @@ class Epicformbuilder_Views_Json_Form_For_Public implements JsonSerializable {
 		// it's a trick to cast to array.
 		$data = json_decode( wp_json_encode( $this->json ), true );
 
+		// The schedule and limits are the server's business: the public form
+		// learns the outcome from the form endpoint, never the numbers.
+		unset( $data['availability'] );
+
+		// Add-ons' form settings are theirs: they put back what their public part needs.
+		unset( $data['addons'] );
+
 		foreach ( $data['steps'] as $s => $step ) {
 			$data['steps'][ $s ]['fields'] = array_map(
 				/**
@@ -129,6 +136,18 @@ class Epicformbuilder_Views_Json_Form_For_Public implements JsonSerializable {
 			$data['pinned'] ?? []
 		);
 
-		return $data;
+		/**
+		 * Filters the whole form as sent to the public form renderer, after
+		 * core has narrowed every field, action and pinned component and left
+		 * out the schedule and entry limits and the add-ons' form settings
+		 * (`addons`). An add-on puts back, under its own key in `addons`, what
+		 * its public part needs; never put a secret there.
+		 *
+		 * @since 1.3.0
+		 *
+		 * @param array                             $data Form data as sent to the public renderer.
+		 * @param Epicformbuilder_Models_Form_Json $json The form, as stored (with its `addons`).
+		 */
+		return (array) apply_filters( 'epicforms_public_form', $data, $this->json );
 	}
 }

@@ -1421,6 +1421,39 @@
 
 /* END COLOR THEME */
 
+/* CLOSED FORM */
+/* Stands in for a form that takes no entries right now: a plain message, with
+   the owner's note in a smaller line below. */
+.epicforms .epicforms-closed {
+    padding: var(--block-padding, 16px);
+    border-radius: var(--block-border-radius);
+    background-color: var(--message-background-color, color-mix(in srgb, var(--block-background-color, #fff) 90%, black));
+    color: var(--label-text-color);
+    font-size: var(--font-size);
+    text-align: center;
+
+    p {
+        margin: 0;
+    }
+
+    .epicforms-closed-note {
+        margin-top: 8px;
+    }
+}
+
+/* The owner's note: below the message, or above the form in an editor. */
+.epicforms .epicforms-closed-note {
+    color: var(--label-text-color);
+    font-size: var(--font-size-small, 12px);
+    opacity: 0.8;
+}
+
+.epicforms > .epicforms-closed-note {
+    margin-bottom: 8px;
+}
+
+/* END CLOSED FORM */
+
 /* INTEGRATIONS */
 
 /* ELEMENTOR EDITOR */

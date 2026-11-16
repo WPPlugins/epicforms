@@ -409,7 +409,7 @@ const Edit = ({ attributes, setAttributes }) => {
             `}}/>
 
             <div { ...blockProps }>
-              <App id={ attributes.id }/>
+              <App id={ attributes.id } preview/>
 
               {/* Overlay */}
               <div className="epicforms-gutenberg-editor-overlay" />

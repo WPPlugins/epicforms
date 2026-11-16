@@ -113,6 +113,34 @@ trait Epicformbuilder_Response_Trait {
 			// Since 1.2.0: what happened to each email (and add-on action), or
 			// null when nothing was recorded (entries from before 1.2.0).
 			'actionLog'   => Epicformbuilder_Services_Action_Log::describe( $submission ),
+			// Since 1.3.0: the WordPress account that sent the entry, or null for a guest or a removed account.
+			'submittedBy' => $this->submitted_by( $submission ),
+			// Since 1.3.0: a paid entry accepted past the form's entry limit.
+			'overLimit'   => null !== $submission->over_limit_utc,
+		];
+	}
+
+	/**
+	 * The WordPress account that sent an entry.
+	 *
+	 * @param Epicformbuilder_Models_Submission $submission The entry.
+	 *
+	 * @return array|null { id, name, url }, or null when a guest sent it or the account is gone.
+	 */
+	private function submitted_by( Epicformbuilder_Models_Submission $submission ): ?array {
+		if ( empty( $submission->user_id ) ) {
+			return null;
+		}
+
+		$user = get_userdata( (int) $submission->user_id );
+		if ( ! $user ) {
+			return null;
+		}
+
+		return [
+			'id'   => (int) $user->ID,
+			'name' => $user->display_name,
+			'url'  => get_edit_user_link( (int) $user->ID ),
 		];
 	}
 

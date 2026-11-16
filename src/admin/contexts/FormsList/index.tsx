@@ -7,6 +7,7 @@ export type FormType = {
   title: string,
   description: string,
   publishedUTC: string,
+  pageLink?: string,
   statistics: {
     day: number,
     week: number,

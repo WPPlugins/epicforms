@@ -326,6 +326,62 @@ export function updateFormPartName (form, data) {
     .then(data => data.json())
 }
 
+/* A form's standalone page: fetch, create or restore, update, remove. */
+function formPageRequest (uid, route, method, body) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const init = fetchInit()
+  const options = body === undefined
+    ? init
+    : Object.assign(
+      init,
+      {
+        body: JSON.stringify(body),
+        headers: Object.assign(
+          init.headers,
+          {
+            'Content-Type': 'application/json;charset=utf-8'
+          }
+        )
+      }
+    )
+  return window.fetch(
+    router.urlFor(
+      wpApi.root,
+      route,
+      { form: uid },
+      {}
+    ),
+    method === 'GET' || method === 'POST' ? { ...options, method } : tunnelMethod(method, options)
+  )
+    .then(r => r.json())
+}
+
+export function fetchFormPage (uid) {
+  return formPageRequest(uid, 'api.admin.forms.page.get', 'GET')
+}
+
+export function enableFormPage (uid) {
+  return formPageRequest(uid, 'api.admin.forms.page.enable', 'POST')
+}
+
+export function updateFormPage (uid, data) {
+  return formPageRequest(uid, 'api.admin.forms.page.update', 'PATCH', data)
+}
+
+export function disableFormPage (uid) {
+  return formPageRequest(uid, 'api.admin.forms.page.disable', 'DELETE')
+}
+
+/* The "Accepting entries" switch: one route, read with GET, changed with PUT. */
+export function fetchAccepting (uid) {
+  return formPageRequest(uid, 'api.admin.forms.accepting', 'GET')
+}
+
+export function setAccepting (uid, accepting) {
+  return formPageRequest(uid, 'api.admin.forms.accepting', 'PUT', { accepting })
+}
+
 export function deleteForm (uid) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__

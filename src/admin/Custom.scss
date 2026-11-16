@@ -642,8 +642,12 @@
   padding-left: 50px;
 }
 
-#epicforms .Date .react-datepicker-wrapper:before {
+/* The calendar icon in the space the padding above leaves: on Date fields and
+   on the form's Opens / Closes dates (General tab). */
+#epicforms .Date .react-datepicker-wrapper:before,
+#epicforms .general-availability__date:before {
   content: url("./images/components/date.svg");
+  pointer-events: none;
   width: 24px;
   height: 24px;
   position: absolute;

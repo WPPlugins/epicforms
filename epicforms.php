@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Epic Forms
  * Plugin URI:        https://epicformbuilder.com
  * Description:       EpicForms is a powerful and easy-to-use form builder for WordPress. Create beautiful, flexible, and conversion-ready forms without writing any code.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Epic Solutions Limited
@@ -119,6 +119,7 @@ function epicformbuilder_register_core_migrations( array $migrations ): array {
 		new Epicformbuilder_Migrations_20260909091500_Add_Anonymized_Utc_Column(),
 		new Epicformbuilder_Migrations_20261108120000_Add_Spam_Columns(),
 		new Epicformbuilder_Migrations_20261108150000_Add_Action_Log_Table(),
+		new Epicformbuilder_Migrations_20261112120000_Add_Availability_Columns(),
 	];
 
 	return $migrations;
@@ -142,6 +143,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-e
 require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20260909091500-add-anonymized-utc-column.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261108120000-add-spam-columns.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261108150000-add-action-log-table.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261112120000-add-availability-columns.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-epicformbuilder-cron.php';
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -152,7 +154,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 /**
  * Current plugin version.
  */
-define( 'EPICFORMS_VERSION', '1.2.1' );
+define( 'EPICFORMS_VERSION', '1.3.0' );
 define( 'EPICFORMS_URL', plugin_dir_url( __FILE__ ) );
 define( 'EPICFORMS_PATH', plugin_dir_path( __FILE__ ) );
 

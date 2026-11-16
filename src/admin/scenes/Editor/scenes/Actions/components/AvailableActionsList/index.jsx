@@ -20,8 +20,9 @@ import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 
 // Core "email" tiles, as an ordered list rather than one-by-one JSX, so an
 // add-on tile can be interleaved without special-casing the markup. The
-// Confirmation email is stored as `Autoresponder`, its name as an add-on.
-const EMAIL_CORE = [ { name: 'Notification' }, { name: 'Autoresponder', label: 'Confirmation email' } ]
+// Confirmation email is stored as `Autoresponder`, its name as an add-on;
+// its tile says just "Confirmation" to fit.
+const EMAIL_CORE = [ { name: 'Notification' }, { name: 'Autoresponder', label: 'Confirmation' } ]
 // Core "other" tiles; an add-on's tiles for the section follow.
 const OTHER_CORE = [ { name: 'Redirect', twinSize: true } ]
 

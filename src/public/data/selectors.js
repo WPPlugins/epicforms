@@ -21,6 +21,11 @@ export const getSuccessMessageSelector = id => store => store.messages?.[id]
    mismatched submission token. */
 export const getSendErrorStatusSelector = store => store.errorStatus
 
+/* The WP_Error code and data of the current rejection, e.g.
+   `epicforms_form_unavailable` with the `closed` reason. */
+export const getSendErrorCodeSelector = store => store.errorCode
+export const getSendErrorDataSelector = store => store.errorData
+
 export const getActionMessagesSelector = store =>
     store.form.actions.reduce(
         (acc, action) => {

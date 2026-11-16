@@ -160,6 +160,33 @@ class Epicformbuilder_Services_Pending_Values {
 	}
 
 	/**
+	 * Recorded items as `epicforms_pending_values_released` hands them to
+	 * listeners.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $pending field_id => item_key => [ 'value', 'meta' ], as get() returns it.
+	 *
+	 * @return array Each [ 'field_id', 'item_key', 'value', 'meta' ].
+	 */
+	public static function items( array $pending ): array {
+		$items = [];
+
+		foreach ( $pending as $field_id => $rows ) {
+			foreach ( (array) $rows as $item_key => $row ) {
+				$items[] = [
+					'field_id' => (string) $field_id,
+					'item_key' => (string) $item_key,
+					'value'    => $row['value'] ?? [],
+					'meta'     => $row['meta'] ?? [],
+				];
+			}
+		}
+
+		return $items;
+	}
+
+	/**
 	 * Returns every recorded item for a submission and deletes the rows.
 	 *
 	 * @since 1.0.0

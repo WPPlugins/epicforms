@@ -10,6 +10,7 @@ require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models
 require_once __DIR__ . '/class-epicformbuilder-services-tags.php';
 require_once __DIR__ . '/class-epicformbuilder-services-logger.php';
 require_once __DIR__ . '/class-epicformbuilder-services-email-sender.php';
+require_once __DIR__ . '/class-epicformbuilder-services-email-layout.php';
 require_once __DIR__ . '/class-epicformbuilder-services-action-log.php';
 
 /**
@@ -124,12 +125,8 @@ class Epicformbuilder_Services_Confirmation_Email {
 			return include __DIR__ . '/../views/html/emails/confirmation.php';
 		} )( $content );
 
-		$message = ( function ( string $content ) {
-			// Sent to the visitor, not the site owner: no "delivered by" footer.
-			$show_footer = false;
-
-			return include __DIR__ . '/../views/html/emails/layout.php';
-		} )( $content );
+		// Sent to the visitor, not the site owner: no "delivered by" footer.
+		$message = Epicformbuilder_Services_Email_Layout::render( $content, false );
 
 		$headers = [ 'Content-Type: text/html; charset=UTF-8' ];
 

@@ -82,6 +82,20 @@ class Epicformbuilder_Admin {
 	}
 
 	/**
+	 * The menu icon (assets/menu-icon.svg) as a data URI. WordPress draws a
+	 * data URI icon as a background and paints it in the admin colour scheme's
+	 * icon colours, like its own icons; an image URL would be drawn as a dimmed
+	 * <img>, lower than the others.
+	 */
+	const MENU_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMC4zMzMgMC4zMzMgMjAgMjAiPjxkZWZzPjxjbGlwUGF0aCBpZD0iYyI+PHBhdGggZD0iTTcuMjQzIDMuMDI5aDYuMTgxYzEuNDY1IDAgMS45OTcuMTUzIDIuNTMyLjQzOS41MzYuMjg3Ljk1Ni43MDcgMS4yNDMgMS4yNDMuMjg2LjUzNS40MzkgMS4wNjcuNDM5IDIuNTMydjYuMTgxYzAgMS40NjUtLjE1MyAxLjk5Ny0uNDM5IDIuNTMyYTIuOTggMi45OCAwIDAgMS0xLjI0MyAxLjI0M2MtLjUzNS4yODYtMS4wNjcuNDM5LTIuNTMyLjQzOUg3LjI0M2MtMS40NjUgMC0xLjk5Ny0uMTUzLTIuNTMyLS40MzlhMi45OCAyLjk4IDAgMCAxLTEuMjQzLTEuMjQzYy0uMjg2LS41MzUtLjQzOS0xLjA2Ny0uNDM5LTIuNTMyVjcuMjQzYzAtMS40NjUuMTUzLTEuOTk3LjQzOS0yLjUzMi4yODctLjUzNi43MDctLjk1NiAxLjI0My0xLjI0My41MzUtLjI4NiAxLjA2Ny0uNDM5IDIuNTMyLS40MzlaIi8+PC9jbGlwUGF0aD48L2RlZnM+PHBhdGggY2xpcC1wYXRoPSJ1cmwoI2MpIiB0cmFuc2Zvcm09InJvdGF0ZSgtNDUgMTAuMzMzIDEwLjMzMykiIGZpbGw9IiNmZmYiIGQ9Ik00LjUzNiAzLjA4N2gxMS41OTRjLjggMCAxLjQ1LjY0OSAxLjQ1IDEuNDQ5djEuMzUzYzAgLjA1My0uMDQ0LjA5Ny0uMDk3LjA5N0g2LjA4MmEuMDk3LjA5NyAwIDAgMC0uMDk2LjA5NnYxMS40MDFjMCAuMDUzLS4wNDQuMDk3LS4wOTcuMDk3SDQuNTM2Yy0uOCAwLTEuNDQ5LS42NDktMS40NDktMS40NVY0LjUzNmMwLS44LjY0OS0xLjQ0OSAxLjQ0OS0xLjQ0OVptNC4zNDggOC41OTlWOC45ODFjMC0uMDUzLjA0My0uMDk3LjA5Ny0uMDk3aDguNTAyYy4wNTMgMCAuMDk3LjA0NC4wOTcuMDk3djIuNzA1YS4wOTcuMDk3IDAgMCAxLS4wOTcuMDk3SDguOTgxYS4wOTcuMDk3IDAgMCAxLS4wOTctLjA5N1ptMCA1Ljc5N3YtMi43MDVjMC0uMDUzLjA0My0uMDk3LjA5Ny0uMDk3aDguNTAyYy4wNTMgMCAuMDk3LjA0NC4wOTcuMDk3djEuMzUzYzAgLjgtLjY0OSAxLjQ1LTEuNDUgMS40NUg4Ljk4MWEuMDk3LjA5NyAwIDAgMS0uMDk3LS4wOThaIi8+PC9zdmc+';
+
+	/**
+	 * Where the menu sits: just above Appearance, where form plugins such as
+	 * WPForms (58.9) go.
+	 */
+	const MENU_POSITION = '58.8';
+
+	/**
 	 * Adds Epic Forms Builder WordPress admin menu items
 	 * @return void
 	 */
@@ -92,7 +106,8 @@ class Epicformbuilder_Admin {
 			'manage_options',
 			'epicforms',
 			[ $this, 'render' ],
-			EPICFORMS_URL . 'assets/logo-20.svg'
+			self::MENU_ICON,
+			self::MENU_POSITION
 		);
 	}
 

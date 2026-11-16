@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react'
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Country as Countries } from 'country-state-city'
 
 import LogoSVG from '../../images/logo-red-28.svg?react'
-import { FAILED, IN_PROGRESS, MIN_PROCESSING_MESSAGE_MS, SUCCEEDED, resetSend, dismissResult, send, getSendErrorStatusSelector } from '@epicformbuilder/public/data'
+import { FAILED, IN_PROGRESS, MIN_PROCESSING_MESSAGE_MS, SUCCEEDED, resetSend, dismissResult, send, getSendErrorStatusSelector, getSendErrorMessageSelector, getSendErrorCodeSelector, getSendErrorDataSelector } from '@epicformbuilder/public/data'
+import { closedFromError, resolveRefresh, toClosed } from '../../data/closed'
+import Closed from '../Closed'
+import { closedBeforeResubmit } from './closedBeforeResubmit'
 
 /* How long the success / failure message stays on screen before it clears
    itself. The message is non-blocking — starting another submission clears it
@@ -21,12 +24,17 @@ import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import { buildFormContext } from './formContext'
 import { runBeforeSubmit } from './runBeforeSubmit'
 import { runAfterSuccess } from './runAfterSuccess'
+import { notifySent } from './notifySent'
 import { conversionTracker } from './tracking'
 import { stepCount, isLastStep, pinnedParts, firstErrorLocation } from './steps'
 import { stripHidden, useHidden } from './hidden'
+import { mergeStartingState } from './startingState'
+import { useFormObserver } from './observe'
+import { resetAfterSend } from './resetAfterSend'
 import { Honeypot, honeypotEnabled, honeypotHeaders } from './honeypot'
 import { coreCaptcha, createCaptcha, runCaptcha } from './captcha'
 import CaptchaWidget from './captcha/Widget'
+import { AboveForm, BelowForm, BesideSubmit as BesideSubmitSlot } from './AddonSlots'
 
 const NONE = new Set()
 
@@ -90,7 +98,15 @@ function MadeBy() {
   )
 }
 
-export default function Form ({ form, submissionToken: initialSubmissionToken }) {
+/**
+ * @param startingStates What add-ons asked the form to open with (PublicPart.startingState), already awaited.
+ * @param preview        True in the block editor and the Elementor editor; add-ons hear it (onFormChange, slots).
+ */
+export default function Form ({ form, submissionToken: initialSubmissionToken, startingStates = [], preview = false }) {
+
+  /* The answers and step the form opens with: its defaults with the add-ons'
+     starting answers laid over them. Read once, when the form mounts. */
+  const [start] = useState(() => mergeStartingState(getFormDefaults(form), form, startingStates))
 
   /* The bot-lock screen an add-on's beforeSubmit may show (PublicPart
      contract). Core's own captchas never show it: suspected spam is filed in
@@ -99,7 +115,30 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
   const dispatch = useDispatch()
   const sendStatus = useSelector(store => store.sending)
   const sendErrorStatus = useSelector(getSendErrorStatusSelector)
-  const [step, setStep] = useState(0)
+  const sendErrorMessage = useSelector(getSendErrorMessageSelector)
+  const sendErrorCode = useSelector(getSendErrorCodeSelector)
+  const sendErrorData = useSelector(getSendErrorDataSelector)
+  /* Set when the server refuses a submission because the form closed (or hit
+     a limit) since the page loaded: the form is then replaced by the message. */
+  const [closed, setClosed] = useState(null)
+  /* The closed reason a background refetch found right after a successful
+     submit (that submission may have taken the last spot). The thank-you stays
+     as it is; the message replaces the form once it would show again. */
+  const closedAfterSuccess = useRef(null)
+  /* Lets a field (a payment the server refused as closed or full) replace the
+     form with the same message, through useFormContext().closeForm. */
+  const closeForm = useCallback((value) => {
+    const next = toClosed(value)
+    if (!next) return false
+    setClosed(next)
+    return true
+  }, [])
+  /* What an add-on put in place of the form through useFormContext().showPanel.
+     The form stays mounted underneath (hidden), so answers and field state
+     survive, unlike `closed`. */
+  const [panel, setPanel] = useState(null)
+  const showPanel = useCallback(node => setPanel(node ?? null), [])
+  const [step, setStep] = useState(start.step)
   const plugins = usePlugins()
   const count = stepCount( form )
   const { headers, footers } = useMemo( () => pinnedParts( form, name => plugins.getPlugin( name ) ), [] )
@@ -107,6 +146,18 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
      create. Held here (not in Redux) because it is spent on use: once a
      submission succeeds, the next one needs a fresh token for the same form. */
   const [submissionToken, setSubmissionToken] = useState(initialSubmissionToken)
+  const tokenRef = useRef(submissionToken)
+  tokenRef.current = submissionToken
+
+  /* Refetches the form for a fresh submission token. A closed form sends none,
+     so the old token stays rather than being blanked (see resolveRefresh).
+     Resolves to what to show: `closed` is the reason when the form closed. */
+  const refreshSubmission = after => fetchForm(form.id).then(result => {
+    const next = resolveRefresh(result, tokenRef.current, after)
+    setSubmissionToken(next.token)
+    if (next.showClosed) setClosed(next.closed)
+    return next
+  })
 
   /* Holds the pending "hide the message" timer so a new submission (or unmount)
      can cancel it before it clears a message that is no longer the one it was
@@ -144,7 +195,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     mode: 'all',
     reValidateMode: 'onChange',
     shouldFocusError: true,
-    defaultValues: getFormDefaults( form )
+    defaultValues: start.values
   })
 
   /* Add-ons (e.g. conditional rules) can hide fields and actions for the
@@ -153,6 +204,11 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
      add-on don't watch their values at all. */
   const hidingParts = useMemo( () => PluginsLoader.publicParts().filter( ( [ , part ] ) => 'function' === typeof part?.hidden ), [] )
   const hidden = useHidden( form, reactHookForm, hidingParts )
+
+  /* Add-ons can follow the answers and the step (PublicPart.onFormChange).
+     Forms with no such add-on don't watch their values for it. */
+  const observingParts = useMemo( () => PluginsLoader.publicParts().filter( ( [ , part ] ) => 'function' === typeof part?.onFormChange ), [] )
+  const { silently, hold: holdChanges, release: releaseChanges } = useFormObserver( form, reactHookForm, observingParts, step, submissionToken, preview )
   /* What was hidden when the visitor submitted: decides which client-run
      actions (messages, redirects) apply to this submission. */
   const [submittedHidden, setSubmittedHidden] = useState(NONE)
@@ -169,6 +225,11 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     if ([SUCCEEDED, IN_PROGRESS].includes(sendStatus)) return;
     // ...or while it waits for the visitor to complete the captcha.
     if (captchaRunning.current) return;
+
+    // The form was found closed or full right after the last success and the
+    // thank-you is still showing: say so now rather than send and be refused.
+    const closedNow = closedBeforeResubmit( closedAfterSuccess.current )
+    if ( closedNow ) { setClosed( closedNow ); return }
 
     // A new submission is starting; cancel any pending message-dismiss timer so
     // it cannot later clear this new submission's own message.
@@ -202,6 +263,10 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     // Main API submission
     try {
       await dispatch(send(form.id, submissionToken, prepared, processingFloorMs, honeypotHeaders(honeypot.current)));
+      /* Sent: from here until just after the reset, the form's changes are
+         core's own (the File field empties itself as soon as react-hook-form
+         marks the submit successful), not the visitor's. */
+      holdChanges()
       return true;
     } catch (err) {
       // Re-throw to let RHF know submission failed
@@ -216,7 +281,28 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
    */
   useEffect(() => {
     switch (sendStatus) {
-      case FAILED:
+      case FAILED: {
+        const refusal = closedFromError({ code: sendErrorCode, data: sendErrorData })
+        if (refusal) {
+          setClosed(refusal)
+          break
+        }
+
+        /* A guest's email is missing or invalid on a form limited per person:
+           show the server's text as that field's own error, like a rule the
+           browser checked, instead of a general failure message. */
+        const emailField = 'epicforms_person_email_required' === sendErrorCode ? sendErrorData?.field : null
+        const at = emailField ? firstErrorLocation(form, { [emailField]: true }) : null
+        if (at) {
+          reactHookForm.setError(at.id, { type: 'server', message: sendErrorMessage }, { shouldFocus: false })
+          dispatch(dismissResult())
+          if (at.step !== step) {
+            setStep(at.step)
+          }
+          setTimeout(() => reactHookForm.setFocus(at.id), 0)
+          break
+        }
+
         /* The server's rejection message is already surfaced to the visitor
            by FailureMessage (see getSendErrorMessageSelector). A 401 means
            the signed submission token expired or no longer matches this
@@ -243,8 +329,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
             .some(value => Array.isArray(value) && value.length > 0)
 
           if (!hasUploadedValue) {
-            fetchForm(form.id)
-              .then(({ submission }) => setSubmissionToken(submission))
+            refreshSubmission('unauthorized')
               .catch(() => {
                 // Best-effort refresh: if it fails too, the next manual retry
                 // will surface the same expiry error again.
@@ -252,40 +337,53 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
           }
         }
         break;
+      }
 
       case SUCCEEDED:
+        /* Usually reached before the submit handler goes on, so hold the
+           add-ons' reports here too (see holdChanges above). */
+        holdChanges()
         try {
+          /* Once per send, whatever the form's actions are: first, so every
+             add-on hears it before an action leaves the page. */
+          notifySent( PluginsLoader.publicParts(), form, { submissionToken: sent.current.token, preview } )
+
           /* Before any Redirect, which waits for it (bounded). The browser
              can't know the server's spam verdict, so this fires for every
              submission the server accepted. */
           const tracked = track(sent.current.token, form, formElement.current, sent.current.values, plugins)
           const handled = runAfterSuccess(form, plugins, submittedHidden, { tracked })
 
-          if (!handled) {
+          if (handled) {
+            releaseChanges()
+          } else {
             /* A spent token can't be reused, so the next submission needs its
                own: re-fetch the form to get a fresh one. */
-            fetchForm(form.id)
-              .then(({ submission }) => {
-                setSubmissionToken(submission)
-              })
-              .then(() => {
+            refreshSubmission('success')
+              .then(next => {
+                closedAfterSuccess.current = next.closed
                 dispatch(resetSend())
               })
               .then(() => {
                 /* Does reset all the standard input fields, however some complex fields
                 (React-Select, Quill, a canvas-based drawing input, etc.) need more than
                 that, so each complex field holds its own reset logic inside itself */
-                reactHookForm.reset(undefined, { keepIsSubmitSuccessful: true })
+                resetAfterSend(formElement.current, reactHookForm, getFormDefaults(form), silently)
                 setStep(0)
               })
+              .finally(releaseChanges)
               .then(() => {
                 /* Give the visitor time to read the thank-you, then clear it so
                    the form returns to a clean state without a page reload. */
-                dismissTimer.current = setTimeout(() => dispatch(dismissResult()), SUCCESS_MESSAGE_TTL_MS)
+                dismissTimer.current = setTimeout(() => {
+                  dispatch(dismissResult())
+                  if (closedAfterSuccess.current) setClosed(closedAfterSuccess.current)
+                }, SUCCESS_MESSAGE_TTL_MS)
               })
           }
 
         } catch (error) {
+          releaseChanges()
           console.log(`Post-submission hook error: ${ error.message }`, error)
         }
         break;
@@ -350,7 +448,14 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
     return <FormComponent key={ item.id } { ...item }/>
   }), [submittedHidden])
 
-  const formContext = buildFormContext( reactHookForm, submitHandler, form.id, submissionToken, { step, setStep, stepCount: count }, hidden )
+  /* PublicPart.BesideSubmit for fields that draw their own Submit-like row. */
+  const BesideSubmit = useMemo( () => () => <BesideSubmitSlot form={ form } preview={ preview }/>, [] )
+
+  const formContext = buildFormContext( reactHookForm, submitHandler, form.id, submissionToken, { step, setStep, stepCount: count }, hidden, closeForm, BesideSubmit, showPanel )
+
+  if (closed) {
+    return <Closed closed={closed} />
+  }
 
   return (
     <>
@@ -363,10 +468,15 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
       }
 
       <FormProvider { ...formContext }>
+        <AboveForm form={ form } preview={ preview }/>
+
+        { panel }
+
         <form
           ref={ formElement }
           action="#"
           method="POST"
+          style={ panel ? { display: 'none' } : undefined }
           onSubmit={ e => isLastStep( step, count )
             ? reactHookForm.handleSubmit( submitHandler, onInvalid )( e )
             : e.preventDefault() }
@@ -391,6 +501,8 @@ export default function Form ({ form, submissionToken: initialSubmissionToken })
             { notices }
           </div>
         </form>
+
+        <BelowForm form={ form } preview={ preview }/>
       </FormProvider>
 
       <MadeBy />
