@@ -28,6 +28,7 @@ require_once __DIR__ . '/../class-epicformbuilder-model.php';
  * @property ?int                             user_id
  * @property ?string                          email
  * @property ?DateTimeInterface               over_limit_utc
+ * @property ?DateTimeInterface               anonymized_utc
  */
 class Epicformbuilder_Models_Submission implements Epicformbuilder_Model {
 
@@ -165,6 +166,28 @@ class Epicformbuilder_Models_Submission implements Epicformbuilder_Model {
 	 * @var DateTimeInterface|null
 	 */
 	public ?DateTimeInterface $over_limit_utc = null;
+
+	/**
+	 * When a privacy erasure replaced this entry's answers, or null. Read from
+	 * the `anonymized_utc` column; stays null on a site that hasn't run the
+	 * migration adding it.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @var DateTimeInterface|null
+	 */
+	public ?DateTimeInterface $anonymized_utc = null;
+
+	/**
+	 * Whether a privacy erasure anonymized this entry.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return bool
+	 */
+	public function is_anonymized(): bool {
+		return null !== $this->anonymized_utc;
+	}
 
 	/**
 	 * Whether the submission is in the spam folder.

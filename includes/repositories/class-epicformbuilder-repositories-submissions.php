@@ -256,6 +256,35 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	}
 
 	/**
+	 * Extra SELECT column for when the entry was anonymized, or nothing on
+	 * the old schema (where nothing can have been anonymized).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return string
+	 */
+	private static function anonymized_select(): string {
+		return self::anonymized_column_exists() ? ', rsp.anonymized_utc AS response_anonymized_utc' : '';
+	}
+
+	/**
+	 * Copies the anonymized stamp of a row onto its submission model.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Epicformbuilder_Models_Submission $submission Submission built from the row.
+	 * @param array                             $row        Row selected with anonymized_select().
+	 *
+	 * @return Epicformbuilder_Models_Submission
+	 * @throws Exception If a stored date cannot be parsed.
+	 */
+	private static function hydrate_anonymized( Epicformbuilder_Models_Submission $submission, array $row ): Epicformbuilder_Models_Submission {
+		$submission->anonymized_utc = empty( $row['response_anonymized_utc'] ) ? null : new DateTime( $row['response_anonymized_utc'], new DateTimeZone( 'UTC' ) );
+
+		return $submission;
+	}
+
+	/**
 	 * Extra SELECT columns for the spam state, or nothing on the old schema.
 	 *
 	 * @return string
@@ -310,7 +339,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$table_submissions = $wpdb->prefix . self::$table;
 		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$spam              = self::spam_select() . self::limit_select();
+		$spam              = self::spam_select() . self::limit_select() . self::anonymized_select();
 
 		// Spam entries are included: the entry page shows them, and the
 		// create handler's replay guard must see them too.
@@ -359,6 +388,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 			self::hydrate_spam( $submission, $data );
 			self::hydrate_limits( $submission, $data );
+			self::hydrate_anonymized( $submission, $data );
 
 			$form = $this->form_factory->form(
 				$data['form_uid'],
@@ -456,7 +486,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		// No spam predicate: a spam entry is still stored personal data, so
 		// privacy exports and erasures must find it.
-		$spam = self::spam_select() . self::limit_select();
+		$spam = self::spam_select() . self::limit_select() . self::anonymized_select();
 
 		// An entry also belongs to the person whose account sent it, whether
 		// or not the form asked for an email address (since 1.3.0). One OR in
@@ -543,6 +573,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 			self::hydrate_spam( $submission, $row );
 			self::hydrate_limits( $submission, $row );
+			self::hydrate_anonymized( $submission, $row );
 
 			if ( null === $row['form_json'] ) {
 				// The revision is gone. Hand it back with a No_Form so the
@@ -707,7 +738,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$table       = $wpdb->prefix . self::$table;
 		$table_forms = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$columns     = self::spam_select() . self::limit_select();
+		$columns     = self::spam_select() . self::limit_select() . self::anonymized_select();
 
 		$where = 'rsp.is_deleted = 0';
 		$args  = [];
@@ -762,6 +793,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 			self::hydrate_spam( $submission, $data );
 			self::hydrate_limits( $submission, $data );
+			self::hydrate_anonymized( $submission, $data );
 
 			$form = $this->form_factory->form(
 				$data['form_uid'],
@@ -802,7 +834,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$batch    = 500;
 		$cursor   = null;
 		$inbox    = self::inbox_predicate(); // Exports never include spam.
-		$limits   = self::limit_select();
+		$limits   = self::limit_select() . self::anonymized_select();
 
 		// Read in keyset-paginated batches, newest first, so a large export
 		// never holds every row in memory. The (created_utc, uid) cursor stays
@@ -873,6 +905,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				);
 
 				self::hydrate_limits( $submission, $row );
+				self::hydrate_anonymized( $submission, $row );
 
 				yield array_reduce(
 					$form->json->steps,

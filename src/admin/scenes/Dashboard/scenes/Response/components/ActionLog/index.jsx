@@ -58,7 +58,7 @@ export default function ActionLog ({ uid, log, onChange = () => {} }) {
                 <span style={{ color: '#64748b' }}> · { when( row.utc ) }</span>
                 { row.attempts > 1 ? <span style={{ color: '#64748b' }}> · { row.attempts } attempts</span> : null }
               </div>
-              { 'failed' === row.status && row.reason &&
+              { row.reason &&
                 <div className="response__action-reason" style={{ color: '#334155', maxWidth: 560 }}>{ row.reason }</div> }
               { notices[ row.actionId ] &&
                 <div role="status" style={{ color: '#334155' }}>{ notices[ row.actionId ] }</div> }

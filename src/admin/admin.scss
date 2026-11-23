@@ -4570,6 +4570,10 @@
         background-color: #e79c05;
     }
 
+    .exported__alert_info {
+        background-color: #2563eb; // White text on it: 5.2:1 (WCAG AA).
+    }
+
     .exported__alert .show {
     }
 

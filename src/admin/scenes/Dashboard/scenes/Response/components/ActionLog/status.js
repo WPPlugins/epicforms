@@ -5,6 +5,7 @@
  */
 
 const SKIPPED = {
+  skipped: 'Not sent',
   skipped_condition: 'Not sent: condition not met',
   skipped_spam: 'Not sent: marked as spam',
   skipped_no_recipient: 'Not sent: no email address was given',
@@ -34,7 +35,10 @@ export function heading ( rows ) {
   return ( rows || [] ).every( row => row.email ) ? 'Emails' : 'Emails and other actions'
 }
 
-/** What the owner is told after a resend, from the row it returned. */
+/**
+ * What the owner is told after a resend, from the row it returned. A row's
+ * reason already shows under it, so the notice never repeats it.
+ */
 export function resendNotice ( row ) {
   if ( ! row ) return ''
   if ( 'sent' === row.status ) return row.email ? 'Sent to your mail server again.' : 'Sent again.'

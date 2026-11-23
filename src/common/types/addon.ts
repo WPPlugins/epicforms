@@ -29,6 +29,7 @@ export interface EditorPart {
   maxPerForm?: number
   exclusiveGroup?: string               // at most one component per group per form
   validate?: ( form: unknown ) => string | null   // non-null blocks Publish with that message
+  warn?: ( form: unknown ) => string[] | string | null   // advice shown above the editor; never blocks Publish. Core 1.4.0+.
   pinned?: boolean                      // added to form.pinned (outside the step grid), not to the current step
   Header?: ComponentType<PinnedHeaderProps>   // a pinned part's bar above the editor canvas
   Footer?: ComponentType<PinnedHeaderProps>   // a pinned part's bar below the editor canvas
@@ -198,6 +199,7 @@ export interface FormSettingsSection {
   title: string
   Component: ComponentType<FormSettingsProps>
   validate?: ( form: any ) => string | null   // non-null blocks Publish with that message
+  warn?: ( form: any ) => string[] | string | null   // advice shown above the editor; never blocks Publish. Core 1.4.0+.
 }
 
 // Props core hands a field badge: a small marker drawn at a canvas field's

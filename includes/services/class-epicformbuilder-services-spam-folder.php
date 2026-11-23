@@ -24,9 +24,11 @@ require_once __DIR__ . '/../privacy/class-epicformbuilder-privacy-classifier.php
  * - Mark as spam moves an inbox entry to the folder (reason `manual`),
  *   except an entry holding a payment.
  * - Removal (Delete, Delete all spam, the retention purge) deletes the row
- *   for good after asking add-ons to delete the entry's uploaded files. If a
- *   file can't be deleted the row stays, because it is the only record of
- *   where the file is, unless the owner deletes it anyway.
+ *   for good after asking add-ons to delete the entry's uploaded files, then
+ *   fires `epicforms_submission_deleted`. If a file can't be deleted the row
+ *   stays, because it is the only record of where the file is, unless the
+ *   owner deletes it anyway.
+ * - Not spam also fires `epicforms_submission_marked_not_spam`.
  *
  * @since 1.2.0
  *
@@ -149,6 +151,8 @@ class Epicformbuilder_Services_Spam_Folder {
 		$submission->spam_reason         = null;
 		$submission->spam_files_kept_utc = null;
 
+		self::announce_not_spam( $submission, $found['form'], $reason );
+
 		if ( Epicformbuilder_Services_Spam_Verdict::REASON_MANUAL === $reason ) {
 			// It was an inbox entry once, so after_create already fired for it.
 			return [
@@ -233,8 +237,14 @@ class Epicformbuilder_Services_Spam_Folder {
 			);
 		}
 
+		$removed = self::submissions()->remove( $uid );
+
+		if ( $removed ) {
+			self::announce_deleted( $submission, $found['form'] );
+		}
+
 		return [
-			'removed' => self::submissions()->remove( $uid ),
+			'removed' => $removed,
 			'kept'    => $kept,
 		];
 	}
@@ -377,6 +387,87 @@ class Epicformbuilder_Services_Spam_Folder {
 			Epicformbuilder_Services_Logger::log(
 				sprintf(
 					'epicforms_submission_marked_spam failed for submission %1$s: %2$s in %3$s:%4$d',
+					$submission->uid,
+					$e->getMessage(),
+					$e->getFile(),
+					$e->getLine()
+				),
+				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			);
+		}
+	}
+
+	/**
+	 * Fires the action for an entry that left the spam folder for the inbox.
+	 * A listener failing never undoes the move.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Epicformbuilder_Models_Submission $submission      The submission, its spam fields already cleared.
+	 * @param Epicformbuilder_Models_Form       $form            The form at the submission's revision.
+	 * @param string                            $previous_reason Why it was spam.
+	 *
+	 * @return void
+	 */
+	public static function announce_not_spam( $submission, $form, string $previous_reason ): void {
+		try {
+			/**
+			 * Fires once when a submission moves out of the spam folder into
+			 * the inbox (the owner chose Not spam). It fires for every entry,
+			 * also one the owner had put in the folder by hand, where
+			 * `epicforms_submission_after_create` does not fire again.
+			 *
+			 * @since 1.4.0
+			 *
+			 * @param Epicformbuilder_Models_Submission $submission      The submission, its spam fields cleared.
+			 * @param Epicformbuilder_Models_Form       $form            The form at the submission's revision, or a No_Form.
+			 * @param string                            $previous_reason `honeypot`, `too_fast`, `manual`, or an add-on's reason.
+			 */
+			do_action( 'epicforms_submission_marked_not_spam', $submission, $form, $previous_reason );
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log(
+				sprintf(
+					'epicforms_submission_marked_not_spam failed for submission %1$s: %2$s in %3$s:%4$d',
+					$submission->uid,
+					$e->getMessage(),
+					$e->getFile(),
+					$e->getLine()
+				),
+				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			);
+		}
+	}
+
+	/**
+	 * Fires the action for an entry that was just deleted (soft or for good).
+	 * A listener failing never undoes the delete.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Epicformbuilder_Models_Submission $submission The submission, as loaded before the delete.
+	 * @param Epicformbuilder_Models_Form       $form       The form at the submission's revision.
+	 *
+	 * @return void
+	 */
+	public static function announce_deleted( $submission, $form ): void {
+		try {
+			/**
+			 * Fires once after a submission was deleted: an inbox entry moved
+			 * to the trash, or a spam entry deleted for good (Delete, Delete
+			 * all spam, the retention purge). It does not fire when the delete
+			 * failed, or when a spam entry is kept because its files could not
+			 * be removed.
+			 *
+			 * @since 1.4.0
+			 *
+			 * @param Epicformbuilder_Models_Submission $submission The submission, as loaded before the delete.
+			 * @param Epicformbuilder_Models_Form       $form       The form at the submission's revision, or a No_Form.
+			 */
+			do_action( 'epicforms_submission_deleted', $submission, $form );
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log(
+				sprintf(
+					'epicforms_submission_deleted failed for submission %1$s: %2$s in %3$s:%4$d',
 					$submission->uid,
 					$e->getMessage(),
 					$e->getFile(),

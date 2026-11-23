@@ -24,7 +24,10 @@ require_once __DIR__ . '/class-epicformbuilder-services-logger.php';
  * to the mail server (`sent`), `failed` with a plain-language reason, or not
  * sent because a condition skipped it (`skipped_condition`), the
  * submission went to spam (`skipped_spam`) or the visitor left the
- * optional Email field it goes to empty (`skipped_no_recipient`). Add-on actions (webhooks,
+ * optional Email field it goes to empty (`skipped_no_recipient`). An add-on
+ * that decides not to send, for a reason that is nobody's mistake, records
+ * `skipped` with that reason (since 1.4.0). Any row may carry a reason,
+ * a short note on a `sent` one. Add-on actions (webhooks,
  * messaging alerts) report into the same log through the
  * `epicforms_action_result` action and register a channel through the
  * `epicforms_action_channels` filter, which makes their rows resendable.
@@ -69,6 +72,14 @@ class Epicformbuilder_Services_Action_Log {
 	public const STATUS_SKIPPED_NO_RECIPIENT = 'skipped_no_recipient';
 
 	/**
+	 * Not sent because an add-on decided not to, for a reason that is
+	 * nobody's mistake. The row's reason says why. Raises no alert.
+	 *
+	 * @since 1.4.0
+	 */
+	public const STATUS_SKIPPED = 'skipped';
+
+	/**
 	 * Every status a row can have.
 	 *
 	 * @var string[]
@@ -79,6 +90,7 @@ class Epicformbuilder_Services_Action_Log {
 		self::STATUS_SKIPPED_CONDITION,
 		self::STATUS_SKIPPED_SPAM,
 		self::STATUS_SKIPPED_NO_RECIPIENT,
+		self::STATUS_SKIPPED,
 	];
 
 	/**
@@ -97,7 +109,7 @@ class Epicformbuilder_Services_Action_Log {
 	 * @param Epicformbuilder_Models_Submission $submission The submission.
 	 * @param object                            $action     The form action (needs `id` and `component`).
 	 * @param string                            $status     One of the STATUS_* constants.
-	 * @param string                            $reason     Why it failed, in plain language. Scrubbed here.
+	 * @param string                            $reason     Why it failed or was skipped, or a note on a sent one, in plain language. Scrubbed here.
 	 *
 	 * @return bool Whether a row was written.
 	 */
@@ -147,8 +159,8 @@ class Epicformbuilder_Services_Action_Log {
 	 *
 	 * @param Epicformbuilder_Models_Submission $submission The submission.
 	 * @param object                            $action     The form action.
-	 * @param string                            $status     `sent`, `failed`, `skipped_condition` or `skipped_spam`.
-	 * @param string                            $reason     Why it failed, in plain language. No secrets.
+	 * @param string                            $status     `sent`, `failed`, `skipped`, `skipped_condition` or `skipped_spam`.
+	 * @param string                            $reason     Why it failed or was skipped, or a note on a sent one, in plain language. No secrets.
 	 *
 	 * @return void
 	 */

@@ -20,6 +20,8 @@ export type ConfigurationWatchContextType = {
     hasWrongNotificationEmails: boolean
     /** Messages from the form-level checks and core and add-on component `validate()`; non-empty blocks Publish and Preview. */
     addonErrors:                string[]
+    /** Advice from component and add-on form settings `warn()`; shown in the header, never blocks Publish or Preview. */
+    addonWarnings:              string[]
 }
 
 type ConfigurationWatchContextProviderProps = {
@@ -78,6 +80,27 @@ export const getAddonErrors = ( form: EditorForm ): string[] =>
         ].filter( Boolean ) as string[]
     ) ]
 
+/** Runs one `warn()`, normalizing its string, array or null to a list; a throw becomes a message instead of blanking the editor. */
+const runWarn = ( label: string, warn: ( form: any ) => string[] | string | null | undefined, form: EditorForm ): string[] => {
+    try {
+        const result = warn( form )
+        return ( Array.isArray( result ) ? result : [ result ] ).filter( ( m ): m is string => 'string' === typeof m && '' !== m )
+    } catch ( error ) {
+        console.error( `EpicForms: warning check for "${ label }" failed`, error )
+        return [ `"${ label }" could not be checked. Check the add-on is up to date.` ]
+    }
+}
+
+/** Advice that never blocks: each component's `warn()` against the whole form, then the add-ons' form settings sections'; each message once. */
+export const getAddonWarnings = ( form: EditorForm ): string[] =>
+    [ ...new Set( [
+        ...[ ...form.steps.flatMap( s => s.fields ), ...( form.pinned ?? [] ), ...form.actions ].flatMap( c => {
+            const warn = PluginsLoader.getEditorPart( c.component )?.warn
+            return warn ? runWarn( c.component, warn, form ) : []
+        } ),
+        ...addonFormSettings().flatMap( section => section.warn ? runWarn( section.title, section.warn, form ) : [] ),
+    ] ) ]
+
 const ConfigurationWatchContext = createContext<ConfigurationWatchContextType | null>( null );
 
 const ConfigurationWatchContextProvider = ({ children }: ConfigurationWatchContextProviderProps ) => {
@@ -85,12 +108,14 @@ const ConfigurationWatchContextProvider = ({ children }: ConfigurationWatchConte
     const hasNonUniqueDataTags       = useSelector( getFormHasNonUniqueDataTagsSelector )
     const hasWrongNotificationEmails = useSelector( getFormHasWrongNotificationEmailsSelector )
     const addonErrors                = useMemo( () => getAddonErrors( form ), [ form ] )
+    const addonWarnings              = useMemo( () => getAddonWarnings( form ), [ form ] )
 
     return (
         <ConfigurationWatchContext.Provider value={{
             hasNonUniqueDataTags,
             hasWrongNotificationEmails,
             addonErrors,
+            addonWarnings,
         }}>
             { children }
         </ConfigurationWatchContext.Provider>

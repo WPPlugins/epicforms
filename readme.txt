@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -157,6 +157,12 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.4.0 =
+* Added: an entry's status list shows actions an add-on chose not to send, marked Not sent, with the reason
+* Added: add-ons can show warnings before publishing that don't block it
+* Added: hooks for add-ons when an entry is deleted or marked not spam, and whether it was anonymized
+* Improved: the editor's advice banner is easier to read
 
 = 1.3.0 =
 * Added: share a form on its own page, with a link and a QR code

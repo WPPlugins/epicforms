@@ -58,6 +58,10 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Delete implements Epicfo
 
 			$output = $submissions_repository->delete( $submission );
 
+			if ( $output && $found['submission'] instanceof Epicformbuilder_Models_Submission ) {
+				Epicformbuilder_Services_Spam_Folder::announce_deleted( $found['submission'], $found['form'] );
+			}
+
 			return new WP_REST_Response(
 				[
 					'result'    => $output,
