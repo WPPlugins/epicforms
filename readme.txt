@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,14 +60,18 @@ Epic Forms Pro is a separate, paid plugin. It is available from [epicformbuilder
 
 Epic Forms contacts no external service unless you switch one of the features below on. Each one is used only on the forms where you add it, with your own keys or links. Epic Forms Pro documents the services it uses in its own readme.
 
-**Cloudflare Turnstile**
-Used only on forms with a Turnstile check. The form page loads Turnstile's script and widget from challenges.cloudflare.com, which collects information about the visitor's browser to tell people from bots. When the visitor submits, your site sends the Turnstile token, your secret key and the visitor's IP address to Cloudflare to check it. [Terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/), [Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
+**Spam check: Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3**
+Used only once you choose a service and enter its keys in Settings → Spam protection, and only on forms where you add the Spam check action. The site uses one service at a time:
 
-**hCaptcha**
-Used only on forms with an hCaptcha check. The form page loads hCaptcha's script and checkbox from js.hcaptcha.com and hcaptcha.com, which collect information about the visitor's browser and interaction. When the visitor submits, your site sends the hCaptcha token, your secret and site keys and the visitor's IP address to api.hcaptcha.com to check it. [Terms](https://www.hcaptcha.com/terms), [privacy](https://www.hcaptcha.com/privacy).
+* On a protected form's page, the visitor's browser loads the service's script and runs its check hidden (no checkbox or puzzle is shown), starting when the visitor first clicks, types or taps in the form. The service collects information about the visitor's browser and behaviour to tell people from bots.
+* When the visitor submits, your site sends the token from that check, your secret key and the visitor's IP address to the service to check it (for hCaptcha, also your site key).
+* When you save the keys in Settings → Spam protection, the same script runs once in your own browser in the WordPress admin, and your site sends the resulting token and your secret key (for hCaptcha, also your site key) to the service to check that the keys work. It may also send your secret key with a placeholder token.
 
-**Google reCAPTCHA v3**
-Used only on forms with a reCAPTCHA v3 check. The form page loads Google's reCAPTCHA script from www.google.com, which collects information about the visitor's browser and behaviour to score it. When the visitor submits, your site sends the reCAPTCHA token, your secret key and the visitor's IP address to Google to check it. [Terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy).
+Cloudflare Turnstile: script from challenges.cloudflare.com, checks sent to challenges.cloudflare.com. [Terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/), [Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
+
+hCaptcha: script from js.hcaptcha.com and hcaptcha.com, checks sent to api.hcaptcha.com. Protected forms show a line saying the site is protected by hCaptcha, with links to its terms and privacy policy. [Terms](https://www.hcaptcha.com/terms), [privacy](https://www.hcaptcha.com/privacy).
+
+Google reCAPTCHA v3 (part of Google Cloud Fraud Defense): script from www.google.com, checks sent to www.google.com. Google shows its reCAPTCHA badge on pages with a protected form, and processes the data on your behalf under the Google Cloud terms. [Terms](https://cloud.google.com/terms), [data processing addendum](https://cloud.google.com/terms/data-processing-addendum), [privacy](https://cloud.google.com/terms/cloud-privacy-notice).
 
 **Telegram**
 If a form has a Telegram alert switched on, each new entry (never suspected spam) sends a message through your own Telegram bot, from your site to api.telegram.org: the form's title, the answers you chose for the alert (by default the first five) and a link to the entry in your WordPress admin, with the bot token and chat ID you entered. A "Send test message" button sends a test message the same way. [Terms](https://telegram.org/tos), [privacy](https://telegram.org/privacy).
@@ -157,6 +161,9 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.4.1 =
+* Fixed: a privacy erasure also deletes CSV exports that hold the entry on their first or last day
 
 = 1.4.0 =
 * Added: an entry's status list shows actions an add-on chose not to send, marked Not sent, with the reason

@@ -19,8 +19,8 @@ class Epicformbuilder_Handlers_REST_API_Form_Statistics implements Epicformbuild
 	public static function callback( WP_REST_Request $request ) {
 		try {
 			$form  = $request->get_param( 'form' ) ?? '';
-			$start = DateTime::createFromFormat( 'Y-m-d', $request->get_param( 'start' ), new DateTimeZone( 'UTC' ) );
-			$end   = DateTime::createFromFormat( 'Y-m-d', $request->get_param( 'end' ), new DateTimeZone( 'UTC' ) );
+			$start = DateTime::createFromFormat( '!Y-m-d', $request->get_param( 'start' ), new DateTimeZone( 'UTC' ) );
+			$end   = DateTime::createFromFormat( '!Y-m-d', $request->get_param( 'end' ), new DateTimeZone( 'UTC' ) );
 
 			$statistics_repository = new Epicformbuilder_Repositories_Statistics();
 			$statistics            = $statistics_repository->all(

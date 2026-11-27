@@ -90,6 +90,13 @@ class Epicformbuilder_Services_Export {
 		self::$submission_repository = new Epicformbuilder_Repositories_Submissions( $form_factory, $submission_factory );
 		self::$progress              = $progress ?? static function () {};
 
+		// The file holds whole days (the repositories read first-day 00:00:00
+		// to last-day 23:59:59), so the stored job must say the same: a
+		// privacy erasure finds the files to delete by this range. Callers
+		// may pass any time of day.
+		$start = ( clone $start )->setTime( 0, 0, 0 );
+		$end   = ( clone $end )->setTime( 23, 59, 59 );
+
 		$export = $export_factory->create(
 			Uuid::v4()->toRfc4122(),
 			$form_uid,

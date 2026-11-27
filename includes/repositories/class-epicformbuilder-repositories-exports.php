@@ -194,13 +194,16 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 		$table = $wpdb->prefix . static::$table;
 		$when  = $submitted->format( 'Y-m-d H:i:s' );
 
+		// Whole days: a file covers every entry of its first and last day,
+		// and jobs stored before 1.4.1 carry the clock time the export
+		// started at instead of 00:00:00 / 23:59:59.
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
 			SELECT uid, file
 			FROM {$table}
 			WHERE form_uid = %s
-				AND from_utc <= %s
-				AND to_utc >= %s
+				AND DATE(from_utc) <= DATE(%s)
+				AND DATE(to_utc) >= DATE(%s)
 		";
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared

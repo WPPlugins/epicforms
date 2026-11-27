@@ -24,8 +24,8 @@ class Epicformbuilder_Handlers_REST_API_Form_Export_Realtime implements Epicform
 		header( 'Cache-Control: no-cache' );
 
 		$form_uid = $request->get_param( 'form' ) ?? '';
-		$start    = DateTime::createFromFormat( 'Y-m-d', $request->get_param( 'start' ), new DateTimeZone( 'UTC' ) );
-		$end      = DateTime::createFromFormat( 'Y-m-d', $request->get_param( 'end' ), new DateTimeZone( 'UTC' ) );
+		$start    = DateTime::createFromFormat( '!Y-m-d', $request->get_param( 'start' ), new DateTimeZone( 'UTC' ) );
+		$end      = DateTime::createFromFormat( '!Y-m-d', $request->get_param( 'end' ), new DateTimeZone( 'UTC' ) );
 
 		$stream = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://output stream, not filesystem
 
