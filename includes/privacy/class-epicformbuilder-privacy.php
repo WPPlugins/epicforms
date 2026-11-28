@@ -108,12 +108,59 @@ class Epicformbuilder_Privacy {
 			) . '</p>';
 		}
 
+		$content .= self::spam_check_policy();
+
 		$content .= '<p>' . esc_html__(
 			'You can ask us for a copy of the data we hold about you, or ask us to erase it. Payment records may be kept for longer where tax or accounting law requires it.',
 			'epicforms'
 		) . '</p>';
 
 		wp_add_privacy_policy_content( __( 'Epic Forms', 'epicforms' ), wp_kses_post( $content ) );
+	}
+
+	/**
+	 * What the site's spam check service asks site owners to tell visitors,
+	 * once a published form uses it. Empty otherwise.
+	 *
+	 * - Cloudflare makes a reference to its Turnstile Privacy Addendum a
+	 *   condition of Invisible mode.
+	 * - hCaptcha asks sites to point visitors to its privacy policy.
+	 * - Google processes reCAPTCHA data as the site's processor since
+	 *   2 April 2026 and asks sites to drop links to its own policy.
+	 *
+	 * @return string HTML paragraphs.
+	 */
+	private static function spam_check_policy(): string {
+		try {
+			$services = Epicformbuilder_Services_Captcha::configured_providers();
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log( 'The spam check could not be described for the privacy policy text: ' . $e->getMessage(), Epicformbuilder_Services_Logger::LEVEL_ERROR );
+			return '';
+		}
+
+		$link = static fn( string $url, string $text ) => '<a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>';
+
+		switch ( $services[0] ?? '' ) {
+			case 'turnstile':
+				return '<p class="privacy-policy-tutorial">' . esc_html__( 'Cloudflare requires this reference to its Turnstile Privacy Addendum when your Turnstile widget uses Invisible mode.', 'epicforms' ) . '</p><p>' . sprintf(
+					/* translators: %s: link to Cloudflare's Turnstile Privacy Addendum. */
+					esc_html__( 'To keep spam out, our forms use Cloudflare Turnstile, which checks in the background that a person is sending the form. Cloudflare processes information about your browser and device for this, as described in its %s.', 'epicforms' ),
+					$link( 'https://www.cloudflare.com/turnstile-privacy-policy/', __( 'Turnstile Privacy Addendum', 'epicforms' ) )
+				) . '</p>';
+
+			case 'hcaptcha':
+				return '<p>' . sprintf(
+					/* translators: 1: link to hCaptcha's privacy policy, 2: link to hCaptcha's terms. */
+					esc_html__( 'To keep spam out, our forms use hCaptcha, which checks in the background that a person is sending the form. hCaptcha processes information about your browser and device for this, as described in its %1$s and %2$s.', 'epicforms' ),
+					$link( 'https://www.hcaptcha.com/privacy', __( 'Privacy Policy', 'epicforms' ) ),
+					$link( 'https://www.hcaptcha.com/terms', __( 'Terms of Service', 'epicforms' ) )
+				) . '</p>';
+
+			case 'recaptcha':
+				return '<p>' . esc_html__( 'To keep spam out, our forms use Google reCAPTCHA, which checks in the background that a person is sending the form. Google processes information about your browser and device for this on our behalf, as our data processor.', 'epicforms' ) . '</p>';
+		}
+
+		return '';
 	}
 
 	/**

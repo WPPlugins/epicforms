@@ -477,7 +477,8 @@
       margin-bottom: 10px;
     }
 
-    > div:not(.constructor__dots):not(.constructor__component-title):not(.constructor__component-description) {
+    /* Not the toolbar or the add-on badges: both sit on the field's top edge */
+    > div:not(.toolbar):not(.constructor__badges):not(.constructor__component-title):not(.constructor__component-description) {
       flex: auto;
 
       > div.uppy-reset {
@@ -514,7 +515,8 @@
   flex: none;
 }
 
-#epicforms .Blank > .constructor__component > div:not(.constructor__dots) {
+/* Not the toolbar or the add-on badges: both sit on the field's top edge */
+#epicforms .Blank > .constructor__component > div:not(.toolbar):not(.constructor__badges) {
   flex: auto;
   opacity: 0.3;
 }
@@ -829,7 +831,8 @@
 /* GOOGLE SHEETS */
 
 /* PAYPAL */
-#epicforms .PayPal > .constructor__component > div:not(.constructor__dots):not(.constructor__component-title):not(.constructor__component-description):not(.erd_scroll_detection_container) {
+/* Not the toolbar or the add-on badges: both sit on the field's top edge */
+#epicforms .PayPal > .constructor__component > div:not(.toolbar):not(.constructor__badges):not(.constructor__component-title):not(.constructor__component-description):not(.erd_scroll_detection_container) {
   text-align: center;
   margin-top: 10px;
 }
@@ -976,13 +979,14 @@
 /* END PAYPAL */
 
 /* STRIPE */
+/* Direct children only: the field's toolbar buttons sit inside it too */
 #epicforms .Stripe > .constructor__component input {
   border-radius: 6px;
   margin-bottom: 6px;
   box-sizing: border-box;
 }
 
-#epicforms .Stripe > .constructor__component button {
+#epicforms .Stripe > .constructor__component > button {
   background: #5469d4;
   font-family: Arial, sans-serif;
   color: #ffffff;
@@ -999,11 +1003,11 @@
   width: 100%;
 }
 
-#epicforms .Stripe > .constructor__component button:hover {
+#epicforms .Stripe > .constructor__component > button:hover {
   filter: contrast(115%);
 }
 
-#epicforms .Stripe > .constructor__component button:disabled {
+#epicforms .Stripe > .constructor__component > button:disabled {
   opacity: 0.5;
   cursor: default;
 }

@@ -1,59 +1,34 @@
-import React, {useCallback} from 'react'
-import {useDispatch, useSelector} from 'react-redux'
-import uuid4 from 'uuid4'
-import PropTypes from 'prop-types'
+import React from 'react'
 
-import './index.css'
-import Delete from './components/Delete'
-import Duplicate from './components/Duplicate'
-import { duplicateComponent, removeComponent, getFormSelector, replaceForm } from '@epicformbuilder/admin/data'
-import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
-import useStep from '@epicformbuilder/admin/hooks/Step'
+import Toolbar from '../../../Toolbar'
+import ContextMenu from '../../../FieldMenu/ContextMenu'
 import { AddonFieldActions } from '../../../../../../components/AddonSlots'
+import useFieldActions from './useFieldActions'
 
+/* The selected field's toolbar: Duplicate, Delete, and add-on entries (e.g. Move to step) under More. */
 const ComponentActions = ({ id, component }) => {
+  const { canDuplicate, onDuplicate, onDelete, addonProps } = useFieldActions( id, component )
 
-    const dispatch = useDispatch()
-    const form = useSelector( getFormSelector )
-    const { step, setStep } = useStep()
-    const { close: closeSidebar, editField } = useSidebar()
-
-    const onRemove = useCallback(
-        id => {
-            closeSidebar()
-            dispatch( removeComponent( id ) )
-        },
-        [dispatch, closeSidebar]
-    )
-
-    const onDuplicate = useCallback(
-        id => {
-            closeSidebar()
-            dispatch( duplicateComponent( id, uuid4() ) )
-        },
-        [dispatch, closeSidebar]
-    )
-
-    return (
-      <div className="constructor__dots-content">
-        <Delete id={ id } onRemove={ onRemove } />
-        <Duplicate id={ id } component={ component } onDuplicate={ onDuplicate } />
-        <AddonFieldActions
-          id={ id }
-          component={ component }
-          form={ form }
-          step={ step }
-          replaceForm={ next => dispatch( replaceForm( next ) ) }
-          selectField={ ( fieldId, to ) => { setStep( to ); editField( fieldId ) } }
-        />
-      </div>
-    )
+  return (
+    <Toolbar
+      draggable
+      onDuplicate={ onDuplicate }
+      canDuplicate={ canDuplicate }
+      onDelete={ onDelete }
+      more={ <AddonFieldActions { ...addonProps } /> }
+    />
+  )
 }
 
-ComponentActions.propType = {
-  id: PropTypes.number.isRequired,
-  onDuplicate: PropTypes.func.isRequired,
-  onRemove: PropTypes.func.isRequired,
+/* The same actions in a menu at the pointer, after a right-click on the field */
+export const FieldContextMenu = ( { id, component, x, y, onClose } ) => {
+  const { canDuplicate, onDuplicate, onDelete, addonProps } = useFieldActions( id, component )
+
+  return (
+    <ContextMenu x={ x } y={ y } canDuplicate={ canDuplicate } onDuplicate={ onDuplicate } onDelete={ onDelete } onClose={ onClose }>
+      <AddonFieldActions { ...addonProps } />
+    </ContextMenu>
+  )
 }
 
 export default ComponentActions

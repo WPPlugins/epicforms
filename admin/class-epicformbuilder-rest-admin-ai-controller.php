@@ -38,7 +38,15 @@ class Epicformbuilder_REST_Admin_AI_Controller extends Epicformbuilder_REST_Admi
 			}
 		);
 
-		$can = [ self::class, 'can_manage' ];
+		// Managers only, and not while an add-on has the AI Assistant off.
+		$can = static function () {
+			if ( ! self::can_manage() ) {
+				return false;
+			}
+			return Epicformbuilder_Services_Admin_Features::enabled( 'aiAssistant' )
+				? true
+				: Epicformbuilder_Services_Admin_Features::refusal();
+		};
 
 		register_rest_route(
 			$this->namespace,

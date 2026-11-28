@@ -61,7 +61,7 @@ const ProviderLink = ( { link }: { link: Provider['link'] } ) => {
   return <a href={ link.url } { ...( external ? { target: '_blank', rel: 'noopener noreferrer' } : {} ) }>{ link.label }</a>
 }
 
-export default function Panel( { isOpen, open, close, form, replaceForm }: EditorPanelProps ): JSX.Element {
+export default function Panel( { isOpen, open, close, form, replaceForm, launcherTarget = null }: EditorPanelProps ): JSX.Element {
   const [ messages, setMessages ] = useState<Message[]>( [] )
   const [ input, setInput ] = useState( '' )
   const [ busy, setBusy ] = useState( false )
@@ -150,7 +150,7 @@ export default function Panel( { isOpen, open, close, form, replaceForm }: Edito
       <Sparkles size={ 18 } />
       <span>AI</span>
     </button>,
-    document.body
+    launcherTarget ?? document.body
   ) : null
 
   const setup = ( list: Provider[] ) => (

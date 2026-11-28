@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import GridLayout from 'react-grid-layout'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -7,7 +7,10 @@ import './index.css'
 import { getComponent, Item } from '@epicformbuilder/admin/editor/components'
 
 import { getFormSelector, saveFormLayout, replaceForm } from '@epicformbuilder/admin/data'
-import MoreSVG from '@epicformbuilder/admin/images/more.svg?react'
+import Toolbar from '../../../../components/Toolbar'
+import { FieldContextMenu } from '../../../../components/Item/components/ComponentActions'
+import { scrollWithin } from '../../../../hooks/scrollWithin'
+import { overlayShift } from '../../../../data/panels'
 
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
 import useStep from '@epicformbuilder/admin/hooks/Step'
@@ -17,10 +20,42 @@ import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 export default function Form ({ cols }: { cols: number }) {
   const form = useSelector( getFormSelector )
   const dispatch = useDispatch()
-  const { sidebar: { settings: { id: selectedElement } }, addField, editField, close: closeSidebar } = useSidebar()
+  const { sidebar: { settings: { id: selectedElement } }, editField, close: closeSidebar } = useSidebar()
   const { step, setStep } = useStep()
 
   const drag = useRef( false )
+
+  /* A right-click on a field selects it and opens its menu at the pointer */
+  const [ contextMenu, setContextMenu ] = useState<{ id: string, component: string, x: number, y: number } | null>( null )
+  const openContextMenu = ( e: React.MouseEvent, item: Record<string, any> ) => {
+    e.preventDefault()
+    editField( item.id )
+    setContextMenu( { id: item.id, component: item.component, x: e.clientX, y: e.clientY } )
+  }
+
+  /* Keep the selected field in view: scrolled to, and slid clear of the settings
+     panel when that panel slides over the form's right side (laptops) */
+  useEffect( () => {
+    const frame = requestAnimationFrame( () => {
+      const canvas = document.querySelector( '.form-fields-react-grid' )?.closest( '.editor-wrapper' ) as HTMLElement | null
+      if ( ! canvas ) {
+        return
+      }
+      const item = selectedElement ? document.querySelector( '.form-fields-react-grid .react-grid-item.active' ) : null
+      const panel = document.querySelector( '.wrapper_editor > .components-panel' )
+      const column = canvas.closest( '.slide-part' )
+      const current = Number( canvas.dataset.shift ?? 0 )
+      let shift = 0
+      if ( item && panel && column && 'absolute' === getComputedStyle( panel ).position ) {
+        const box = item.getBoundingClientRect()
+        shift = overlayShift( box.right + current, panel.getBoundingClientRect().left, box.left + current, column.getBoundingClientRect().left )
+      }
+      canvas.dataset.shift = String( shift )
+      canvas.style.transform = shift ? `translateX(-${ shift }px)` : ''
+      scrollWithin( item )
+    } )
+    return () => cancelAnimationFrame( frame )
+  }, [ selectedElement ] )
 
   /* LAYOUT ACTIONS */
   const handleLayoutChange = useCallback(
@@ -41,7 +76,7 @@ export default function Form ({ cols }: { cols: number }) {
     rowHeight: 5,
     margin: [0, 0],
     containerPadding: [0, 0],
-    draggableCancel: '.constructor__dots',
+    draggableCancel: '.toolbar__button, .toolbar__more',
     // resizeHandles: ['s', 'w', 'e', 'n', 'se'],
     onLayoutChange: (layout: Record<string, any>[]) => {
       /*
@@ -101,7 +136,9 @@ export default function Form ({ cols }: { cols: number }) {
       return (
         <div
           key={ item.id }
+          data-field-id={ item.id }
           className={ ( item.id === selectedElement ? 'active' : '' ) + ` ${ item.component }` }
+          onContextMenu={ e => openContextMenu( e, item ) }
         >
           <Item
             className="constructor__component"
@@ -136,16 +173,7 @@ export default function Form ({ cols }: { cols: number }) {
           className={ 'constructor__pinned constructor__pinned_' + region.toLowerCase() + ( item.id === selectedElement ? ' active' : '' ) }
           onClick={ () => editField( item.id ) }
         >
-          { 'Header' === region &&
-            <div className="constructor__pinned-dots">
-              <div className="constructor__dots">
-                <div className="btn btn__more"><MoreSVG/></div>
-                <div className="constructor__dots-content">
-                  <a href="#" className="constructor__dots-link constructor__dots-link_del"
-                     onClick={ e => { e.preventDefault(); e.stopPropagation(); removePinned( item ) } }>Delete</a>
-                </div>
-              </div>
-            </div> }
+          { 'Header' === region && <Toolbar onDelete={ () => removePinned( item ) }/> }
           <Region item={ item } form={ form } step={ step } setStep={ setStep } openSettings={ () => editField( item.id ) }/>
         </div>
       )
@@ -159,9 +187,9 @@ export default function Form ({ cols }: { cols: number }) {
         { getGridItems() }
       </GridLayout>
       { pinnedRegion( 'Footer' ) }
-      <div className="constructor__add-component tour-add-component" onClick={ e => addField() }>
-        <span>Add Field</span>
-      </div>
+      { contextMenu && form.steps[ step ].fields.some( ( f: Record<string, any> ) => f.id === contextMenu.id ) && (
+        <FieldContextMenu key={ `${ contextMenu.id }-${ contextMenu.x }-${ contextMenu.y }` } { ...contextMenu } onClose={ () => setContextMenu( null ) }/>
+      ) }
     </section>
   )
 }

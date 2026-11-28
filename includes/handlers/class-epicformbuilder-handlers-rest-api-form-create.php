@@ -28,6 +28,11 @@ class Epicformbuilder_Handlers_REST_API_Form_Create implements Epicformbuilder_R
 			$description    = $request->get_param( 'description' ) ?? '';
 			$template_alias = $request->get_param( 'alias' ) ?? '';
 
+			$problems = Epicformbuilder_Services_Form_Creation::problems( 'new', [ 'alias' => $template_alias ? $template_alias : 'contact' ] );
+			if ( [] !== $problems ) {
+				return Epicformbuilder_Services_Form_Creation::refusal( $problems );
+			}
+
 			$uid = Uuid::v4()->toRfc4122();
 
 			$form_structure = Epicformbuilder_Templates_Form_Structure::get_form_structure_by_alias(

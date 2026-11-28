@@ -22,7 +22,8 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-logger.php';
  * Handler for POST /epicforms/v1.0.0/public/captcha/verify.
  *
  * Public: the visitor's browser calls it right before submitting a form with
- * a captcha. What binds a call to one form load is the signed submission
+ * the Spam check, sending the service's token, or `unsure: true` when the
+ * service wanted to show a challenge, plus the site key it used. What binds a call to one form load is the signed submission
  * token in the `X-Epicforms-Submission` header, whose UID is also the UID
  * the submission gets. The result is recorded for the spam verdict and is
  * never shown to the visitor, so the answer only says it was recorded.
@@ -34,7 +35,7 @@ class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilde
 	/**
 	 * Checks the visitor's captcha token and records the result.
 	 *
-	 * @param WP_REST_Request $request JSON `{ token }` plus the `X-Epicforms-Submission` header.
+	 * @param WP_REST_Request $request JSON `{ token?, unsure?, siteKey }` plus the `X-Epicforms-Submission` header.
 	 *
 	 * @return WP_Error|WP_REST_Response
 	 */
@@ -81,9 +82,18 @@ class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilde
 				);
 			}
 
-			$captcha = $request->get_param( 'token' );
+			$captcha  = $request->get_param( 'token' );
+			$site_key = $request->get_param( 'siteKey' );
+			$site_key = is_string( $site_key ) ? substr( trim( $site_key ), 0, Epicformbuilder_Services_Captcha::MAX_SITE_KEY_LENGTH ) : '';
 
-			Epicformbuilder_Services_Captcha::verify( $action, $token->uid, is_string( $captcha ) ? trim( $captcha ) : '', $ip );
+			Epicformbuilder_Services_Captcha::verify(
+				$token->uid,
+				is_string( $captcha ) ? trim( $captcha ) : '',
+				true === $request->get_param( 'unsure' ),
+				$site_key,
+				$token->issued_at,
+				$ip
+			);
 
 			return new WP_REST_Response( [ 'recorded' => true ] );
 		} catch ( Throwable $e ) {

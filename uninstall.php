@@ -79,6 +79,8 @@ function epicforms_uninstall_delete_options() {
 		'epicforms_db_version',
 		'epicforms_action_failures',
 		'epicforms_captcha_alert',
+		'epicforms_spam_check_secret',
+		'epicforms_spam_check_previous',
 		'epicforms_rewrite_version',
 	];
 

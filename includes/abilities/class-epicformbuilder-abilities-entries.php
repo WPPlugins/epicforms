@@ -293,7 +293,10 @@ class Epicformbuilder_Abilities_Entries {
 	 * @return array
 	 */
 	private static function entry( $submission, $form, bool $full ): array {
-		$values  = new Epicformbuilder_Services_Tag_Values();
+		// A locked entry (epicforms_submission_locked) goes out without its answers.
+		$stored     = $submission;
+		$submission = Epicformbuilder_Services_Submission_Lock::guard( $submission );
+		$values     = new Epicformbuilder_Services_Tag_Values();
 		$answers = [];
 
 		foreach ( self::fields_in_order( $form ) as $field ) {
@@ -339,6 +342,8 @@ class Epicformbuilder_Abilities_Entries {
 				'at'     => gmdate( 'c', (int) $spam['utc'] ),
 			],
 			'answers'   => $answers,
+			// Since 1.5.0: an add-on keeps this entry's answers back (epicforms_submission_locked).
+			'locked'    => Epicformbuilder_Services_Submission_Lock::was_locked( $stored, $submission ),
 		];
 
 		if ( $full ) {

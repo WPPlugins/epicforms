@@ -11,7 +11,8 @@ import Publish from './components/Publish'
 import useSidebar from '../../../../hooks/Sidebar'
 import Alert from '@epicformbuilder/admin/editor/components/Header/components/Alert'
 
-export default function Header ({ uid }) {
+/* onLaunchers receives the top bar's element for panel launchers (the AI Assistant, add-on panels) */
+export default function Header ({ uid, onLaunchers }) {
 
   const { close: closeSidebar } = useSidebar();
 
@@ -53,6 +54,9 @@ export default function Header ({ uid }) {
           </div>
           <div className="header__item">
             <ul className="navbar__list">
+              <li className="navbar__item navbar__item_launchers">
+                <div className="editor-launchers" ref={ onLaunchers }/>
+              </li>
               <li className="navbar__item">
                 <Preview uid={ uid } />
               </li>

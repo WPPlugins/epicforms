@@ -1,0 +1,11 @@
+:where(#epicforms) .editor-save {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+:where(#epicforms) .editor-save__error {
+    font-size: 12px;
+    color: #f0473c;
+    white-space: nowrap;
+}

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import CloseSVG from '../../../../images/close.svg?react'
@@ -26,15 +26,18 @@ export default function CopyForm() {
     handleSubmit,
     formState: { errors }
   } = useForm()
+  const [ refused, setRefused ] = useState( '' )
 
   const onSubmit = ( data: any ) => {
-    (duplicateForm(uid, data) as Promise<FormType[]>)
+    setRefused( '' )
+    ;(duplicateForm(uid, data) as Promise<FormType[]>)
         .then(forms => {
           forms.forEach( form => {
             onSuccess( form )
           })
           closePopup()
         })
+        .catch( ( error: Error ) => setRefused( error.message ) )
   }
 
   return (
@@ -80,6 +83,7 @@ export default function CopyForm() {
           >
             Duplicate
           </button>
+          { refused && <div className="popup__subtitle" role="alert" style={ { color: '#ef4444' } }>{ refused }</div> }
         </div>
       </div>
   )

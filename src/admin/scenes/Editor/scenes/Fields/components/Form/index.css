@@ -17,6 +17,9 @@
 
 :where(#epicforms) .react-grid-item.active {
     border-color: #fe544b;
+    /* Above its neighbours, so a hovered field's grey frame never covers the
+       red one (or the toolbar on its top edge) */
+    z-index: 2;
 }
 
 /* Pinned parts (an add-on's bar above or below the grid) are framed like
@@ -42,6 +45,7 @@
 
 :where(#epicforms) .constructor__pinned.active {
     border-color: #fe544b;
+    z-index: 2;
 }
 
 :where(#epicforms) .react-resizable-handle {

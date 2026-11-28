@@ -65,7 +65,8 @@ class Epicformbuilder_Handlers_File_Download {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( is_wp_error( $found ) ) {
-			wp_die( esc_html( $found->get_error_message() ), '', [ 'response' => 404 ] );
+			$data = $found->get_error_data();
+			wp_die( esc_html( $found->get_error_message() ), '', [ 'response' => (int) ( $data['status'] ?? 404 ) ] );
 		}
 
 		if ( isset( $found['redirect'] ) ) {
@@ -119,6 +120,10 @@ class Epicformbuilder_Handlers_File_Download {
 
 		if ( ! ( $submission instanceof Epicformbuilder_Models_Submission ) || ! is_array( $submission->json ) || ! isset( Epicformbuilder_Services_Files::fields( $form )[ $field_id ] ) ) {
 			return $missing;
+		}
+
+		if ( Epicformbuilder_Services_Submission_Lock::is_locked( $submission ) ) {
+			return Epicformbuilder_Services_Submission_Lock::refusal();
 		}
 
 		$item = null;

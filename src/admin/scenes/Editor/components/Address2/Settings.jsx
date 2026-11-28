@@ -36,7 +36,7 @@ export default function Address2 ({
       >
         <Label htmlId="address2" id={ id } showLabel={ showLabel } label={ label } onChange={ onChange } />
         <Placeholder id={ id } placeholder={ placeholder } onChange={ onChange } />
-        <Hint htmlId="address1" id={ id } showHint={ showHint } hint={ hint } onChange={ onChange } />
+        <Hint htmlId="address2" id={ id } showHint={ showHint } hint={ hint } onChange={ onChange } />
       </SettingsTab>
 
       <SettingsTab

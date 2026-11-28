@@ -24,7 +24,10 @@ export default function Submit ({ id, label }) {
         label="general"
         checked={ tabs.general }
       >
-        <Label htmlId="submit" id={ id } label={ label } onChange={ onChange } />
+        <Label
+          htmlId="submit" id={ id } label={ label } onChange={ onChange }
+          title="Button text" description="The text on the form’s submit button."
+        />
       </SettingsTab>
 
     </div>

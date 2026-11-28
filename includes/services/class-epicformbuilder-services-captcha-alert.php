@@ -195,10 +195,11 @@ class Epicformbuilder_Services_Captcha_Alert {
 	 * @param string $title       Form title.
 	 * @param int    $spam        Submissions that went to spam for captcha reasons.
 	 * @param int    $unavailable Submissions that couldn't be checked.
+	 * @param string $code        The last code the service gave.
 	 *
 	 * @return string
 	 */
-	public static function message( string $title, int $spam, int $unavailable ): string {
+	public static function message( string $title, int $spam, int $unavailable, string $code = '' ): string {
 		/* translators: %s: form title. */
 		$message = sprintf( __( 'Spam protection on “%s” may be set up wrongly.', 'epicforms' ), $title );
 
@@ -212,7 +213,11 @@ class Epicformbuilder_Services_Captcha_Alert {
 			$message .= ' ' . sprintf( _n( '%d submission couldn’t be checked, so it went to your inbox.', '%d submissions couldn’t be checked, so they went to your inbox.', $unavailable, 'epicforms' ), $unavailable );
 		}
 
-		return $message . ' ' . __( 'Check your keys.', 'epicforms' );
+		if ( Epicformbuilder_Services_Captcha::CODE_OVER_QUOTA === $code ) {
+			return $message . ' ' . __( 'Google’s free monthly limit is used up: turn on billing in Google Cloud, or switch to Turnstile or hCaptcha in Settings → Spam protection.', 'epicforms' );
+		}
+
+		return $message . ' ' . __( 'Check your keys in Settings → Spam protection.', 'epicforms' );
 	}
 
 	/**
@@ -253,7 +258,7 @@ class Epicformbuilder_Services_Captcha_Alert {
 
 			$items[] = sprintf(
 				'<p>%1$s <a href="%2$s">%3$s</a> · <a href="%4$s">%5$s</a></p>',
-				esc_html( self::message( $title, $entry['spam'], $entry['unavailable'] ) ),
+				esc_html( self::message( $title, $entry['spam'], $entry['unavailable'], $entry['code'] ) ),
 				esc_url( $folder[0] ),
 				esc_html( $folder[1] ),
 				esc_url( $base . '#/editor/' . rawurlencode( (string) $uid ) . '/actions' ),

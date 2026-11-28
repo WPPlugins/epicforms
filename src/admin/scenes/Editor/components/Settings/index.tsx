@@ -35,7 +35,7 @@ import ProcessingMessage  from '@epicformbuilder/admin/editor/components/Process
 import Notification       from '@epicformbuilder/admin/editor/components/Notification/Settings'
 import ConfirmationEmail  from '@epicformbuilder/admin/editor/components/ConfirmationEmail/Settings'
 import Redirect           from '@epicformbuilder/admin/editor/components/Redirect/Settings'
-import Captcha            from '@epicformbuilder/admin/editor/components/Captcha/Settings'
+import SpamCheck          from '@epicformbuilder/admin/editor/components/SpamCheck/Settings'
 import Alert              from '@epicformbuilder/admin/editor/components/Alert/Settings'
 
 import CloseSVG from '@epicformbuilder/admin/images/close.svg?react'
@@ -43,6 +43,7 @@ import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
 import { getFieldSettingsSelector, getActionSettingsSelector, getFormSelector, replaceForm } from '@epicformbuilder/admin/data'
 import useStep from '@epicformbuilder/admin/hooks/Step'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
+import { componentLabel as getLabel } from '../componentLabel'
 import { AddonComponentSettings } from '../../../../components/AddonSlots'
 import MissingAddonSettings from '@epicformbuilder/admin/editor/components/MissingAddon/Settings'
 
@@ -62,37 +63,13 @@ const map: Record<string, any> = {
   Notification,
   Autoresponder: ConfirmationEmail,
   Redirect,
-  Turnstile: Captcha, HCaptcha: Captcha, ReCaptchaV3: Captcha,
+  SpamCheck,
   Telegram: Alert, Slack: Alert, Discord: Alert,
-}
-
-const label: Record<string, string> = {
-  Confirm: 'Consent',
-  FullName: 'Full Name',
-  PostCode: 'Post Code',
-  FreeText: 'Free Text',
-  File: 'File Upload',
-
-  ProcessingMessage: 'Message',
-  FailureMessage: 'Message',
-  SuccessMessage: 'Message',
-
-  Autoresponder: 'Confirmation email',
-
-  Turnstile: 'Cloudflare Turnstile',
-  HCaptcha: 'hCaptcha',
-  ReCaptchaV3: 'reCAPTCHA v3',
-
-  Telegram: 'Telegram alert',
-  Slack: 'Slack alert',
-  Discord: 'Discord alert',
 }
 
 const getComponent = ( name: string ) =>
   map[name] ?? PluginsLoader.getEditorPart( name )?.Settings ?? MissingAddonSettings
 
-const getLabel = ( name: string ) =>
-  label[name] ?? PluginsLoader.getEditorPart( name )?.label ?? name
 
 export default function Settings() {
 
@@ -119,14 +96,17 @@ export default function Settings() {
   return (
     <div key={ `settings-${ sidebar.settings.id }` } className="components-panel-content">
       <div className="components-panel__section components-panel__section_flex">
-        <div className="flex">
-          <span className="btn btn__close-panel btn__close-panel_settings" onClick={ closeSidebar }>
-            <CloseSVG/>
-          </span>
+        <div>
           <div className="components-panel__title">
-            { getLabel( settings.component ) } settings
+            { getLabel( settings.component ) }
           </div>
+          <button type="button" className="components-panel__crumb-link" onClick={ closeSidebar }>
+            { sidebar.settings.fields ? 'Form' : 'Actions' }
+          </button>
         </div>
+        <button type="button" className="btn btn__close-panel btn__close-panel_settings" onClick={ closeSidebar } aria-label="Close settings">
+          <CloseSVG/>
+        </button>
       </div>
       <Component { ...settings } />
       <AddonComponentSettings

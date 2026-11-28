@@ -9,7 +9,8 @@ const REASONS = {
   turnstile: 'Cloudflare Turnstile didn\'t pass it',
   hcaptcha: 'hCaptcha didn\'t pass it',
   recaptcha: 'reCAPTCHA didn\'t pass it',
-  captcha_missing: 'Sent without completing the spam check',
+  captcha_missing: 'Sent without the spam check running',
+  captcha_unsure: 'The spam check wasn\'t sure about the sender',
 }
 
 /* The provider a captcha-caught entry names, for the "couldn't be checked"
@@ -23,6 +24,9 @@ const CHECKS = {
 /* The note on an inbox entry whose spam protection couldn't be checked. */
 export function uncheckedLabel ( unchecked ) {
   if ( ! unchecked ) return ''
+  if ( 'quota' === unchecked.reason ) {
+    return 'Not checked for spam, so this entry was kept in your inbox. Google’s free monthly limit is used up: turn on billing in Google Cloud, or switch to Turnstile or hCaptcha in Settings → Spam protection.'
+  }
   const name = unchecked.name || CHECKS[ unchecked.provider ] || 'The spam protection check'
   return `Not checked for spam: ${ name } couldn't be reached or reported a problem with your keys, so this entry was kept in your inbox.`
 }

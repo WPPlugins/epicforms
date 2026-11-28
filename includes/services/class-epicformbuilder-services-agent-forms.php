@@ -1133,20 +1133,13 @@ class Epicformbuilder_Services_Agent_Forms {
 
 		array_push( $problems, ...self::availability_problems( $json, $form ) );
 
-		$captchas = 0;
+		$spam_checks       = 0;
+		$active_spam_check = false;
 
 		foreach ( $form->json->actions as $action ) {
-			if ( $action instanceof Epicformbuilder_Models_Form_Json_Action_Captcha ) {
-				++$captchas;
-
-				if ( $action->active && ( '' === trim( $action->site_key ) || '' === trim( $action->site_secret ) ) ) {
-					/* translators: %s: component name. */
-					$problems[] = sprintf( __( '%s needs a site key and a secret key, which the site owner adds in the form editor.', 'epicforms' ), $action->component );
-				}
-
-				if ( $action->active && $action instanceof Epicformbuilder_Models_Form_Json_Action_Captcha_Recaptcha && ( $action->threshold < 0 || $action->threshold > 1 ) ) {
-					$problems[] = __( 'reCAPTCHA v3: choose a threshold between 0.0 and 1.0.', 'epicforms' );
-				}
+			if ( $action instanceof Epicformbuilder_Models_Form_Json_Action_Spam_Check ) {
+				++$spam_checks;
+				$active_spam_check = $active_spam_check || $action->active;
 			}
 
 			if ( ! $action->active ) {
@@ -1176,8 +1169,12 @@ class Epicformbuilder_Services_Agent_Forms {
 			}
 		}
 
-		if ( $captchas > 1 ) {
-			$problems[] = __( 'Use one spam protection check per form: keep one of Turnstile, hCaptcha and reCAPTCHA v3, and delete the others.', 'epicforms' );
+		if ( $active_spam_check && ! Epicformbuilder_Services_Spam_Check_Keys::configured() ) {
+			$problems[] = __( 'Spam check: add your keys in Settings → Spam protection.', 'epicforms' );
+		}
+
+		if ( $spam_checks > 1 ) {
+			$problems[] = __( 'Use one Spam check per form.', 'epicforms' );
 		}
 
 		/**

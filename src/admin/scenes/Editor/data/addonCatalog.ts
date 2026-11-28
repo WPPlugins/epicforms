@@ -5,8 +5,9 @@
  * Guideline 5 allows pointing out features provided by a separate plugin).
  * Informational only: a teaser can never add a component to the form (no
  * click-to-add, no drag) — clicking one only toggles a small note naming the
- * add-on, with a "Learn more" link. No prices, no "Upgrade"/"Pro"/"Premium"/
- * "Unlock"/"Buy" wording anywhere.
+ * plugin that provides it ("… is available in Epic Forms Pro."), with a
+ * "Learn more" link. No prices, no "Upgrade"/"Premium"/"Unlock"/"Buy" wording
+ * anywhere; the separate plugin is named by its name, nothing more.
  *
  * `url` must resolve (verify with
  * `curl -s -o /dev/null -w '%{http_code}' -L <url>` before adding/changing

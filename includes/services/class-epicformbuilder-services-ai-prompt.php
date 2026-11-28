@@ -52,8 +52,8 @@ class Epicformbuilder_Services_AI_Prompt {
 		$lines[] = '- Every form has exactly one Submit button, at the end of the last step. A form starts with three built-in messages (success, failure, processing): they can be changed, never added or removed.';
 		$lines[] = '- Notification.to is the owner\'s real email address. Autoresponder.to (the confirmation email) is the #tag of the form\'s Email field, e.g. "#email", never a literal address.';
 		$lines[] = '- Email bodies are HTML. {{#tag}} inserts a field\'s answer (tags appear as "tag: #name" in CURRENT FORM; give fields a "tag" when you create them so emails can use it) and {{#submission}} inserts every answer as a table. Include {{#submission}} in new notification and confirmation emails unless asked otherwise.';
-		$lines[] = '- Never invent API keys, secrets, bot tokens, chat IDs or webhook addresses. Spam checks and Telegram, Slack or Discord alerts can be added without them; say the owner must add them in the action\'s settings before publishing.';
-		$lines[] = '- A form has at most one spam check (Turnstile, hCaptcha or reCAPTCHA v3).';
+		$lines[] = '- Never invent API keys, secrets, bot tokens, chat IDs or webhook addresses. Telegram, Slack or Discord alerts can be added without them; say the owner must add them in the action\'s settings before publishing. A Spam check uses the site\'s keys from Settings → Spam protection, never keys in the form.';
+		$lines[] = '- A form has at most one Spam check action.';
 		$lines[] = '- Use only the components and properties listed below, with exactly these names. Leave out properties you don\'t need: defaults apply.';
 		$lines[] = '- Layout: a 12-column grid; every field is full width unless update_layout puts fields side by side.';
 

@@ -25,6 +25,7 @@ import {
   UPDATE_PINNED_PROPERTY,
 } from '@epicformbuilder/admin/data'
 import { trackingSettings } from '@epicformbuilder/common/services/ConversionTracking'
+import { insertLayout, insertionY } from '../../scenes/Editor/data/insertLayout'
 import { availabilitySettings } from '@epicformbuilder/common/services/Availability'
 
 const initialState = {
@@ -220,23 +221,25 @@ export const reducer = (state = initialState, action) =>
 
         case ADD_COMPONENT:
           /*
-           * 1. add field into fields property for the given step number
-           * 2. add component full width layout at the bottom of the step
+           * The new field goes after the selected field's row, else above
+           * Submit, else at the bottom of the step (see insertLayout); the
+           * fields list keeps the same top-to-bottom order.
            */
           return Object.assign({}, state, {
             steps: state.steps.map((step, index) => {
-              if (action.step === index) {
-                return Object.assign({}, step, {
-                  fields: step.fields.concat([{
-                    id: action.id,
-                    component: action.component,
-                    ...action.properties
-                  }]),
-                  /* TODO: how to determine an initial component's height? */
-                  layout: step.layout.concat([{ ...action.layout, i: action.id }])
-                })
+              if (action.step !== index) {
+                return step
               }
-              return step
+              const item = { ...action.layout, i: action.id }
+              const y = insertionY(step.layout, step.fields, action.afterId ?? null)
+              const above = new Set(step.layout.filter(l => l.y < y).map(l => l.i))
+              const at = step.fields.filter(f => above.has(f.id)).length
+              const fields = step.fields.slice()
+              fields.splice(at, 0, { id: action.id, component: action.component, ...action.properties })
+              return Object.assign({}, step, {
+                fields,
+                layout: insertLayout(step.layout, step.fields, item, action.afterId ?? null),
+              })
             })
           })
 

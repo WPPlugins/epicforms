@@ -35,8 +35,9 @@ const progressReducer = (state = progress, action) => {
 
     case REQUEST_LOAD:
       return Object.assign({}, state, { loading: IN_PROGRESS })
+    /* The server says whether the stored draft differs from the live form */
     case RESPONSE_LOAD_SUCCESS:
-      return Object.assign({}, state, { loading: SUCCEEDED })
+      return Object.assign({}, state, { loading: SUCCEEDED, savingAndPublishing: action.unpublishedChanges ? PUBLISH : PUBLISHED })
     case RESPONSE_LOAD_ERROR:
       return Object.assign({}, state, { loading: FAILED })
 

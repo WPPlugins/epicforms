@@ -24,6 +24,10 @@ class Epicformbuilder_Handlers_REST_API_Form_Page_Update implements Epicformbuil
 	 */
 	public static function callback( WP_REST_Request $request ) {
 		try {
+			if ( ! Epicformbuilder_Services_Admin_Features::enabled( 'formPages' ) ) {
+				return Epicformbuilder_Services_Admin_Features::refusal();
+			}
+
 			$uid = Epicformbuilder_Wordpress_Preview::sanitize_form_id( (string) ( $request->get_param( 'form' ) ?? '' ) );
 
 			if ( '' === $uid ) {

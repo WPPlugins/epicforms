@@ -33,6 +33,8 @@ class ConfigurationLoader {
       __PLUGINS__: data.__PLUGINS__,
       __FILE_STORAGES__: data.__FILE_STORAGES__ ?? [],
       __MAX_UPLOAD__: data.__MAX_UPLOAD__ ?? 0,
+      __SPAM_CHECK__: data.__SPAM_CHECK__ ?? { service: '', siteKeySet: false, secretSet: false },
+      __FEATURES__: data.__FEATURES__ ?? {},
       __REACTHOOKFORM__: ReactHookForm,
       __REACTREDUX__: ReactRedux,
       __COMPONENTS__: { Label, Hint, Error },

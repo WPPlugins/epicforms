@@ -1,14 +1,10 @@
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 
 /** Components that only make sense once per form. Structural, not a paid limit. */
-const SINGLE_INSTANCE: ReadonlySet<string> = new Set( [ 'SuccessMessage', 'FailureMessage', 'ProcessingMessage', 'Turnstile', 'HCaptcha', 'ReCaptchaV3' ] )
+const SINGLE_INSTANCE: ReadonlySet<string> = new Set( [ 'SuccessMessage', 'FailureMessage', 'ProcessingMessage', 'SpamCheck' ] )
 
 /** Core components of which a form holds at most one per group. */
-const CORE_EXCLUSIVE_GROUPS: Record<string, string> = {
-  Turnstile: 'captcha',
-  HCaptcha: 'captcha',
-  ReCaptchaV3: 'captcha',
-}
+const CORE_EXCLUSIVE_GROUPS: Record<string, string> = {}
 
 export function maxPerForm( component: string ): number {
   const declared = PluginsLoader.getEditorPart( component )?.maxPerForm

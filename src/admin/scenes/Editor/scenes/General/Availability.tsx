@@ -125,8 +125,9 @@ function rawCount( form: any, group: 'total' | 'person', fallback: number ): unk
   return stored && 'count' in stored ? stored.count : fallback
 }
 
-/* The "Schedule and limits" section of the General tab: when the form opens
-   and closes, and (below, as each is added) how many entries it takes. */
+/* The Availability section of the General tab: when the form opens and
+   closes, how many entries it takes, and right under each of those the
+   message visitors read when it stops them. */
 export default function Availability() {
   const form = useSelector( getFormSelector )
   const dispatch = useDispatch()
@@ -137,11 +138,8 @@ export default function Availability() {
 
   return (
     <>
-      <div className="constructor__component-title">
-        Schedule and limits
-      </div>
       <div className="constructor__component-description">
-        Choose when the form opens and closes. Times are in your site&rsquo;s time zone.
+        When the form takes entries, and how many. Times are in your site&rsquo;s time zone. Each message is what visitors read when the form can&rsquo;t take their entry; leave it empty to use the text shown in it.
       </div>
 
       <AcceptingSwitch formId={ form.id }/>
@@ -149,7 +147,18 @@ export default function Availability() {
       <br/>
 
       <DateField id="availability-opens-at" label="Opens" value={ settings.opensAt } onChange={ set( 'opensAt' ) }/>
+      <MessageField id="availability-message-not-open" label="Before it opens" value={ settings.messages.notOpen } placeholder={ NOT_OPEN_PLACEHOLDER } onChange={ set( 'messages.notOpen' ) }/>
+      <div className="constructor__component-description">
+        <code>{ '{date}' }</code> is replaced by the opening date.
+      </div>
+
+      <br/>
+
       <DateField id="availability-closes-at" label="Closes" value={ settings.closesAt } onChange={ set( 'closesAt' ) }/>
+      <MessageField id="availability-message-closed" label="When the form is closed" value={ settings.messages.closed } placeholder={ CLOSED_PLACEHOLDER } onChange={ set( 'messages.closed' ) }/>
+      <div className="constructor__component-description">
+        Shown when entries are switched off, after the closing date, and once a lifetime entry limit is reached.
+      </div>
 
       <br/>
 
@@ -173,6 +182,12 @@ export default function Availability() {
         <div className="constructor__component-description">
           { 'lifetime' === settings.total.period ? TOTAL_LIMIT_HINT : PERIOD_LIMIT_HINT }
         </div>
+      ) }
+      { settings.total.enabled && 'lifetime' !== settings.total.period && (
+        <MessageField id="availability-message-period-limit" label="When the entry limit is reached" value={ settings.messages.periodLimit } placeholder={ periodLimitPlaceholder( settings.total.period ) } onChange={ set( 'messages.periodLimit' ) }/>
+      ) }
+      { settings.total.enabled && 'lifetime' === settings.total.period && (
+        <div className="constructor__component-description">{ LIFETIME_LIMIT_MESSAGE_NOTE }</div>
       ) }
 
       <br/>
@@ -220,23 +235,6 @@ export default function Availability() {
         </>
       ) }
 
-      <br/>
-
-      <div className="constructor__component-title">
-        Messages
-      </div>
-      <div className="constructor__component-description">
-        What visitors read when the form can&rsquo;t take their entry. Leave a box empty to use the text shown in it. <code>{ '{date}' }</code> is replaced by the opening date.
-      </div>
-
-      <MessageField id="availability-message-not-open" label="Before it opens" value={ settings.messages.notOpen } placeholder={ NOT_OPEN_PLACEHOLDER } onChange={ set( 'messages.notOpen' ) }/>
-      <MessageField id="availability-message-closed" label="After it closes" value={ settings.messages.closed } placeholder={ CLOSED_PLACEHOLDER } onChange={ set( 'messages.closed' ) }/>
-      { settings.total.enabled && 'lifetime' !== settings.total.period && (
-        <MessageField id="availability-message-period-limit" label="When the entry limit is reached" value={ settings.messages.periodLimit } placeholder={ periodLimitPlaceholder( settings.total.period ) } onChange={ set( 'messages.periodLimit' ) }/>
-      ) }
-      { settings.total.enabled && 'lifetime' === settings.total.period && (
-        <div className="constructor__component-description">{ LIFETIME_LIMIT_MESSAGE_NOTE }</div>
-      ) }
       { settings.person.enabled && (
         <MessageField id="availability-message-person-limit" label="When someone reaches their limit" value={ settings.messages.personLimit } placeholder={ PERSON_LIMIT_PLACEHOLDER } onChange={ set( 'messages.personLimit' ) }/>
       ) }

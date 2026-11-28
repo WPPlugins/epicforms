@@ -255,6 +255,22 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 						$submission->spam_reason = $spam_reason;
 					}
 
+					/**
+					 * Filters whether an entry the form accepts is marked as over a
+					 * limit of the add-on's own (a plan's monthly cap, say). It is
+					 * stored and the visitor sees the usual success: the form
+					 * never closes. Show it locked with `epicforms_submission_locked`.
+					 *
+					 * @since 1.5.0
+					 *
+					 * @param bool                              $over       False by default.
+					 * @param Epicformbuilder_Models_Submission $submission The entry (`spam_utc` is set when it goes to the spam folder).
+					 * @param Epicformbuilder_Models_Form       $form       The form.
+					 */
+					if ( null === $submission->over_limit_utc && true === (bool) apply_filters( 'epicforms_submission_over_limit', false, $submission, $form ) ) {
+						$submission->over_limit_utc = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
+					}
+
 					$result = $submission_repository->upsert( $submission );
 				}
 			} finally {

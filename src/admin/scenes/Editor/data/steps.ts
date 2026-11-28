@@ -13,8 +13,9 @@ export function addComponentAction(
   component: string,
   part: EditorPart | null,
   defaults: { properties: Record<string, unknown>, layout?: Record<string, unknown> },
+  afterId: string | null = null,
 ) {
   return part?.pinned
     ? addPinned( id, component, defaults.properties )
-    : addComponent( step, id, component, defaults.properties, defaults.layout )
+    : addComponent( step, id, component, defaults.properties, defaults.layout, afterId )
 }

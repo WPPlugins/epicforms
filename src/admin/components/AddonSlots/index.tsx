@@ -89,7 +89,7 @@ type AddonEditorPanelsProps = Omit<EditorPanelProps, 'isOpen' | 'open' | 'close'
 // Renders every add-on-contributed editor panel. Each draws its own launcher
 // and panel; the editor tracks which one (if any) is open. Panels are keyed by
 // part index + id, so two add-ons that pick the same id stay independent.
-export function AddonEditorPanels( { openPanel, setOpenPanel, form, replaceForm }: AddonEditorPanelsProps ): JSX.Element {
+export function AddonEditorPanels( { openPanel, setOpenPanel, form, replaceForm, launcherTarget = null }: AddonEditorPanelsProps ): JSX.Element {
   return (
     <Fragment>
       { PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
@@ -103,6 +103,7 @@ export function AddonEditorPanels( { openPanel, setOpenPanel, form, replaceForm 
                 close={ () => setOpenPanel( null ) }
                 form={ form }
                 replaceForm={ replaceForm }
+                launcherTarget={ launcherTarget }
               />
             </ErrorBoundary>
           )
@@ -206,15 +207,13 @@ export function AddonFormSettings( { form, updateAddon }: AddonFormSettingsProps
   return (
     <Fragment>
       { sections.map( ( { id, title, Component } ) => (
-        <Fragment key={ id }>
-          <div className="constructor__component-title">
-            { title }
-          </div>
+        /* A card of the General tab, like core's own sections (scenes/Editor/scenes/General) */
+        <section key={ id } id={ `general-section-addon-${ id }` } className="general-card" aria-labelledby={ `general-section-addon-${ id }-title` }>
+          <h2 id={ `general-section-addon-${ id }-title` } className="general-card__title">{ title }</h2>
           <ErrorBoundary>
             <Component form={ form } settings={ addons[ id ] } update={ value => updateAddon( id, value ) } />
           </ErrorBoundary>
-          <br/>
-        </Fragment>
+        </section>
       ) ) }
     </Fragment>
   )

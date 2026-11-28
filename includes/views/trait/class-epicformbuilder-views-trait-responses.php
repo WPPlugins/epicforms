@@ -17,7 +17,10 @@ trait Epicformbuilder_Response_Trait {
 
 	public function response() {
 
-		$submission = $this->response['submission'];
+		// A locked entry (epicforms_submission_locked) is shown without its answers.
+		$stored     = $this->response['submission'];
+		$submission = Epicformbuilder_Services_Submission_Lock::guard( $stored );
+		$locked     = Epicformbuilder_Services_Submission_Lock::was_locked( $stored, $submission );
 		$form       = $this->response['form'];
 
 		/** @var Epicformbuilder_Models_Form_Json_Field[] $fields */
@@ -87,36 +90,35 @@ trait Epicformbuilder_Response_Trait {
 		);
 
 		return [
-			'uid'         => $submission->uid,
-			'form'        => [
+			'uid'           => $submission->uid,
+			'form'          => [
 				'id'          => $form->uid,
 				'title'       => $form->json->title,
 				'description' => $form->json->description,
 			],
-			'fields'      => $fields,
-			'blurred'     => false,
-			'createdUTC'  => $submission->created_utc->getTimestamp(),
-			'viewedUTC'   => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
+			'fields'        => $fields,
+			'blurred'       => $locked,
+			'createdUTC'    => $submission->created_utc->getTimestamp(),
+			'viewedUTC'     => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
 			// Since 1.2.0: null in the inbox; reason, time and files warning in the spam folder.
-			'spam'        => Epicformbuilder_Services_Spam_Folder::describe( $submission ),
+			'spam'          => Epicformbuilder_Services_Spam_Folder::describe( $submission ),
 			// Since 1.2.0: for an inbox entry whose captcha couldn't be checked, which provider.
-			'unchecked'   => null !== $submission->captcha_unchecked && ! $submission->is_spam()
-				? [
-					'provider' => $submission->captcha_unchecked,
-					'name'     => Epicformbuilder_Services_Captcha::name( $submission->captcha_unchecked ),
-				]
+			'unchecked'     => null !== $submission->captcha_unchecked && ! $submission->is_spam()
+				? Epicformbuilder_Services_Captcha::unchecked_note( $submission->captcha_unchecked )
 				: null,
 			// Whether Mark as spam is offered: an inbox entry with no payment.
-			'canMarkSpam' => ! $submission->is_spam()
+			'canMarkSpam'   => ! $submission->is_spam()
 				&& Epicformbuilder_Repositories_Submissions::spam_columns_exist()
 				&& ! Epicformbuilder_Services_Spam_Verdict::holds_payment( $submission, $form ),
 			// Since 1.2.0: what happened to each email (and add-on action), or
 			// null when nothing was recorded (entries from before 1.2.0).
-			'actionLog'   => Epicformbuilder_Services_Action_Log::describe( $submission ),
+			'actionLog'     => Epicformbuilder_Services_Action_Log::describe( $submission ),
 			// Since 1.3.0: the WordPress account that sent the entry, or null for a guest or a removed account.
-			'submittedBy' => $this->submitted_by( $submission ),
-			// Since 1.3.0: a paid entry accepted past the form's entry limit.
-			'overLimit'   => null !== $submission->over_limit_utc,
+			'submittedBy'   => $this->submitted_by( $submission ),
+			// Since 1.3.0: an entry accepted past the form's entry limit (or, since
+			// 1.5.0, marked over an add-on's limit); `overLimitPaid` when it holds a payment.
+			'overLimit'     => null !== $submission->over_limit_utc,
+			'overLimitPaid' => null !== $submission->over_limit_utc && Epicformbuilder_Services_Spam_Verdict::holds_payment( $stored, $form ),
 		];
 	}
 
@@ -144,7 +146,12 @@ trait Epicformbuilder_Response_Trait {
 		];
 	}
 
-	public function dated_response_list() : array {
+	/**
+	 * The entries grouped by day, locked ones without their answers.
+	 *
+	 * @return array
+	 */
+	public function dated_response_list(): array {
 
 		$date      = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
 		$today     = $date->format( 'j M Y' );
@@ -152,9 +159,10 @@ trait Epicformbuilder_Response_Trait {
 
 		return array_reduce(
 			$this->submission_with_forms,
-			function( $acc, $rsp ) use ( $today, $yesterday ) {
+			function ( $acc, $rsp ) use ( $today, $yesterday ) {
 
-				$submission = $rsp['submission'];
+				$submission = Epicformbuilder_Services_Submission_Lock::guard( $rsp['submission'] );
+				$locked     = Epicformbuilder_Services_Submission_Lock::was_locked( $rsp['submission'], $submission );
 				$form       = $rsp['form'];
 
 				$key = $submission->created_utc->format( 'j M Y' );
@@ -202,7 +210,7 @@ trait Epicformbuilder_Response_Trait {
 						'description' => $form->json->description,
 					],
 					'fields'     => $fields,
-					'blurred'    => false,
+					'blurred'    => $locked,
 					'createdUTC' => $submission->created_utc->getTimestamp(),
 					'viewedUTC'  => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
 				];
@@ -214,5 +222,4 @@ trait Epicformbuilder_Response_Trait {
 			[]
 		);
 	}
-
 }

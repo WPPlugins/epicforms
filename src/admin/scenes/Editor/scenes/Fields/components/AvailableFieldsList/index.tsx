@@ -1,8 +1,6 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import uuid4 from 'uuid4'
-
-import CloseSVG from '@epicformbuilder/admin/images/close.svg?react'
 
 import { getIcon } from '@epicformbuilder/admin/editor/components/icons'
 import { getDefaults } from '@epicformbuilder/admin/editor/components/defaults'
@@ -10,6 +8,7 @@ import AddonTeaserTile from '@epicformbuilder/admin/editor/components/AddonTease
 import AddonTeaserNote from '@epicformbuilder/admin/editor/components/AddonTeaserTile/Note'
 
 import { maxPerForm } from '../../../../data/limits'
+import { filterSections } from '../../../../data/paletteSearch'
 import { addComponentAction } from '../../../../data/steps'
 import { addonCatalog, CatalogEntry } from '../../../../data/addonCatalog'
 import { buildPaletteSections, interleaveWithCore, CoreTileSpec, PaletteTile } from '../../../../data/addonPalette'
@@ -38,6 +37,27 @@ const BASIC_FIELDS: CoreTileSpec[] = [
   { name: 'Submit', label: 'Submit Button' },
 ]
 
+// Core "layout" tiles; add-on layout tiles (e.g. Steps) follow them.
+const LAYOUT_FIELDS: CoreTileSpec[] = [
+  { name: 'Title' },
+  { name: 'Subtitle' },
+  { name: 'Blank' },
+  { name: 'FreeText', label: 'Free Text' },
+]
+
+// Core "address" tiles.
+const ADDRESS_FIELDS: CoreTileSpec[] = [
+  { name: 'FullName', label: 'Full Name' },
+  { name: 'FirstName', label: 'First Name' },
+  { name: 'LastName', label: 'Last Name' },
+  { name: 'Address1', label: 'Address 1' },
+  { name: 'Address2', label: 'Address 2' },
+  { name: 'Country' },
+  { name: 'State', label: 'State/Region' },
+  { name: 'City' },
+  { name: 'PostCode', label: 'Zip/Post Code' },
+]
+
 // Core "Files Upload" tiles; add-on upload tiles join them.
 const FILE_FIELDS: CoreTileSpec[] = [
   { name: 'File', label: 'File Upload' },
@@ -46,13 +66,18 @@ const FILE_FIELDS: CoreTileSpec[] = [
 function Button( componentAmounts: Record<string, number> ) {
   const { step } = useStep()
   const dispatch = useDispatch()
+  const { sidebar, editField } = useSidebar()
+  // A new field goes after the selected field (see insertLayout) and becomes the selection.
+  const afterId = sidebar.settings.fields && '' !== sidebar.settings.id ? sidebar.settings.id : null
 
   const handleAddField = useCallback(
       ( component: string ) => {
         const defaults = getDefaults( component )
-        dispatch( addComponentAction( step, uuid4(), component, PluginsLoader.getEditorPart( component ), defaults ) )
+        const id = uuid4()
+        dispatch( addComponentAction( step, id, component, PluginsLoader.getEditorPart( component ), defaults, afterId ) )
+        editField( id )
       },
-      [step, dispatch]
+      [step, dispatch, afterId, editField]
   )
 
   return ({ name, label = '', twinSize = false }: { name: string, label?: string, twinSize?: boolean }) => {
@@ -112,31 +137,9 @@ function TileView( { item, Field, openTeaser, toggle }: {
 
 type OpenEntry = { title: string, entry: CatalogEntry } | null
 
-/** A whole section built only from add-on/teaser tiles (core has no hardcoded tiles for it). Hidden when empty. */
-function AddonSection( { title, tiles, Field, openTeaser, toggle, openEntry }: {
-  title: string
-  tiles: PaletteTile[]
-  Field: ReturnType<typeof Button>
-  openTeaser: string | null
-  toggle: ( name: string ) => void
-  openEntry: OpenEntry
-} ) {
-  if ( 0 === tiles.length ) return null
-
-  return (
-    <div className="components-panel__section">
-      <div className="components-panel__section-title">{ title }</div>
-      <div className="components-panel__item-box">
-        { tiles.map( tile => <TileView key={ tile.name } item={ tile } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/> ) }
-      </div>
-      { openEntry?.title === title && <AddonTeaserNote entry={ openEntry.entry }/> }
-    </div>
-  )
-}
-
-export default function AvailableActionsList() {
+export default function AvailableFieldsList() {
   const { fields } = usePackageWatch()
-  const { close: closeSidebar } = useSidebar()
+  const [ query, setQuery ] = useState( '' )
   const { openTeaser, toggle } = useAddonTeaserNote()
 
   const Field = Button( fields )
@@ -152,75 +155,44 @@ export default function AvailableActionsList() {
   const openCatalogEntry = openTeaser ? addonCatalog.find( e => e.component === openTeaser ) ?? null : null
   const openEntry: OpenEntry = openCatalogEntry ? { title: openCatalogEntry.section, entry: openCatalogEntry } : null
 
+  // Every section of the list, core tiles and add-on/teaser tiles alike, so the search covers them all.
+  const all: { title: string, tiles: Array<CoreTileSpec | PaletteTile> }[] = [
+    { title: 'layout', tiles: [ ...LAYOUT_FIELDS, ...( byTitle['layout'] ?? [] ) ] },
+    { title: 'Basic Fields', tiles: interleaveWithCore( BASIC_FIELDS, byTitle['Basic Fields'] ?? [] ) },
+    { title: 'Files Upload', tiles: interleaveWithCore( FILE_FIELDS, byTitle['Files Upload'] ?? [] ) },
+    { title: 'address', tiles: ADDRESS_FIELDS },
+    { title: 'E-commerce product cards', tiles: byTitle['E-commerce product cards'] ?? [] },
+    { title: 'payment gateways', tiles: byTitle['payment gateways'] ?? [] },
+    ...extraSections,
+  ]
+  const shown = filterSections( all, query )
+
   return (
       <div className="components-panel-content">
-        <div className="components-panel__section components-panel__section_flex">
-          <div className="flex">
-          <span className="btn btn__close-panel" onClick={e => closeSidebar()}>
-            <CloseSVG/>
-          </span>
-            <div className="components-panel__title">
-              Form Components
+        <div className="components-panel__section">
+          <div className="components-panel__title">
+            Fields
+          </div>
+          <input
+            type="search"
+            className="components-panel__search"
+            placeholder="Search fields…"
+            aria-label="Search fields"
+            value={ query }
+            onChange={ e => setQuery( e.target.value ) }
+          />
+        </div>
+        { 0 === shown.length && <div className="components-panel__empty">No fields match</div> }
+        { shown.map( section => (
+          <div key={ section.title } className="components-panel__section">
+            <div className="components-panel__section-title">{ section.title }</div>
+            <div className="components-panel__item-box">
+              { section.tiles.map( item =>
+                <TileView key={ item.name } item={ item } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/>
+              ) }
             </div>
+            { section.title === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
           </div>
-        </div>
-        <div className="components-panel__section">
-          <div className="components-panel__section-title">
-            layout
-          </div>
-          <div className="components-panel__item-box">
-            <Field name="Title"/>
-            <Field name="Subtitle"/>
-            <Field name="Blank"/>
-            <Field name="FreeText" label="Free Text"/>
-            { ( byTitle['layout'] ?? [] ).map( item =>
-              <TileView key={ item.name } item={ item } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/>
-            ) }
-          </div>
-          { 'layout' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-        </div>
-        <div className="components-panel__section">
-          <div className="components-panel__section-title">
-            Basic Fields
-          </div>
-          <div className="components-panel__item-box">
-            { interleaveWithCore( BASIC_FIELDS, byTitle['Basic Fields'] ?? [] ).map( item =>
-              <TileView key={ item.name } item={ item } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/>
-            ) }
-          </div>
-          { 'Basic Fields' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-        </div>
-        <div className="components-panel__section">
-          <div className="components-panel__section-title">
-            Files Upload
-          </div>
-          <div className="components-panel__item-box">
-            { interleaveWithCore( FILE_FIELDS, byTitle['Files Upload'] ?? [] ).map( item =>
-              <TileView key={ item.name } item={ item } Field={ Field } openTeaser={ openTeaser } toggle={ toggle }/>
-            ) }
-          </div>
-          { 'Files Upload' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-        </div>
-        <div className="components-panel__section">
-          <div className="components-panel__section-title">
-            address
-          </div>
-          <div className="components-panel__item-box">
-            <Field name="FullName" label="Full Name"/>
-            <Field name="FirstName" label="First Name"/>
-            <Field name="LastName" label="Last Name"/>
-            <Field name="Address1" label="Address 1"/>
-            <Field name="Address2" label="Address 2"/>
-            <Field name="Country"/>
-            <Field name="State" label="State/Region"/>
-            <Field name="City"/>
-            <Field name="PostCode" label="Zip/Post Code"/>
-          </div>
-        </div>
-        <AddonSection title="E-commerce product cards" tiles={ byTitle['E-commerce product cards'] ?? [] } Field={ Field } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
-        <AddonSection title="payment gateways" tiles={ byTitle['payment gateways'] ?? [] } Field={ Field } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
-        { extraSections.map( section => (
-          <AddonSection key={ section.title } title={ section.title } tiles={ section.tiles } Field={ Field } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
         ) ) }
       </div>
   )

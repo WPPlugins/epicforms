@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/../includes/class-epicformbuilder-rest-admin-controller.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-settings-get.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-settings-update.php';
+require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-spam-check-update.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-captcha-alert-dismiss.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-action-alert-dismiss.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-alert-test.php';
@@ -39,6 +40,8 @@ class Epicformbuilder_REST_Admin_Settings_Controller extends Epicformbuilder_RES
 				$routes['api.admin.settings.get'] = $this->namespace . '/settings';
 				// PATCH epicforms/v1.0.0/admin/settings.
 				$routes['api.admin.settings.update'] = $this->namespace . '/settings';
+				// POST epicforms/v1.0.0/admin/settings/spam-check.
+				$routes['api.admin.settings.spamCheck'] = $this->namespace . '/settings/spam-check';
 				// POST epicforms/v1.0.0/admin/captcha-alert/dismiss.
 				$routes['api.admin.captcha-alert.dismiss'] = $this->namespace . '/captcha-alert/dismiss';
 				// POST epicforms/v1.0.0/admin/action-failures/dismiss.
@@ -72,6 +75,20 @@ class Epicformbuilder_REST_Admin_Settings_Controller extends Epicformbuilder_RES
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Settings_Update::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Settings_Update::class, 'schema' ],
+					'permission_callback' => [ self::class, 'can_manage' ],
+				],
+			]
+		);
+
+		// api.admin.settings.spamCheck: POST epicforms/v1.0.0/admin/settings/spam-check.
+		register_rest_route(
+			$this->namespace,
+			'/settings/spam-check',
+			[
+				[
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => [ Epicformbuilder_Handlers_REST_API_Spam_Check_Update::class, 'callback' ],
+					'schema'              => [ Epicformbuilder_Handlers_REST_API_Spam_Check_Update::class, 'schema' ],
 					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			]

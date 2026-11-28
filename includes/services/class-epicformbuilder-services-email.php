@@ -117,9 +117,13 @@ class Epicformbuilder_Services_Email {
 		$content = $this->tags_service->apply( $notification->body, $submission, $form );
 		$content = $this->tags_service->clear( $content );
 
-		// Since 1.3.0: a paid entry accepted past the form's entry limit says so.
+		// Since 1.3.0: a paid entry accepted past the form's entry limit says so;
+		// since 1.5.0, one an add-on marked over its own limit says only that.
 		if ( null !== $submission->over_limit_utc ) {
-			$content = '<p>' . esc_html__( 'This entry was accepted over the form\'s entry limit because it was already paid.', 'epicforms' ) . '</p>' . $content;
+			$line    = Epicformbuilder_Services_Spam_Verdict::holds_payment( $submission, $form )
+				? __( 'This entry was accepted over the form\'s entry limit because it was already paid.', 'epicforms' )
+				: __( 'This entry was accepted over the limit.', 'epicforms' );
+			$content = '<p>' . esc_html( $line ) . '</p>' . $content;
 		}
 
 		$content = ( function ( string $content, Epicformbuilder_Models_Form $form, Epicformbuilder_Models_Submission $submission ) {

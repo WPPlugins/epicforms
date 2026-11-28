@@ -3001,82 +3001,6 @@
         }
     }
 
-    .constructor__dots {
-        position: relative;
-        right: -20px;
-        top: -10px;
-        z-index: 200;
-        cursor: pointer;
-
-        &:hover {
-            z-index: 210;
-        }
-
-        &-content {
-            visibility: hidden;
-            opacity: 0;
-            position: absolute;
-            background: #34384d;
-            color: #9699ab;
-            padding: 0;
-            right: 0;
-            top: 20px;
-            cursor: pointer;
-            border-radius: 5px;
-            border-top-left-radius: 0;
-            border-top-right-radius: 0;
-
-            &:before {
-                content: "";
-                position: absolute;
-                background: #34384d;
-                width: 100%;
-                height: 25px;
-                top: -25px;
-                right: 0;
-                border-radius: 5px;
-                border-bottom-left-radius: 0;
-                border-bottom-right-radius: 0;
-            }
-        }
-
-        &-link {
-            background-repeat: no-repeat;
-            background-position: 15px 47%;
-            background-size: 18px;
-            display: block;
-            color: #9699ab;
-            font-size: 14px;
-            padding: 8px 40px 9px 40px;
-
-            &:hover {
-                background-color: #3c3d4f;
-                color: #fff;
-            }
-
-            &.disabled {
-                opacity: 0.5;
-                cursor: not-allowed;
-            }
-
-            &_del {
-                background-image: url("./images/del.svg");
-                border-top-left-radius: 5px;
-                border-top-right-radius: 5px;
-            }
-
-            &_duplicate {
-                background-image: url("./images/duplicate-grey.svg");
-            }
-
-            // The last entry, Duplicate or an add-on's field action.
-            &:last-child {
-                border-bottom-left-radius: 5px;
-                border-bottom-right-radius: 5px;
-            }
-        }
-    }
-
     // Add-on badges (AdminParts.fieldBadges) at a canvas field's top-left corner.
     .constructor__badges {
         position: absolute;
@@ -3200,11 +3124,6 @@
         z-index: 5;
     }
 
-    .constructor__dots:hover .constructor__dots-content {
-        visibility: visible;
-        opacity: 1;
-    }
-
     .editor-wrapper {
         flex: 1 0 auto;
         width: 785px;
@@ -3245,7 +3164,6 @@
     }
 
     .components-panel__title {
-        margin-left: 15px;
         font-family: "IBM Plex Sans", sans-serif;
         font-weight: 500;
         font-size: 24px;
@@ -3989,17 +3907,7 @@
         padding-left: 0;
     }
 
-    .components-panel-open .slide-part,
-    .editor-panel-open .slide-part {
-        width: 850px;
-    }
-
-    @media (min-width: 1440px) {
-        .components-panel-open .slide-part,
-        .editor-panel-open .slide-part {
-            width: calc(100% - 572px);
-        }
-    }
+    /* The editor's columns: scenes/Editor/layout.css */
 
     .components-panel-open .components-panel {
         position: absolute;

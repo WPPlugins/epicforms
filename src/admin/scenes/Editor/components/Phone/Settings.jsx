@@ -90,7 +90,7 @@ export default function Phone ({
         <div className="component-settings__section">
           <div className="component-settings__row">
             <div className="component-settings__title-small">
-              Error message for: “Email you provided is of a wrong format.”
+              Error message for a phone number in the wrong format
             </div>
             <input
               type="text"
@@ -99,7 +99,7 @@ export default function Phone ({
               onChange={ onChange(id, 'errorWrongData') }
             />
             <div className="component-settings__description">
-              Enter error message text in case input is not a proper email
+              Shown when the input isn’t a valid phone number.
             </div>
           </div>
         </div>

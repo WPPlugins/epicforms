@@ -1,9 +1,8 @@
+import { restHeaders } from '@epicformbuilder/common/services/requestHeaders'
+
 const fetchInit = () => {
   return {
-    headers: {
-      'Accept': 'application/json',
-      'X-WP-Nonce': window.__EPICFORMBUILDER__.__WP_API__.nonce
-    }
+    headers: restHeaders({ 'Accept': 'application/json' })
   }
 }
 
@@ -215,6 +214,13 @@ export function fetchFormStatistics (uid, start, end) {
     .then(data => data.json())
 }
 
+/* A refused create (an add-on's cap, say) answers with a WP_Error: reject
+   with its message so the popup can show it. */
+const NOT_CREATED = 'The form wasn’t created. Please try again.'
+const createdOrError = response => response.json().catch(() => null).then(body =>
+  response.ok ? body : Promise.reject(new Error(body?.message || NOT_CREATED))
+)
+
 export function createForm (name, description, alias) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
@@ -240,7 +246,7 @@ export function createForm (name, description, alias) {
       }
     )
   )
-    .then(data => data.json())
+    .then(createdOrError)
 }
 
 export function updateFormDraft(uid, data) {
@@ -615,7 +621,7 @@ export function duplicateForm (formUid, data) {
       }
     )
   )
-    .then(data => data.json())
+    .then(createdOrError)
 }
 
 export async function fetchSettings() {
@@ -650,6 +656,34 @@ export function updateSettings( settings ) {
       }
   )
   .then( data => data.json() )
+}
+
+/**
+ * Checks the site's spam check keys with the service and saves them.
+ * Resolves `{ check: 'valid' | 'unreachable', spam_check }`; rejects with
+ * the server's message when the keys are refused.
+ */
+export async function saveSpamCheck( body ) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const init = fetchInit()
+
+  const response = await window.fetch(
+    router.urlFor( wpApi.root, 'api.admin.settings.spamCheck', {}, {} ),
+    {
+      ...init,
+      method: 'POST',
+      headers: { ...init.headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify( body ),
+    }
+  )
+  const data = await response.json().catch( () => null )
+
+  if ( ! response.ok || ! data?.result ) {
+    throw new Error( data?.message || 'The keys could not be saved. Please try again.' )
+  }
+
+  return data
 }
 
 export function fetchLogFiles() {

@@ -1,154 +1,141 @@
 import {
-  type CaptchaAction,
-  type InteractiveApi,
-  type InvisibleApi,
+  type CheckResult,
+  type Service,
+  type ServiceApi,
+  type SpamCheckAction,
   LOAD_TIMEOUT_MS,
-  isInteractive,
-  loadProvider,
-  withTimeout,
+  TOKEN_MAX_AGE_MS,
+  loadService,
+  runHidden,
 } from './providers'
 
 /*
- * One form's captcha, from loading the provider to handing over a token.
+ * One form's Spam check: the service's script starts loading when the form
+ * shows, the check starts hidden on the visitor's first interaction with the
+ * form (so Submit rarely waits), and Submit uses that result or, when there
+ * is none still good, runs the check itself.
  *
- * Nobody is ever refused here. A script that can't load (an ad blocker, a
- * network problem) or a widget that errors gives no token, and the form
- * submits anyway: the server then files the entry as `captcha_missing` in the
- * spam folder for the owner to review. The only time Submit waits is when a
- * Turnstile or hCaptcha widget has loaded and needs the visitor to do
- * something: it says "Please complete the check" and carries on by itself once
- * the check is done (or the widget fails).
+ * Nobody is ever refused or asked to do anything. Within the limit, counted
+ * from Submit:
+ * - a script that never loads (blocked, offline) gives null: nothing is
+ *   recorded, and the server files the entry in Spam as `captcha_missing`;
+ * - a service that loaded but didn't answer in time gives "unsure", as when
+ *   it wants a challenge: Spam as `captcha_unsure`.
  */
 
-export type CaptchaState =
-  | 'idle'      // not shown yet (an earlier step of a multi-step form)
-  | 'loading'   // the provider's script is loading
-  | 'ready'     // the widget is shown and has no token: it needs the visitor
-  | 'solved'    // the widget has a token
-  | 'error'     // the script or the widget failed: no token will come
-
-export const WAIT_MESSAGE = 'Please complete the check'
-
-export interface Captcha {
-  readonly action: CaptchaAction
-  readonly interactive: boolean
-  state (): CaptchaState
-  /** True while a submission is waiting for the visitor to complete the check. */
-  waiting (): boolean
-  /** Shows the widget in `el` (Turnstile, hCaptcha), or starts loading reCAPTCHA. Once. */
-  mount ( el?: HTMLElement | null ): void
-  /** The provider's token for this submission, or null when there can't be one. */
-  token (): Promise<string | null>
-  /** Clears the token after a submission, so the next one gets a fresh one. */
-  reset (): void
-  subscribe ( listener: () => void ): () => void
+export interface SpamCheck {
+  readonly action: SpamCheckAction
+  readonly service: Service
+  readonly siteKey: string
+  /** Starts loading the service, rendering later into `host` (off screen). Once. */
+  prepare ( host: HTMLElement ): void
+  /** Starts the check ahead of Submit, unless one is running or a result is still good. */
+  warm (): void
+  /** The result for one submission: the early one if still good, else a new check. Never rejects. */
+  check (): Promise<CheckResult>
 }
 
-export interface CaptchaDeps {
-  load: ( component: string, siteKey: string ) => Promise<InteractiveApi | InvisibleApi>
+export interface SpamCheckDeps {
+  load: ( service: Service ) => Promise<ServiceApi>
+  run: ( service: Service, api: ServiceApi, host: HTMLElement, siteKey: string ) => Promise<CheckResult>
   timeoutMs: number
+  now?: () => number
 }
 
-const defaultDeps: CaptchaDeps = { load: loadProvider, timeoutMs: LOAD_TIMEOUT_MS }
+const defaultDeps: SpamCheckDeps = { load: loadService, run: runHidden, timeoutMs: LOAD_TIMEOUT_MS }
 
-export function createCaptcha ( action: CaptchaAction, deps: CaptchaDeps = defaultDeps ): Captcha {
+const TIMED_OUT = Symbol( 'timed out' )
+
+/** One run of the service: started early or at Submit. */
+interface Attempt {
+  startedAt: number
+  loaded: boolean
+  settled: boolean
+  value: CheckResult
+  result: Promise<CheckResult>
+}
+
+export function createSpamCheck ( action: SpamCheckAction, deps: SpamCheckDeps = defaultDeps ): SpamCheck {
+  const service = action.service as Service
   const siteKey = ( action.siteKey ?? '' ).trim()
-  const interactive = isInteractive( action.component )
-  const listeners = new Set<() => void>()
+  const now = deps.now ?? ( () => Date.now() )
+  const maxAge = TOKEN_MAX_AGE_MS[ service ] ?? 100000
 
-  let state: CaptchaState = 'idle'
-  let isWaiting = false
-  let current: string | null = null
-  let widget: unknown = null
-  let api: InteractiveApi | null = null
-  let invisible: Promise<InvisibleApi> | null = null
+  let host: HTMLElement | null = null
+  let loading: Promise<ServiceApi> | null = null
+  let attempt: Attempt | null = null
 
-  const notify = () => listeners.forEach( fn => { try { fn() } catch { /* a listener's problem */ } } )
-  const set = ( next: CaptchaState ) => { state = next; notify() }
-
-  /* Resolves once the state satisfies `done`. */
-  const until = ( done: ( s: CaptchaState ) => boolean ): Promise<void> => new Promise( resolve => {
-    if ( done( state ) ) return resolve()
-    const off = subscribe( () => { if ( done( state ) ) { off(); resolve() } } )
-  } )
-
-  function subscribe ( listener: () => void ): () => void {
-    listeners.add( listener )
-    return () => { listeners.delete( listener ) }
+  const load = (): Promise<ServiceApi> => {
+    if ( ! loading ) {
+      loading = deps.load( service )
+      loading.catch( () => { loading = null } )
+    }
+    return loading
   }
 
-  function mountInteractive ( el: HTMLElement ) {
-    set( 'loading' )
-    ;( deps.load( action.component, siteKey ) as Promise<InteractiveApi> )
-      .then( loaded => {
-        api = loaded
-        widget = loaded.render( el, siteKey, {
-          callback: token => { current = token || null; set( current ? 'solved' : 'ready' ) },
-          // The provider may still recover and call back with a token.
-          error: () => { if ( ! current ) set( 'error' ) },
-          expired: () => { current = null; set( 'ready' ) },
-        } )
-        if ( 'loading' === state ) set( 'ready' )
-      } )
-      .catch( () => set( 'error' ) )
+  /** Off screen, never `display: none`, which stops services rendering. */
+  const ensureHost = (): HTMLElement => {
+    if ( ! host ) {
+      host = document.createElement( 'div' )
+      host.className = 'epicforms-spam-check-host'
+      document.body.appendChild( host )
+    }
+    return host
   }
 
-  function loadInvisible (): Promise<InvisibleApi> {
-    invisible ??= deps.load( action.component, siteKey ) as Promise<InvisibleApi>
-    invisible.catch( () => { invisible = null } )
-    return invisible
+  const start = (): Attempt => {
+    const a: Attempt = { startedAt: now(), loaded: false, settled: false, value: null, result: Promise.resolve( null ) }
+    a.result = load()
+      .then( api => { a.loaded = true; return deps.run( service, api, ensureHost(), siteKey ) } )
+      .catch( () => null )
+      .then( value => { a.settled = true; a.value = value ?? null; return a.value } )
+    return a
+  }
+
+  const old = ( a: Attempt ) => now() - a.startedAt > maxAge
+
+  /** Still worth waiting for, or using: running and not hung, or a result that hasn't expired. */
+  const good = ( a: Attempt | null ): a is Attempt => {
+    if ( ! a ) return false
+    if ( ! a.settled ) return ! old( a )
+    if ( null === a.value ) return false
+    return 'unsure' in a.value || ! old( a )
   }
 
   return {
     action,
-    interactive,
-    state: () => state,
-    waiting: () => isWaiting,
-    subscribe,
+    service,
+    siteKey,
 
-    mount ( el ) {
-      if ( 'idle' !== state ) return
-      if ( ! interactive ) {
-        // Loaded up front: the provider scores the visitor's time on the page.
-        set( 'loading' )
-        loadInvisible().then( () => set( 'ready' ), () => set( 'error' ) )
-        return
-      }
-      if ( el ) mountInteractive( el )
+    prepare ( el ) {
+      if ( host ) return
+      host = el
+      void load().catch( () => {} )
     },
 
-    async token () {
-      if ( ! interactive ) {
-        try {
-          const loaded = await withTimeout( loadInvisible(), deps.timeoutMs, 'reCAPTCHA' )
-          const token = await withTimeout( loaded.execute( siteKey ), deps.timeoutMs, 'reCAPTCHA' )
-          return 'string' === typeof token && '' !== token ? token : null
-        } catch {
-          return null
-        }
-      }
+    warm () {
+      if ( good( attempt ) ) return
+      attempt = start()
+    },
 
-      if ( 'loading' === state ) await until( s => 'loading' !== s )
-      if ( 'solved' === state && current ) return current
-      if ( 'ready' !== state ) return null // never shown, or failed
+    async check () {
+      // An early "unsure" isn't repeated while the visitor types, but Submit
+      // asks again: a puzzle the service wanted is closed before it shows.
+      const unsure = !! attempt?.settled && null !== attempt.value && 'unsure' in attempt.value
+      const a = good( attempt ) && ! unsure ? attempt as Attempt : start()
+      // A token is good for one entry only.
+      attempt = null
 
-      isWaiting = true
-      notify()
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const deadline = new Promise<typeof TIMED_OUT>( resolve => { timer = setTimeout( () => resolve( TIMED_OUT ), deps.timeoutMs ) } )
+
       try {
-        await until( s => 'solved' === s || 'error' === s )
+        const result = await Promise.race( [ a.result, deadline ] )
+        if ( TIMED_OUT !== result ) return result
+        return a.loaded ? { unsure: true } : null
       } finally {
-        isWaiting = false
-        notify()
+        clearTimeout( timer )
       }
-
-      return 'solved' === state ? current : null
-    },
-
-    reset () {
-      if ( ! interactive || null === widget || ! api ) return
-      try { api.reset( widget ) } catch { /* the widget is gone */ }
-      current = null
-      if ( 'error' !== state ) set( 'ready' )
     },
   }
 }

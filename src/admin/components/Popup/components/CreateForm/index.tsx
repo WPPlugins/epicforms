@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 
@@ -24,14 +24,17 @@ export default function() {
     handleSubmit,
     formState: { errors }
   } = useForm()
+  const [ refused, setRefused ] = useState( '' )
 
   const onSubmit = ( data: any) => {
     const { name, description } = data as { name: string, description: string }
+    setRefused( '' )
     createForm( name, description, popup.alias )
       .then( result => {
         closePopup()
         navigate( `/editor/${ result.uid }/fields` )
       })
+      .catch( ( error: Error ) => setRefused( error.message ) )
   }
 
   return (
@@ -75,6 +78,7 @@ export default function() {
           >
             Create Form
           </button>
+          { refused && <div className="popup__subtitle" role="alert" style={ { color: '#ef4444' } }>{ refused }</div> }
         </div>
       </div>
   )

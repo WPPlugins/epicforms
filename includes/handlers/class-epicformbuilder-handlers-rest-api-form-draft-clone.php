@@ -41,6 +41,11 @@ class Epicformbuilder_Handlers_REST_API_Form_Draft_Clone implements Epicformbuil
 				);
 			}
 
+			$problems = Epicformbuilder_Services_Form_Creation::problems( 'duplicate', [ 'from' => $source_form->uid ] );
+			if ( [] !== $problems ) {
+				return Epicformbuilder_Services_Form_Creation::refusal( $problems );
+			}
+
 			$new_form                    = clone $source_form;
 			$new_form->uid               = Uuid::v4()->toRfc4122();
 			$new_form->created_utc       = new DateTime( 'now', new DateTimeZone( 'UTC' ) );

@@ -10,27 +10,22 @@ import {
   duplicateAction,
   removeAction,
   updateActionProperty,
-  updateAllActionsProperty,
   getFormSelector,
 } from '@epicformbuilder/admin/data';
 
 import ComponentActions from './components/ComponentActions'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
+import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
+import { groupActions } from '../../data/actionGroups'
+import { addonCatalog } from '../../data/addonCatalog'
+import { buildPaletteSections } from '../../data/addonPalette'
 
 import defaults from '@epicformbuilder/admin/editor/components/defaults'
-
-function haveAnyActiveOn(store) {
-  return Boolean(store.Editor.data.form.actions
-    .filter(action => !['SuccessMessage', 'FailureMessage', 'ProcessingMessage'].includes(action.component))
-    .find(action => action.active)
-  )
-}
 
 export default function Actions() {
   const form = useSelector( getFormSelector )
   const dispatch = useDispatch()
-  const showActiveOn = useSelector( haveAnyActiveOn )
-  const { sidebar: { settings: { id: selectedElement } }, close: closeSidebar, addAction: addActionSidebar, editAction } = useSidebar()
+  const { sidebar: { settings: { id: selectedElement } }, close: closeSidebar, editAction } = useSidebar()
 
   const actions = form.actions.map( a => a.component, [] )
   /* Adding default action components */
@@ -46,8 +41,9 @@ export default function Actions() {
   }
 
   const handleDuplicate = id => {
-    closeSidebar()
-    dispatch( duplicateAction( id, uuid4() ) )
+    const copy = uuid4()
+    dispatch( duplicateAction( id, copy ) )
+    editAction( copy )
   }
 
   function handleClick(id, active) {
@@ -62,8 +58,15 @@ export default function Actions() {
     }
   }
 
-  function getActionItems() {
-    return form.actions.map(action => {
+  /* Add-on actions sit under the heading of their list section */
+  const activePluginSlugs = Object.keys( window.__EPICFORMBUILDER__?.__PLUGINS__ ?? {} )
+  const sectionOf = Object.fromEntries(
+    buildPaletteSections( 'actions', PluginsLoader.editorParts(), addonCatalog, activePluginSlugs )
+      .flatMap( section => section.tiles.map( tile => [ tile.name, section.title ] ) )
+  )
+
+  function getActionItems( actions ) {
+    return actions.map(action => {
       const Component = getComponent( action.component )
       const permanent = ['SuccessMessage', 'FailureMessage', 'ProcessingMessage'].includes(action.component)
       return (
@@ -98,36 +101,16 @@ export default function Actions() {
     })
   }
 
-  function handleActive(e) {
-    dispatch( updateAllActionsProperty( 'active', e.target.checked ) )
-  }
-
   return (
-    <>
-      <div className="top-panel-editor">
-        <div className="top-panel-editor__item top-panel-editor__item_flex">
-          <div className="switch__container">
-            <label className="switch" htmlFor="checkbox-active">
-              <input
-                id="checkbox-active"
-                type="checkbox"
-                checked={ showActiveOn }
-                onChange={ handleActive }
-              />
-              <div className="slider round"/>
-            </label>
-            <span className="switch__text">Active</span>
+    <div className="editor-wrapper">
+      <section className="constructor">
+        { groupActions( form.actions, component => sectionOf[ component ] ?? null ).map( group => (
+          <div key={ group.title } className="constructor__action-group">
+            <div className="constructor__action-group-title">{ group.title }</div>
+            { getActionItems( group.actions ) }
           </div>
-        </div>
-      </div>
-      <div className="editor-wrapper">
-        <section className="constructor">
-          { getActionItems() }
-          <div className="constructor__add-component" onClick={ e => addActionSidebar() }>
-            <span>Add Action</span>
-          </div>
-        </section>
-      </div>
-    </>
+        ) ) }
+      </section>
+    </div>
   )
 }

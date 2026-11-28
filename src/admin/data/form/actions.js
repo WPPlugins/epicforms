@@ -4,7 +4,7 @@ export const REQUEST_LOAD = 'scenes/Builder/data/form/REQUEST_LOAD'
 export const requestLoad = id => ({ type: REQUEST_LOAD, id })
 
 export const RESPONSE_LOAD_SUCCESS = 'scenes/Builder/data/form/RESPONSE_LOAD_SUCCESS'
-export const receiveLoadSuccess = form => ({ type: RESPONSE_LOAD_SUCCESS, form })
+export const receiveLoadSuccess = ( form, unpublishedChanges = false ) => ({ type: RESPONSE_LOAD_SUCCESS, form, unpublishedChanges })
 
 export const RESPONSE_LOAD_ERROR = 'scenes/Builder/data/form/RESPONSE_LOAD_ERROR'
 export const receiveLoadError = id => ({ type: RESPONSE_LOAD_ERROR, id })
@@ -18,8 +18,9 @@ export const load = id => {
         error => dispatch(receiveLoadError(id))
       )
       .then(json => {
-          /* TODO: remove setTimeout when on production, the only matter to have it here is to see animation on local environment */
-          dispatch(receiveLoadSuccess(json))
+          /* unpublishedChanges describes the stored draft, it isn't part of the form */
+          const { unpublishedChanges, ...form } = json
+          dispatch(receiveLoadSuccess(form, !! unpublishedChanges))
         }
       )
   }
@@ -104,7 +105,8 @@ export const updateLayoutHeight = ( id, height ) => {
 }
 
 export const ADD_COMPONENT = 'scenes/Builder/data/form/ADD_COMPONENT'
-export const addComponent = ( step, id, component, properties, layout ) => ({ type: ADD_COMPONENT, step, id, component, properties, layout })
+/* afterId: the selected field the new one goes after, or null (above Submit, else at the bottom) */
+export const addComponent = ( step, id, component, properties, layout, afterId = null ) => ({ type: ADD_COMPONENT, step, id, component, properties, layout, afterId })
 
 export const ADD_ACTION = 'scenes/Builder/data/form/ADD_ACTION'
 export const addAction = ( id, action, properties ) => ({ type: ADD_ACTION, id, action, properties })

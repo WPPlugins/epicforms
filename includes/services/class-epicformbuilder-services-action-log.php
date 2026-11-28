@@ -333,6 +333,11 @@ class Epicformbuilder_Services_Action_Log {
 			return new WP_Error( 'epicforms_submission_not_found', __( 'This entry no longer exists.', 'epicforms' ), [ 'status' => 404 ] );
 		}
 
+		// A locked entry's answers stay on the server, emails included.
+		if ( Epicformbuilder_Services_Submission_Lock::is_locked( $submission ) ) {
+			return Epicformbuilder_Services_Submission_Lock::refusal();
+		}
+
 		if ( ! Epicformbuilder_Repositories_Action_Log::table_exists() ) {
 			return new WP_Error(
 				'epicforms_action_log_unavailable',

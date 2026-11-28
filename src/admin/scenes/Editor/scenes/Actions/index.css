@@ -2,3 +2,16 @@
     border-radius: 4px;
     position: relative;
 }
+
+:where(#epicforms) .constructor__action-group {
+    margin-bottom: 20px;
+}
+
+:where(#epicforms) .constructor__action-group-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8d93a8;
+    margin: 0 0 8px;
+}

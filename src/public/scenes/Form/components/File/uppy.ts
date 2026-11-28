@@ -5,6 +5,7 @@
 import Uppy from '@uppy/core'
 import XHRUpload from '@uppy/xhr-upload'
 
+import { addOnHeaders } from '@epicformbuilder/common/services/requestHeaders'
 import { messageOf, TOKEN_HEADER, UPLOAD_FAILED, UploadRequestError, uploadUrl } from './api'
 
 export interface FileFieldJson {
@@ -69,7 +70,7 @@ export function xhrOptions( form: string, field: string, token: () => string ) {
     formData: true,
     fieldName: 'file',
     allowedMetaFields: [] as string[],
-    headers: () => ( { [ TOKEN_HEADER ]: token() } ),
+    headers: () => ( { ...addOnHeaders(), [ TOKEN_HEADER ]: token() } ),
     // A refusal (4xx) is final; only a lost connection, the rate limit or a
     // server error is worth retrying.
     shouldRetry: ( xhr: { status: number } ) => 0 === xhr.status || 429 === xhr.status || xhr.status >= 500,

@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -161,6 +161,27 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.5.0 =
+* Added: one Spam check for the whole site: Cloudflare Turnstile, hCaptcha or reCAPTCHA v3, with the keys entered once in Settings → Spam protection
+* Added: the Spam check runs out of sight and starts when a visitor first uses the form, so Submit doesn't wait for it
+* Added: entries the Spam check isn't sure about go to the Spam folder instead of being refused
+* Added: spam check keys are checked with the service when you save them
+* Added: the suggested privacy policy text names the spam check service
+* Changed: the Spam check action replaces the separate Turnstile, hCaptcha and reCAPTCHA v3 actions
+* Improved: a new form editor layout, with the field list beside the form and the settings on the right
+* Added: an outline of the form's fields, step by step, in the right panel
+* Improved: the selected field has a toolbar, and a right-click opens its menu
+* Improved: new fields are added after the selected field
+* Improved: search and compact tiles in the field list
+* Improved: a form's actions are grouped by kind
+* Improved: the General tab is split into sections
+* Improved: one button that says Save, then Publish
+* Improved: on smaller screens the field list and outline fold into side rails
+* Added: hooks for add-ons: request headers, limits on new forms, switching dashboard sections off, entry caps, and running the dashboard on their own page
+* Fixed: opening a form no longer marks it as changed
+* Fixed: payment gateway logos show at a readable size in the field list
+* Fixed: clearer texts in the Phone, Time, Free Text, Submit and message settings
 
 = 1.4.1 =
 * Fixed: a privacy erasure also deletes CSV exports that hold the entry on their first or last day

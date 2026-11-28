@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *  - `aliases`     other names the model may use (matched ignoring case, spaces, `-` and `_`);
  *  - `addable`     whether the AI may add it (false: it may only change one already there);
  *  - `max`         at most this many per form (0 = no limit);
- *  - `group`       at most one component of this group per form (e.g. `captcha`);
+ *  - `group`       at most one component of this group per form;
  *  - `last`        it must sit on the last step (it submits the form);
  *  - `steps`       (pinned) the component turns the form into a multi-step form and needs at least
  *                  this many steps;
@@ -259,20 +259,6 @@ class Epicformbuilder_Services_AI_Catalog {
 			'props'       => $props,
 		] + $more;
 
-		$captcha = static fn( string $description, array $aliases ): array => $action(
-			$description,
-			[
-				'label'  => $name,
-				'active' => $active,
-			],
-			[
-				'aliases' => $aliases,
-				'max'     => 1,
-				'group'   => 'captcha',
-				'note'    => 'Needs the site key and secret, which the owner adds in its settings.',
-			]
-		);
-
 		$alert = static fn( string $description, string $needs, array $aliases ): array => $action(
 			$description,
 			[
@@ -444,9 +430,19 @@ class Epicformbuilder_Services_AI_Catalog {
 			),
 
 			// Spam protection.
-			'Turnstile'         => $captcha( 'Cloudflare Turnstile spam check', [ 'cloudflare', 'cloudflareturnstile' ] ),
-			'HCaptcha'          => $captcha( 'hCaptcha spam check', [] ),
-			'ReCaptchaV3'       => $captcha( 'Google reCAPTCHA v3 spam check', [ 'recaptcha', 'captcha', 'googlerecaptcha' ] ),
+			'SpamCheck'         => $action(
+				'Spam check: a hidden check by the site\'s spam check service (keys are in Settings)',
+				[
+					'label'   => $name,
+					'message' => self::text( 'Shown to the visitor while the check runs' ),
+					'active'  => $active,
+				],
+				[
+					'aliases' => [ 'captcha', 'recaptcha', 'turnstile', 'hcaptcha', 'spamprotection', 'spamcheck' ],
+					'max'     => 1,
+					'note'    => 'Uses the site\'s keys from Settings → Spam protection; publishing needs them.',
+				]
+			),
 
 			// Instant alerts.
 			'Telegram'          => $alert( 'Telegram message for each new entry', 'a bot token and chat ID', [ 'telegramalert' ] ),

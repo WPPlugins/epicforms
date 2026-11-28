@@ -1,14 +1,20 @@
 import React from 'react'
 import LabelSVG from '@epicformbuilder/admin/images/settings/label.svg?react'
 
-export default function Label ({ htmlId, id, showLabel, label, onChange }) {
+/* `title` / `description` replace the field wording for a component whose
+   label isn't a field label (a button, an action's name). */
+export default function Label ({
+  htmlId, id, showLabel, label, onChange,
+  title = 'Show label',
+  description = 'This text is shown as the field’s label in the form.',
+}) {
   return (
     /*LABEL SETTINGS*/
     <div className="component-settings__section">
       <div className="component-settings__row-flex">
         <div className="component-settings__title">
           <LabelSVG/>
-          Show label
+          { title }
         </div>
         {
           'undefined' !== typeof showLabel &&
@@ -33,7 +39,7 @@ export default function Label ({ htmlId, id, showLabel, label, onChange }) {
           onChange={ onChange(id, 'label') }
         />
         <div className="component-settings__description">
-          This text is shown as the field’s label in the form.
+          { description }
         </div>
       </div>
     </div>

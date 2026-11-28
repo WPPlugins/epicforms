@@ -51,7 +51,7 @@ export default function FreeText ({ id, label, showLabel, text, hint, showHint }
               onChange={ value => onChange( id, 'text' )( { target: { value } } ) }
             />
             <div className="component-settings__description">
-              Enter hint text below the input.
+              The text shown in the form.
             </div>
           </div>
         </div>

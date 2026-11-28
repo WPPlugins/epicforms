@@ -100,7 +100,7 @@ export default function Header ({ response, onSpamChange = () => {} }) {
           />
           { response.overLimit &&
             <div className="response__over-limit" style={{ fontSize: 13, color: '#b45309', border: '1px solid #b45309', borderRadius: 4, padding: '2px 8px' }}>
-              Accepted over the limit (paid)
+              { response.overLimitPaid ? 'Accepted over the limit (paid)' : 'Accepted over the limit' }
             </div> }
           <SpamControls
             uid={ response.uid }

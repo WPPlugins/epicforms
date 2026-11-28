@@ -74,7 +74,9 @@ trait Epicformbuilder_Views_Json_Response_Trait {
 				 * @var Epicformbuilder_Models_Submission   $submission
 				 * @var Epicformbuilder_Models_Form         $form
 				 */
-				$submission = $rsp['submission'];
+				// A locked entry (epicforms_submission_locked) is listed without its answers.
+				$submission = Epicformbuilder_Services_Submission_Lock::guard( $rsp['submission'] );
+				$locked     = Epicformbuilder_Services_Submission_Lock::was_locked( $rsp['submission'], $submission );
 				$form       = $rsp['form'];
 
 				if ( null !== $submission->created_utc ) {
@@ -139,7 +141,7 @@ trait Epicformbuilder_Views_Json_Response_Trait {
 						'description' => $form->json->description,
 					],
 					'fields'     => $fields,
-					'blurred'    => false,
+					'blurred'    => $locked,
 					'createdUTC' => $submission->created_utc->getTimestamp(),
 					'viewedUTC'  => $submission->viewed_utc ? $submission->viewed_utc->getTimestamp() : null,
 					// Null in the inbox; reason, time and the files warning in the spam folder.

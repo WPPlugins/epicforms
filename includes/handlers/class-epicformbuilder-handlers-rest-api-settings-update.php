@@ -28,9 +28,12 @@ class Epicformbuilder_Handlers_REST_API_Settings_Update implements Epicformbuild
 			);
 		}
 
-		// Handle show_made_by separately — stored as its own WP option.
+		// Handle show_made_by separately — stored as its own WP option, and
+		// left as it is while an add-on has the setting off.
 		if ( array_key_exists( 'show_made_by', $options ) ) {
-			update_option( 'epicforms_show_made_by', (bool) $options['show_made_by'] );
+			if ( Epicformbuilder_Services_Admin_Features::enabled( 'madeBySetting' ) ) {
+				update_option( 'epicforms_show_made_by', (bool) $options['show_made_by'] );
+			}
 			unset( $options['show_made_by'] );
 		}
 

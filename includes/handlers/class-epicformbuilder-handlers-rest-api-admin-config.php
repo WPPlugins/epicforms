@@ -50,6 +50,14 @@ class Epicformbuilder_Handlers_REST_API_Admin_Config implements Epicformbuilder_
 				// upload this server accepts (bytes).
 				'__FILE_STORAGES__' => Epicformbuilder_Services_File_Storage::choices(),
 				'__MAX_UPLOAD__'    => (int) wp_max_upload_size(),
+				// Since 1.5.0: which dashboard sections are on (epicforms_admin_features).
+				'__FEATURES__'      => Epicformbuilder_Services_Admin_Features::all(),
+				// Since 1.5.0: whether the site's spam check keys are set (never the keys).
+				'__SPAM_CHECK__'    => [
+					'service'    => Epicformbuilder_Services_Spam_Check_Keys::service(),
+					'siteKeySet' => '' !== Epicformbuilder_Services_Spam_Check_Keys::site_key(),
+					'secretSet'  => '' !== Epicformbuilder_Services_Spam_Check_Keys::secret(),
+				],
 			];
 
 			return new WP_REST_Response( $output );

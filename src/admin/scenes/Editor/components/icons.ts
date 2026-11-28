@@ -38,7 +38,6 @@ import PaperPNG from '@epicformbuilder/admin/images/components/paper.png'*/
 import NotificationSVG from '@epicformbuilder/admin/images/components/subscribtion.svg?react'
 import ConfirmationEmailSVG from '@epicformbuilder/admin/images/components/autoresponder.svg?react'
 import RedirectSVG from '@epicformbuilder/admin/images/components/redirect.svg?react'
-import ReCaptchaSVG from '@epicformbuilder/admin/images/components/reCaptcha.svg?react'
 import CaptchaSVG from '@epicformbuilder/admin/images/components/shield-check.svg?react'
 import TelegramSVG from '@epicformbuilder/admin/images/components/telegram.svg?react'
 import SlackSVG from '@epicformbuilder/admin/images/components/slack.svg?react'
@@ -90,9 +89,7 @@ const icons: Record<string, any> = {
   notification: NotificationSVG,
   autoresponder: ConfirmationEmailSVG,
   redirect: RedirectSVG,
-  turnstile: CaptchaSVG,
-  hcaptcha: CaptchaSVG,
-  recaptchav3: ReCaptchaSVG,
+  spamcheck: CaptchaSVG,
   telegram: TelegramSVG,
   slack: SlackSVG,
   discord: DiscordSVG,

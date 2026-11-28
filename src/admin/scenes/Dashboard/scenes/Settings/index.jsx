@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react'
 
 import { updateSettings, fetchSettings } from '../../../../services/api'
 import { AddonSettingsSections } from '../../../../components/AddonSlots'
+import SpamCheckSettings from './SpamCheckSettings'
+import { featureEnabled } from '../../../../services/features'
 
 const EMBED_POPUP_KEY = 'epicforms_hide_embed_popup'
 
@@ -24,10 +26,14 @@ export default function Settings () {
   const [honeypot, setHoneypot] = useState(true)
   const [savingHoneypot, setSavingHoneypot] = useState(false)
 
+  // The site's spam check keys (never the secret), once the settings are read.
+  const [spamCheck, setSpamCheck] = useState(null)
+
   useEffect(() => {
     fetchSettings().then(data => {
       setDeleteDataOnUninstall(data?.delete_data_on_uninstall === true)
       setHoneypot(data?.honeypot !== false)
+      setSpamCheck(data?.spam_check ?? null)
       setSettingsLoaded(true)
     }).catch(() => {})
   }, [])
@@ -109,31 +115,33 @@ export default function Settings () {
             </div>
           </div>
 
-          <div className="block__item">
-            <div className="settings__item">
-              <div className="settings__title" style={{ marginBottom: 12 }}>
-                Branding
-              </div>
-              <div>
-                <label style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  cursor: 'pointer',
-                  fontSize: 14,
-                }}>
-                  <input
-                    type="checkbox"
-                    checked={ showMadeBy }
-                    onChange={ handleMadeByChange }
-                    disabled={ saving }
-                    style={{ accentColor: '#3b82f6' }}
-                  />
-                  Show "Made with Epic Forms" badge on forms
-                </label>
+          { featureEnabled( 'madeBySetting' ) && (
+            <div className="block__item">
+              <div className="settings__item">
+                <div className="settings__title" style={{ marginBottom: 12 }}>
+                  Branding
+                </div>
+                <div>
+                  <label style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    cursor: 'pointer',
+                    fontSize: 14,
+                  }}>
+                    <input
+                      type="checkbox"
+                      checked={ showMadeBy }
+                      onChange={ handleMadeByChange }
+                      disabled={ saving }
+                      style={{ accentColor: '#3b82f6' }}
+                    />
+                    Show "Made with Epic Forms" badge on forms
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
+          ) }
 
           <div className="block__item">
             <div className="settings__item">
@@ -157,6 +165,7 @@ export default function Settings () {
                   thrown away: spam stays in the Spam folder of your submissions for 30 days, and you can
                   mark any of it Not spam.
                 </div>
+                { settingsLoaded && <SpamCheckSettings saved={ spamCheck } /> }
               </div>
             </div>
           </div>

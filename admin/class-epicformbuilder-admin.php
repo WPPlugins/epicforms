@@ -78,7 +78,32 @@ class Epicformbuilder_Admin {
 			return;
 		}
 
+		self::enqueue_app();
+	}
+
+	/**
+	 * Loads the dashboard app (scripts, styles and, after them, whatever
+	 * add-ons attach on `epicforms_admin_app_enqueued`). wp-admin's Epic Forms
+	 * page calls it; an add-on calls it to run the dashboard on a page of its
+	 * own. That page must call wp_head() and wp_footer() and contain
+	 * `<div id="epicforms"></div>`. Runs once per request.
+	 *
+	 * @since 1.5.0
+	 */
+	public static function enqueue_app(): void {
+		if ( did_action( 'epicforms_admin_app_enqueued' ) ) {
+			return;
+		}
+
 		Epicformbuilder_Vite::enqueue( 'epicforms-admin-client', 'epicforms-admin-css', 'src/admin/index.jsx' );
+
+		/**
+		 * Fires once the dashboard app is enqueued, in wp-admin or on an
+		 * add-on's own page: attach the data or scripts the app needs here.
+		 *
+		 * @since 1.5.0
+		 */
+		do_action( 'epicforms_admin_app_enqueued' );
 	}
 
 	/**

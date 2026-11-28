@@ -1,8 +1,7 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import uuid4 from 'uuid4'
 
-import CloseSVG from '@epicformbuilder/admin/images/close.svg?react'
 
 import { getIcon } from '@epicformbuilder/admin/editor/components/icons'
 import { getDefaults } from '@epicformbuilder/admin/editor/components/defaults'
@@ -10,6 +9,8 @@ import AddonTeaserTile from '@epicformbuilder/admin/editor/components/AddonTease
 import AddonTeaserNote from '@epicformbuilder/admin/editor/components/AddonTeaserTile/Note'
 
 import { maxPerForm, exclusiveGroup } from '../../../../data/limits'
+import { filterSections } from '../../../../data/paletteSearch'
+import { coreTilesOf } from '../../../../data/actionGroups'
 import { addonCatalog } from '../../../../data/addonCatalog'
 import { buildPaletteSections, interleaveWithCore } from '../../../../data/addonPalette'
 import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
@@ -18,39 +19,22 @@ import useAddonTeaserNote from '@epicformbuilder/admin/hooks/AddonTeaserNote'
 import { addAction } from '@epicformbuilder/admin/data'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 
-// Core "email" tiles, as an ordered list rather than one-by-one JSX, so an
-// add-on tile can be interleaved without special-casing the markup. The
-// Confirmation email is stored as `Autoresponder`, its name as an add-on;
-// its tile says just "Confirmation" to fit.
-const EMAIL_CORE = [ { name: 'Notification' }, { name: 'Autoresponder', label: 'Confirmation' } ]
-// Core "other" tiles; an add-on's tiles for the section follow.
-const OTHER_CORE = [ { name: 'Redirect', twinSize: true } ]
-
-// Core "spam protection" tiles, Turnstile first since it's the one we
-// suggest. A form takes one of them (exclusive group `captcha`).
-const SPAM_CORE = [
-  { name: 'Turnstile', label: 'Turnstile' },
-  { name: 'HCaptcha', label: 'hCaptcha' },
-  { name: 'ReCaptchaV3', label: 'reCAPTCHA v3' },
-]
-
-// Core "instant alerts" tiles: a message in a chat app for each new entry.
-// A form can have several of each.
-const ALERTS_CORE = [
-  { name: 'Telegram', label: 'Telegram' },
-  { name: 'Slack', label: 'Slack' },
-  { name: 'Discord', label: 'Discord' },
-]
+// Core tiles per list section live in data/actionGroups.ts, shared with the Actions tab's headings.
 
 function Button( componentAmounts ) {
 
   const dispatch = useDispatch()
 
+  const { editAction } = useSidebar()
+
+  // A new action becomes the selection, so its settings open on the right.
   const handleAddAction = useCallback(( component ) => {
       const { properties } = getDefaults( component )
-      dispatch( addAction( uuid4(), component, properties ) )
+      const id = uuid4()
+      dispatch( addAction( id, component, properties ) )
+      editAction( id )
     },
-  [dispatch]
+  [dispatch, editAction]
   )
 
   return ({ name, label, twinSize }) => {
@@ -106,25 +90,10 @@ function TileView( { item, Action, openTeaser, toggle } ) {
   return <Action key={ item.name } name={ item.name } label={ item.label } twinSize={ twinSize }/>
 }
 
-/** A whole section built only from add-on/teaser tiles (core has no hardcoded tiles for it). Hidden when empty. */
-function AddonSection( { title, tiles, Action, openTeaser, toggle, openEntry } ) {
-  if ( 0 === tiles.length ) return null
-
-  return (
-    <div className="components-panel__section">
-      <div className="components-panel__section-title">{ title }</div>
-      <div className="components-panel__item-box">
-        { tiles.map( tile => <TileView key={ tile.name } item={ tile } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/> ) }
-      </div>
-      { openEntry?.title === title && <AddonTeaserNote entry={ openEntry.entry }/> }
-    </div>
-  )
-}
-
 export default function Components() {
 
   const { actions } = usePackageWatch()
-  const { close: closeSidebar } = useSidebar()
+  const [ query, setQuery ] = useState( '' )
   const { openTeaser, toggle } = useAddonTeaserNote()
 
   const Action = Button( actions )
@@ -140,65 +109,43 @@ export default function Components() {
   const openCatalogEntry = openTeaser ? addonCatalog.find( e => e.component === openTeaser ) ?? null : null
   const openEntry = openCatalogEntry ? { title: openCatalogEntry.section, entry: openCatalogEntry } : null
 
+  // Every section of the list, core tiles and add-on/teaser tiles alike, so the search covers them all.
+  const all = [
+    { title: 'email', tiles: interleaveWithCore( coreTilesOf( 'email' ), byTitle.email ?? [] ) },
+    { title: 'instant alerts', tiles: interleaveWithCore( coreTilesOf( 'instant alerts' ), byTitle[ 'instant alerts' ] ?? [] ) },
+    { title: 'spam protection', tiles: interleaveWithCore( coreTilesOf( 'spam protection' ), byTitle[ 'spam protection' ] ?? [] ) },
+    { title: 'integrations', tiles: byTitle.integrations ?? [] },
+    { title: 'other', tiles: interleaveWithCore( coreTilesOf( 'other' ), byTitle.other ?? [] ) },
+    ...extraSections,
+  ]
+  const shown = filterSections( all, query )
+
   return (
     <div className="components-panel-content">
-      <div className="components-panel__section components-panel__section_flex">
-        <div className="flex">
-          <span className="btn btn__close-panel" onClick={ e => closeSidebar() }>
-            <CloseSVG/>
-          </span>
-          <div className="components-panel__title">
-            Components
+      <div className="components-panel__section">
+        <div className="components-panel__title">
+          Actions
+        </div>
+        <input
+          type="search"
+          className="components-panel__search"
+          placeholder="Search actions…"
+          aria-label="Search actions"
+          value={ query }
+          onChange={ e => setQuery( e.target.value ) }
+        />
+      </div>
+      { 0 === shown.length && <div className="components-panel__empty">No actions match</div> }
+      { shown.map( section => (
+        <div key={ section.title } className="components-panel__section">
+          <div className="components-panel__section-title">{ section.title }</div>
+          <div className="components-panel__item-box">
+            { section.tiles.map( item =>
+              <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
+            ) }
           </div>
+          { section.title === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
         </div>
-      </div>
-      <div className="components-panel__section">
-        <div className="components-panel__section-title">
-          email
-        </div>
-        <div className="components-panel__item-box">
-          { interleaveWithCore( EMAIL_CORE, byTitle.email ?? [] ).map( item =>
-            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
-          ) }
-        </div>
-        { 'email' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-      </div>
-      <div className="components-panel__section">
-        <div className="components-panel__section-title">
-          instant alerts
-        </div>
-        <div className="components-panel__item-box">
-          { interleaveWithCore( ALERTS_CORE, byTitle[ 'instant alerts' ] ?? [] ).map( item =>
-            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
-          ) }
-        </div>
-        { 'instant alerts' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-      </div>
-      <div className="components-panel__section">
-        <div className="components-panel__section-title">
-          spam protection
-        </div>
-        <div className="components-panel__item-box">
-          { interleaveWithCore( SPAM_CORE, byTitle[ 'spam protection' ] ?? [] ).map( item =>
-            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
-          ) }
-        </div>
-        { 'spam protection' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-      </div>
-      <AddonSection title="integrations" tiles={ byTitle.integrations ?? [] } Action={ Action } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
-      <div className="components-panel__section">
-        <div className="components-panel__section-title">
-          other
-        </div>
-        <div className="components-panel__item-box">
-          { interleaveWithCore( OTHER_CORE, byTitle.other ?? [] ).map( item =>
-            <TileView key={ item.name } item={ item } Action={ Action } openTeaser={ openTeaser } toggle={ toggle }/>
-          ) }
-        </div>
-        { 'other' === openEntry?.title && <AddonTeaserNote entry={ openEntry.entry }/> }
-      </div>
-      { extraSections.map( section => (
-        <AddonSection key={ section.title } title={ section.title } tiles={ section.tiles } Action={ Action } openTeaser={ openTeaser } toggle={ toggle } openEntry={ openEntry }/>
       ) ) }
     </div>
   )

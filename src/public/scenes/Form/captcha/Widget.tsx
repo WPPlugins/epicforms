@@ -1,34 +1,50 @@
-import React, { useEffect, useReducer, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 
-import { WAIT_MESSAGE, type Captcha } from './controller'
+import type { SpamCheck } from './controller'
+
+const INTERACTIONS = [ 'focusin', 'input', 'pointerdown' ] as const
+
+/**
+ * Starts the check when the visitor first focuses, types or taps in the
+ * form, and again on a later interaction once a token has expired, so the
+ * answer is usually ready by Submit. Returns the cleanup.
+ */
+export function warmOnInteraction ( form: HTMLElement, spamCheck: Pick<SpamCheck, 'warm'> ): () => void {
+  const warm = () => spamCheck.warm()
+  INTERACTIONS.forEach( type => form.addEventListener( type, warm, { passive: true } ) )
+  return () => INTERACTIONS.forEach( type => form.removeEventListener( type, warm ) )
+}
 
 /*
- * Where a Turnstile or hCaptcha widget shows on the form, and the "Please
- * complete the check" prompt while Submit waits for it. reCAPTCHA v3 has no
- * widget (Google shows its own badge); for it this only starts loading the
- * script.
- *
- * Shown from the moment the visitor reaches the last step (a provider can't
- * render into a hidden element), and kept mounted, hidden, if they go back,
- * so the check they completed stays completed.
+ * Where the Spam check's service renders: off screen, never shown. Mounting
+ * it starts loading the service's script; the visitor's first interaction
+ * with the form starts the check, so Submit rarely waits. On a multi-step
+ * form it is mounted from the start.
  */
-export default function CaptchaWidget ( { captcha, visible }: { captcha: Captcha, visible: boolean } ) {
+export default function SpamCheckHost ( { spamCheck }: { spamCheck: SpamCheck } ) {
   const ref = useRef<HTMLDivElement>( null )
-  const [ , rerender ] = useReducer( ( n: number ) => n + 1, 0 )
-
-  useEffect( () => captcha.subscribe( rerender ), [ captcha ] )
 
   useEffect( () => {
-    if ( visible ) captcha.mount( ref.current )
-  }, [ visible, captcha ] )
+    if ( ! ref.current ) return
+    spamCheck.prepare( ref.current )
+    const form = ref.current.closest( 'form' )
+    return form ? warmOnInteraction( form, spamCheck ) : undefined
+  }, [ spamCheck ] )
 
-  if ( ! captcha.interactive ) return null
+  return <div ref={ ref } className="epicforms-spam-check-host" aria-hidden="true"/>
+}
+
+/* hCaptcha's terms ask sites that hide its widget to say so in text. */
+export function SpamCheckNotice ( { spamCheck }: { spamCheck: SpamCheck } ) {
+  if ( 'hcaptcha' !== spamCheck.service ) return null
 
   return (
-    <div className="col-span-12 epicforms-captcha" style={ visible ? undefined : { display: 'none' } }>
-      <div ref={ ref } className="epicforms-captcha__widget"/>
-      { captcha.waiting() &&
-        <div className="epicforms-captcha__prompt" role="status" aria-live="polite">{ WAIT_MESSAGE }</div> }
-    </div>
+    <p className="epicforms-captcha-notice">
+      This site is protected by hCaptcha and its{ ' ' }
+      <a href="https://www.hcaptcha.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      { ' and ' }
+      <a href="https://www.hcaptcha.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+      { ' apply.' }
+    </p>
   )
 }

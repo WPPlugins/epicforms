@@ -1,3 +1,5 @@
+import { restHeaders } from '@epicformbuilder/common/services/requestHeaders'
+
 /**
  * Reads the file name from a Content-Disposition header, preferring the
  * RFC 5987 `filename*` form, and falls back when there is none.
@@ -36,7 +38,7 @@ export async function downloadFile (url: string, fallbackName: string): Promise<
   let response: Response
 
   try {
-    response = await fetch(url, { credentials: 'same-origin' })
+    response = await fetch(url, { credentials: 'same-origin', headers: restHeaders() })
   } catch {
     window.location.assign(url)
     return

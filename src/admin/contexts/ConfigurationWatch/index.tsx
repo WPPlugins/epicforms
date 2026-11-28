@@ -1,4 +1,4 @@
-import React, { createContext, useMemo } from 'react'
+import React, { createContext, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useSelector } from 'react-redux'
 import {
     getFormSelector,
@@ -9,7 +9,8 @@ import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import { addonFormSettings } from '../../components/AddonSlots/formSettings'
 import validateConfirmationEmail from '@epicformbuilder/admin/editor/components/ConfirmationEmail/validate'
 import validateRedirect from '@epicformbuilder/admin/editor/components/Redirect/validate'
-import validateCaptcha from '@epicformbuilder/admin/editor/components/Captcha/validate'
+import validateSpamCheck from '@epicformbuilder/admin/editor/components/SpamCheck/validate'
+import { getSpamCheck, subscribeSpamCheck, watchSpamCheckOnFocus } from '@epicformbuilder/admin/data/spamCheck'
 import validateAlert from '@epicformbuilder/admin/editor/components/Alert/validate'
 import validateFile from '@epicformbuilder/admin/editor/components/File/validate'
 import validateTracking from '../../scenes/Editor/scenes/General/validateTracking'
@@ -36,9 +37,7 @@ const CORE_VALIDATORS: Record<string, ( form: any ) => string | null> = {
     File: validateFile,
     Autoresponder: validateConfirmationEmail,
     Redirect: validateRedirect,
-    Turnstile: validateCaptcha,
-    HCaptcha: validateCaptcha,
-    ReCaptchaV3: validateCaptcha,
+    SpamCheck: validateSpamCheck,
     Telegram: validateAlert,
     Slack: validateAlert,
     Discord: validateAlert,
@@ -107,7 +106,11 @@ const ConfigurationWatchContextProvider = ({ children }: ConfigurationWatchConte
     const form                       = useSelector( getFormSelector ) as EditorForm
     const hasNonUniqueDataTags       = useSelector( getFormHasNonUniqueDataTagsSelector )
     const hasWrongNotificationEmails = useSelector( getFormHasWrongNotificationEmailsSelector )
-    const addonErrors                = useMemo( () => getAddonErrors( form ), [ form ] )
+    // The Spam check's Publish block depends on the site's keys, not only the form.
+    const spamCheck                  = useSyncExternalStore( subscribeSpamCheck, getSpamCheck )
+    const addonErrors                = useMemo( () => getAddonErrors( form ), [ form, spamCheck ] )
+
+    useEffect( () => watchSpamCheckOnFocus(), [] )
     const addonWarnings              = useMemo( () => getAddonWarnings( form ), [ form ] )
 
     return (

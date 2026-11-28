@@ -1,4 +1,4 @@
-import type { EditorPart } from '@epicformbuilder/common/types/addon'
+import type { AdminParts, EditorPart } from '@epicformbuilder/common/types/addon'
 import type { CatalogEntry } from './addonCatalog'
 
 export interface PaletteTile {
@@ -145,4 +145,28 @@ export function interleaveWithCore(
   }
   result.push( ...appended )
   return result
+}
+
+/**
+ * Activating a teaser tile: the first add-on with an `upgrade` handler gets
+ * it; otherwise (or if that handler throws) the tile's note opens as before.
+ */
+export function activateTeaser(
+  entry: CatalogEntry,
+  adminParts: AdminParts[],
+  toggleNote: () => void
+): void {
+  const upgrade = adminParts.find( parts => 'function' === typeof parts?.upgrade )?.upgrade
+
+  if ( ! upgrade ) {
+    toggleNote()
+    return
+  }
+
+  try {
+    upgrade( { addon: entry.addon, label: entry.label } )
+  } catch ( error ) {
+    console.error( 'Epic Forms: an add-on’s upgrade handler failed.', error )
+    toggleNote()
+  }
 }

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Outlet, useParams } from 'react-router'
+import { Outlet, useLocation, useParams } from 'react-router'
 import { Provider, useDispatch, useSelector } from 'react-redux'
 
-import { store, load, replaceForm, FAILED, IN_PROGRESS, SUCCEEDED } from '@epicformbuilder/admin/data'
+import { store, load, replaceForm, getFieldSettingsSelector, getActionSettingsSelector, FAILED, IN_PROGRESS, SUCCEEDED } from '@epicformbuilder/admin/data'
 
 import Error from './components/Error'
 import Loader from './components/Loader'
@@ -11,9 +11,22 @@ import Sidebar from './components/Sidebar'
 import AvailableFieldsList from './scenes/Fields/components/AvailableFieldsList'
 import Settings from '@epicformbuilder/admin/editor/components/Settings'
 import AvailableActionsList from './scenes/Actions/components/AvailableActionsList'
+import FormOutline from './components/FormOutline'
+import ActionsPanel from './components/ActionsPanel'
+import { editorTab, rightPanel, rails } from './data/panels'
+import Rail from './components/Rail'
+import { useFoldedAdminMenu } from './hooks/useFoldedAdminMenu'
+import { useMediaQuery } from './hooks/useMediaQuery'
+import CloseSVG from '@epicformbuilder/admin/images/close.svg?react'
+import './layout.css'
+
+/* Mirrors the breakpoints in layout.css */
+const WIDE_QUERY = '(min-width: 1620px)'
+const ROOMY_QUERY = '(min-width: 1040px)'
 import { AddonEditorPanels } from '../../components/AddonSlots'
 import ErrorBoundary from '../../components/AddonSlots/ErrorBoundary'
 import AIPanel from './ai/Panel'
+import { featureEnabled } from '../../services/features'
 import SettingsWindow from '../../components/SettingsWindow'
 import { PackageWatchContextProvider } from '../../contexts/PackageWatch'
 import { SidebarContextProvider } from '../../contexts/Sidebar'
@@ -30,26 +43,82 @@ const AI_PANEL = 'core-ai'
 function Editor () {
 
   const { uid } = useParams()
+  const { pathname } = useLocation()
   const { sidebar, close: closeSidebar } = useSidebar()
-  const { setStep } = useStep()
+  const { step, setStep } = useStep()
   const loadStatus = useSelector(store => store.Editor.progress.loading)
   const form = useSelector(store => store.Editor.data.form)
   const dispatch = useDispatch()
-  const sidebarOpen = (({ fields, actions, settings }) => fields || actions || settings )(sidebar.show)
-  const sidebarClassName = sidebarOpen ? 'components-panel-open' : ''
 
-  /* An add-on editor panel shares the right-hand side with the sidebar: only one shows at a time */
+  useFoldedAdminMenu()
+
+  /* Left: what can be added on this tab. Right: the selection's settings, else the tab's own panel */
+  const tab = editorTab( pathname )
+  const selectedField = useSelector( getFieldSettingsSelector( step, sidebar.settings.id ) )
+  const selectedAction = useSelector( getActionSettingsSelector( sidebar.settings.id ) )
+  const selectionExists = Boolean( sidebar.settings.fields ? selectedField : sidebar.settings.actions && selectedAction )
+  const panel = rightPanel( tab, sidebar, selectionExists )
+
+  /* The AI Assistant or an add-on panel takes the right-hand side while open; their launchers sit in the top bar */
   const [ openPanel, setOpenPanel ] = useState( null )
-  const panelClassName = openPanel ? 'editor-panel-open' : ''
+  const [ launcherTarget, setLauncherTarget ] = useState( null )
 
+  /* When the columns don't fit, the Form / Actions panel and the list open on demand, over the form */
+  const wide = useMediaQuery( WIDE_QUERY )
+  const roomy = useMediaQuery( ROOMY_QUERY )
+  const [ optionsOpen, setOptionsOpen ] = useState( false )
+  const [ listOpen, setListOpen ] = useState( false )
+  const ownPanel = 'form' === panel || 'actions' === panel
+  const showPanel = Boolean( panel ) && ! openPanel && ( wide || 'settings' === panel || optionsOpen )
+
+  /* Selecting something brings its settings back and folds the options away */
   useEffect( () => {
-    sidebarOpen && setOpenPanel( null )
-  }, [ sidebarOpen ] )
+    '' !== sidebar.settings.id && setOpenPanel( null )
+    setOptionsOpen( false )
+  }, [ sidebar.settings.id ] )
 
   const openOrClosePanel = useCallback( key => {
-    key && closeSidebar()
     setOpenPanel( key )
+  }, [] )
+
+  /* Escape deselects, unless the visitor is typing */
+  useEffect( () => {
+    const onKeyDown = e => {
+      if ( 'Escape' !== e.key || e.target?.closest?.( 'input, textarea, select, [contenteditable="true"]' ) ) {
+        return
+      }
+      closeSidebar()
+      setOptionsOpen( false )
+      setListOpen( false )
+    }
+    document.addEventListener( 'keydown', onKeyDown )
+    return () => document.removeEventListener( 'keydown', onKeyDown )
   }, [ closeSidebar ] )
+
+  /* A click on an empty spot of the form deselects */
+  const deselectOnEmptyClick = e => {
+    if ( ! e.target.closest( '.react-grid-item, .constructor__pinned, .constructor__component, button, a, input, select, textarea, label' ) ) {
+      closeSidebar()
+      setOptionsOpen( false )
+      setListOpen( false )
+    }
+  }
+
+  /* The folded columns leave a rail on their edge; opening one folds the other */
+  const folded = rails( tab, wide, roomy )
+  const toggleList = () => {
+    setListOpen( open => ! open )
+    setOptionsOpen( false )
+  }
+  const toggleOptions = () => {
+    setOpenPanel( null )
+    setOptionsOpen( open => ! open )
+    setListOpen( false )
+  }
+
+  const sidebarClassName = ( showPanel ? 'components-panel-open' : '' ) + ( folded.panel ? ' editor-panel-railed' : '' )
+  const panelClassName = openPanel ? 'editor-panel-open' : ''
+  const listClassName = 'general' !== tab ? 'editor-list-open' + ( listOpen ? ' editor-list-shown' : '' ) : ''
 
   const replace = useCallback( next => {
     dispatch( replaceForm( next ) )
@@ -64,12 +133,18 @@ function Editor () {
   switch ( loadStatus ) {
     case SUCCEEDED:
       return (
-        <div className={`wrapper wrapper_white wrapper_editor ${sidebarClassName} ${panelClassName}`}>
+        <div className={`wrapper wrapper_white wrapper_editor ${listClassName} ${sidebarClassName} ${panelClassName}`}>
           <ConfigurationWatchContextProvider>
-            <Header uid={ uid } />
+            <Header uid={ uid } onLaunchers={ setLauncherTarget } />
           </ConfigurationWatchContextProvider>
 
-          <div className="slide-part">
+          { 'general' !== tab && (
+            <aside className="editor-list">
+              { 'fields' === tab ? <AvailableFieldsList/> : <AvailableActionsList/> }
+            </aside>
+          ) }
+
+          <div className="slide-part" onClick={ deselectOnEmptyClick }>
             <Outlet/>
             <footer className="footer">
               <div className="footer__item">
@@ -80,25 +155,36 @@ function Editor () {
             </footer>
           </div>
 
-          <Sidebar>
-            { sidebar.show.fields && <AvailableFieldsList/> }
+          { folded.list && <Rail side="list" label={ folded.list } expanded={ listOpen } onClick={ toggleList }/> }
+          { folded.panel && <Rail side="panel" label={ folded.panel } expanded={ ownPanel && showPanel } onClick={ toggleOptions }/> }
 
-            { sidebar.show.actions && <AvailableActionsList/> }
+          { showPanel && (
+            <Sidebar>
+              { ownPanel && ! wide && (
+                <button type="button" className="btn btn__close-panel components-panel__overlay-close" onClick={ () => setOptionsOpen( false ) } aria-label="Close">
+                  <CloseSVG/>
+                </button>
+              ) }
+              { 'settings' === panel && <Settings/> }
+              { 'form' === panel && <FormOutline/> }
+              { 'actions' === panel && <ActionsPanel/> }
+            </Sidebar>
+          ) }
 
-            { sidebar.show.settings && <Settings/> }
-          </Sidebar>
+          { featureEnabled( 'aiAssistant' ) && (
+            <ErrorBoundary fallback={ <></> }>
+              <AIPanel
+                isOpen={ AI_PANEL === openPanel }
+                open={ () => openOrClosePanel( AI_PANEL ) }
+                close={ () => openOrClosePanel( null ) }
+                form={ form }
+                replaceForm={ replace }
+                launcherTarget={ launcherTarget }
+              />
+            </ErrorBoundary>
+          ) }
 
-          <ErrorBoundary fallback={ <></> }>
-            <AIPanel
-              isOpen={ AI_PANEL === openPanel }
-              open={ () => openOrClosePanel( AI_PANEL ) }
-              close={ () => openOrClosePanel( null ) }
-              form={ form }
-              replaceForm={ replace }
-            />
-          </ErrorBoundary>
-
-          <AddonEditorPanels openPanel={ openPanel } setOpenPanel={ openOrClosePanel } form={ form } replaceForm={ replace } />
+          <AddonEditorPanels openPanel={ openPanel } setOpenPanel={ openOrClosePanel } form={ form } replaceForm={ replace } launcherTarget={ launcherTarget } />
 
           <SettingsWindow />
         </div>

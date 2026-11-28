@@ -1,0 +1,518 @@
+/*
+ * The form editor's frame: a pinned top bar, then up to three columns that
+ * scroll on their own — what can be added (left), the form (middle), the
+ * selection's settings (right). The canvas keeps its fixed 755px; when the
+ * columns don't fit, the settings panel and then the list slide over the form.
+ * Breakpoints: 1620px (three columns fit) and 1040px (list + canvas fit),
+ * mirrored in scenes/Editor/index.jsx (WIDE_QUERY, ROOMY_QUERY).
+ */
+
+#epicforms .wrapper.wrapper_editor {
+    --editor-list-width: 0px;
+    --editor-panel-width: 0px;
+    --editor-panel-size: 572px;
+    --editor-rail-width: 38px;
+
+    display: grid;
+    grid-template-columns: var(--editor-list-width) minmax(0, 1fr) var(--editor-panel-width);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: calc(100vh - var(--wp-admin--admin-bar--height, 32px));
+    min-height: 0;
+    overflow: hidden;
+    overflow: clip; /* not even scrollable by code: the top bar stays put */
+    position: relative;
+}
+
+#epicforms .wrapper.wrapper_editor.editor-list-open {
+    --editor-list-width: 216px;
+}
+
+#epicforms .wrapper.wrapper_editor > .header_editor {
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+#epicforms .wrapper.wrapper_editor > .exported__alert {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+/* Left: fields or actions to add */
+#epicforms .wrapper.wrapper_editor > .editor-list {
+    grid-column: 1;
+    grid-row: 3;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: #323341;
+    padding: 16px 12px 24px;
+    min-width: 0;
+}
+
+#epicforms .wrapper.wrapper_editor > .editor-list .components-panel-content {
+    padding: 0;
+}
+
+/* Middle: the form, scrolling on its own */
+#epicforms .wrapper.wrapper_editor > .slide-part {
+    grid-column: 2;
+    grid-row: 3;
+    width: auto;
+    min-height: 0;
+    overflow-y: auto;
+    transition: none;
+}
+
+/* Right: the selection's settings, or the tab's own panel */
+#epicforms .wrapper.wrapper_editor > .components-panel {
+    grid-column: 3;
+    grid-row: 3;
+    position: static;
+    width: auto;
+    min-height: 0;
+    height: auto;
+    top: auto;
+    right: auto;
+    visibility: visible;
+    opacity: 1;
+    overflow-y: auto;
+    transition: none;
+}
+
+#epicforms .components-panel__subtitle {
+    color: #8d93a8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+#epicforms .components-panel__tip {
+    margin: 24px 0;
+    padding: 12px 14px;
+    border: 1px dashed #4a5068;
+    border-radius: 6px;
+    color: #9aa0b4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#epicforms .components-panel__crumb {
+    color: #8d93a8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+#epicforms .components-panel__crumb-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #f0473c;
+    cursor: pointer;
+    font: inherit;
+}
+
+#epicforms .switch__container_panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+#epicforms .switch__container_panel .switch__text {
+    color: #cfd3e0;
+    cursor: pointer;
+}
+
+/* Wide screens: the right column takes the settings, the AI Assistant or an add-on panel */
+@media (min-width: 1620px) {
+    #epicforms .wrapper.wrapper_editor.components-panel-open,
+    #epicforms .wrapper.wrapper_editor.editor-panel-open {
+        --editor-panel-width: var(--editor-panel-size);
+    }
+}
+
+/* Laptops: the settings panel slides over the form; the form keeps to the left */
+@media (max-width: 1619.98px) {
+    #epicforms .wrapper.wrapper_editor > .components-panel {
+        grid-column: 2 / -1;
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: var(--editor-panel-size);
+        max-width: 100%;
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+        z-index: 300; /* above the selected field's or action's toolbar */
+    }
+
+    #epicforms .wrapper.wrapper_editor .editor-wrapper {
+        margin-left: 24px;
+        margin-right: auto;
+        transition: transform 200ms ease-in-out;
+    }
+
+    /* The form may slide left to clear the panel (see Fields/components/Form) */
+    #epicforms .wrapper.wrapper_editor > .slide-part {
+        overflow-x: hidden;
+    }
+}
+
+#epicforms .components-panel__overlay-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+}
+
+/* Small screens: the list also slides over the form, from its rail at the left edge */
+@media (max-width: 1039.98px) {
+    #epicforms .wrapper.wrapper_editor.editor-list-open {
+        --editor-list-width: var(--editor-rail-width);
+    }
+
+    #epicforms .wrapper.wrapper_editor > .editor-list {
+        grid-column: 1 / 3;
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 216px;
+        z-index: 310;
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+        transform: translateX(-100%);
+        transition: transform 200ms ease-in-out;
+    }
+
+    #epicforms .wrapper.wrapper_editor.editor-list-shown > .editor-list {
+        transform: none;
+    }
+}
+
+/*
+ * A folded column leaves a rail on its edge, in the column's own place: a
+ * thin strip with the icon and name of what it opens. The list's rail
+ * (below 1040px) and the right panel's (below 1620px) never cover the form;
+ * the open list or panel slides over its rail.
+ */
+@media (max-width: 1619.98px) {
+    #epicforms .wrapper.wrapper_editor.editor-panel-railed {
+        --editor-panel-width: var(--editor-rail-width);
+    }
+}
+
+#epicforms .editor-rail {
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background-color: #323341;
+    color: #cfd3e0;
+    font: inherit;
+    cursor: pointer;
+}
+
+#epicforms .editor-rail_list {
+    grid-column: 1;
+    box-shadow: inset -1px 0 0 #444659;
+}
+
+#epicforms .editor-rail_panel {
+    grid-column: 3;
+    box-shadow: inset 1px 0 0 #444659;
+}
+
+#epicforms .editor-rail:hover {
+    background-color: #3c3d4f;
+    color: #fff;
+}
+
+#epicforms .editor-rail:focus {
+    outline: none;
+}
+
+#epicforms .editor-rail:focus-visible {
+    box-shadow: inset 0 0 0 2px #f0473c;
+}
+
+#epicforms .editor-rail__icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background-color: #3c3d4f;
+}
+
+#epicforms .editor-rail_list .editor-rail__icon {
+    background-color: #f0473c;
+    color: #fff;
+}
+
+#epicforms .editor-rail__icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+#epicforms .editor-rail__label {
+    writing-mode: vertical-rl;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+/* Read bottom to top on the left, like a book's spine */
+#epicforms .editor-rail_list .editor-rail__label {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 1039.98px) {
+    /* Tabs as icons only, so Preview and Publish keep fitting */
+    #epicforms .header_editor .navbar__link_editor span {
+        display: none;
+    }
+}
+
+/* Compact list tiles: a small icon over the name, two per row */
+#epicforms .editor-list .components-panel__title {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+#epicforms .editor-list .components-panel__section {
+    padding: 0 0 12px;
+    margin: 0;
+    border: 0;
+}
+
+#epicforms .editor-list .components-panel__section-title {
+    margin: 4px 0 6px;
+    font-size: 10px;
+}
+
+#epicforms .editor-list .components-panel__item-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    margin: 0;
+}
+
+#epicforms .editor-list .components-panel__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: auto;
+    height: 54px;
+    min-height: 0;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0 2px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+#epicforms .editor-list .components-panel__item_half {
+    grid-column: 1 / -1;
+}
+
+#epicforms .editor-list .components-panel__item-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+#epicforms .editor-list .components-panel__item-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Full-row tiles carry wordmarks (PayPal, Stripe, Authorize.Net): sized by
+   height, not squeezed into the 18px square of a glyph */
+#epicforms .editor-list .components-panel__item_half .components-panel__item-icon,
+#epicforms .editor-list .components-panel__item_half .components-panel__item-icon svg {
+    width: auto;
+    max-width: 120px;
+    height: 22px;
+}
+
+#epicforms .editor-list .components-panel__item-text {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+#epicforms .components-panel__search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 4px;
+    background-color: #3a3f54;
+    color: #fff;
+    font-size: 13px;
+}
+
+#epicforms .components-panel__search::placeholder {
+    color: #8d93a8;
+}
+
+#epicforms .components-panel__empty {
+    color: #8d93a8;
+    font-size: 13px;
+    padding: 8px 0;
+}
+
+/*
+ * "Add a hint…" on the selected field whose hint is switched on but empty.
+ * Drawn out of flow, so the field's measured height (saved as the live
+ * form's minimum height) is the same with and without it.
+ */
+#epicforms .form-fields-react-grid .react-grid-item.active .constructor__component-description:empty {
+    position: relative;
+}
+
+#epicforms .form-fields-react-grid .react-grid-item.active .constructor__component-description:empty::before {
+    content: 'Add a hint…';
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+    font-style: italic;
+    color: #c4c6cf;
+    pointer-events: none;
+}
+
+/* Panel launchers (AI Assistant, add-on panels) sit in the top bar */
+#epicforms .editor-launchers {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#epicforms .editor-launchers:empty {
+    display: none;
+}
+
+#epicforms .editor-launchers .ai-toggle-btn {
+    position: static;
+    box-shadow: none;
+}
+
+/* General has no right column: an open AI or add-on panel slides over the page */
+@media (min-width: 1620px) {
+    #epicforms .wrapper.wrapper_editor.editor-panel-open:not(.editor-list-open) {
+        --editor-panel-width: 0px;
+    }
+}
+
+/* General tab: a sticky list of sections beside titled cards */
+#epicforms .wrapper.wrapper_editor .editor-wrapper_general {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 960px;
+    width: auto;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+    background: none;
+}
+
+#epicforms .general-nav {
+    position: sticky;
+    top: 24px;
+    flex: none;
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#epicforms .general-nav__link {
+    padding: 8px 12px;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 4px;
+    background: none;
+    color: #5b6278;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+#epicforms .general-nav__link:hover {
+    color: #2b2f3f;
+}
+
+#epicforms .general-nav__link_current {
+    background-color: #fff;
+    border-left-color: #f0473c;
+    color: #2b2f3f;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+#epicforms .general-cards {
+    flex: 1;
+    min-width: 0;
+}
+
+#epicforms .general-card {
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    scroll-margin-top: 24px;
+}
+
+#epicforms .general-card__title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #2b2f3f;
+}
+
+#epicforms .general-advanced {
+    margin-top: 16px;
+}
+
+#epicforms .general-advanced > summary {
+    cursor: pointer;
+    color: #5b6278;
+    font-weight: 600;
+}
+
+#epicforms .wrapper.wrapper_editor:not(.editor-list-open) > .slide-part {
+    background-color: #f2f3f6;
+}
+
+@media (max-width: 900px) {
+    #epicforms .wrapper.wrapper_editor .editor-wrapper_general {
+        display: block;
+    }
+
+    #epicforms .general-nav {
+        display: none;
+    }
+}
+
+/* While the editor is open only its columns scroll: WordPress's page is the
+   admin bar's height taller than the window, which would nudge the top bar. */
+html:has(#epicforms .wrapper.wrapper_editor) {
+    overflow: hidden;
+}
+
+/* The app's root is a full window tall below the admin bar; the editor sizes itself */
+html:has(#epicforms .wrapper.wrapper_editor) #epicforms {
+    min-height: 0;
+}

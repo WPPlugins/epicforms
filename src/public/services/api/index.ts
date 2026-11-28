@@ -1,13 +1,11 @@
 import {
     FormType
 } from '@epicformbuilder/public/services/api/types'
+import { addOnHeaders, restHeaders } from '@epicformbuilder/common/services/requestHeaders'
 
 const fetchInit = () => {
   return {
-    headers: {
-      'Accept': 'application/json',
-      'X-WP-Nonce': window.__EPICFORMBUILDER__.__WP_API__.nonce
-    }
+    headers: restHeaders({ 'Accept': 'application/json' })
   }
 }
 
@@ -91,6 +89,7 @@ export function sendSubmission(form, submission, data, headers: Record<string, s
       method: 'POST',
       headers: {
         ...headers,
+        ...addOnHeaders(),
         'Content-Type': 'application/json;charset=utf-8',
         'X-Epicforms-Submission': submission,
       },
@@ -120,7 +119,11 @@ export function sendSubmission(form, submission, data, headers: Record<string, s
  *
  * @since 1.2.0
  */
-export async function verifyCaptcha(token: string, submission: string, timeoutMs = 10000): Promise<void> {
+/**
+ * Reports the hidden Spam check's result for one submission: the service's
+ * token, or that it was unsure, plus the site key the browser used.
+ */
+export async function verifyCaptcha(result: { token: string } | { unsure: true }, submission: string, siteKey: string, timeoutMs = 10000): Promise<void> {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
   const controller = 'function' === typeof AbortController ? new AbortController() : null
@@ -139,7 +142,7 @@ export async function verifyCaptcha(token: string, submission: string, timeoutMs
           'Content-Type': 'application/json;charset=utf-8',
           'X-Epicforms-Submission': submission,
         },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify('token' in result ? { token: result.token, siteKey } : { unsure: true, siteKey }),
       }
     )
   } catch {

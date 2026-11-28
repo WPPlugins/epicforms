@@ -1,26 +1,45 @@
 import { verifyCaptcha } from '../../../services/api'
-import type { Captcha } from './controller'
+import type { SpamCheck } from './controller'
 
-export { coreCaptcha } from './providers'
-export { createCaptcha, WAIT_MESSAGE } from './controller'
-export type { Captcha } from './controller'
+export { coreSpamCheck } from './providers'
+export { createSpamCheck } from './controller'
+export type { SpamCheck } from './controller'
 
 /**
- * Core's captcha step, right before a protected form submits: get the
- * provider's token (waiting for the visitor only if an interactive widget
- * needs them) and hand it to the server under this form load's submission
- * token. Never throws: no token, or a server that can't be reached, still
- * lets the form submit, and the server decides.
+ * Core's Spam check, right before a protected form submits: run the service
+ * hidden and report its token, or "unsure", under this form load's
+ * submission token. Nothing is sent when the check couldn't run. Never
+ * throws: the form always submits, and the server decides.
  */
-export async function runCaptcha ( captcha: Captcha | null, submissionToken: string, verify = verifyCaptcha ): Promise<void> {
-  if ( ! captcha || ! submissionToken ) return
+export async function runCaptcha ( spamCheck: SpamCheck | null, submissionToken: string, verify = verifyCaptcha ): Promise<void> {
+  if ( ! spamCheck || ! submissionToken ) return
 
-  let token: string | null = null
+  let result = null
   try {
-    token = await captcha.token()
+    result = await spamCheck.check()
   } catch {
-    token = null
+    result = null
   }
 
-  if ( token ) await verify( token, submissionToken )
+  if ( ! result ) return
+
+  try {
+    await verify( result, submissionToken, spamCheck.siteKey )
+  } catch {
+    // Not recorded: the verdict treats it as a check that didn't run.
+  }
+}
+
+/**
+ * Runs one submit at a time: a second one (a double click, Enter pressed
+ * again) while the first is still checking or sending is ignored.
+ */
+export async function guardedSubmit<T> ( running: { current: boolean }, submit: () => Promise<T> ): Promise<T | undefined> {
+  if ( running.current ) return undefined
+  running.current = true
+  try {
+    return await submit()
+  } finally {
+    running.current = false
+  }
 }

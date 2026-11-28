@@ -124,9 +124,6 @@ export default function StandalonePage( { formId }: { formId: string } ) {
 
   return (
     <>
-      <div className="constructor__component-title">
-        Standalone page
-      </div>
       <div className="constructor__component-description">
         Give this form its own page on your site, with a link and a QR code you can share.
       </div>

@@ -95,6 +95,11 @@ class Epicformbuilder_Abilities_Forms {
 	 * @return array|WP_Error
 	 */
 	public static function create( $input = [] ) {
+		$problems = Epicformbuilder_Services_Form_Creation::problems( 'agent', [] );
+		if ( [] !== $problems ) {
+			return Epicformbuilder_Services_Form_Creation::refusal( $problems );
+		}
+
 		$uid   = Uuid::v4()->toRfc4122();
 		$built = ( new Epicformbuilder_Services_Agent_Forms() )->build( is_array( $input ) ? $input : [], null, $uid );
 

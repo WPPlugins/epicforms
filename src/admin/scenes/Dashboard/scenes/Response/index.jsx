@@ -45,6 +45,7 @@ export default function Response () {
           actionLog: response.actionLog || null,
           submittedBy: response.submittedBy || null,
           overLimit: true === response.overLimit,
+          overLimitPaid: true === response.overLimitPaid,
         })
       )
   }, [uid])

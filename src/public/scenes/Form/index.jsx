@@ -32,8 +32,9 @@ import { mergeStartingState } from './startingState'
 import { useFormObserver } from './observe'
 import { resetAfterSend } from './resetAfterSend'
 import { Honeypot, honeypotEnabled, honeypotHeaders } from './honeypot'
-import { coreCaptcha, createCaptcha, runCaptcha } from './captcha'
-import CaptchaWidget from './captcha/Widget'
+import { coreSpamCheck, createSpamCheck, guardedSubmit, runCaptcha } from './captcha'
+import SpamCheckHost, { SpamCheckNotice } from './captcha/Widget'
+import CheckingMessage from './captcha/CheckingMessage'
 import { AboveForm, BelowForm, BesideSubmit as BesideSubmitSlot } from './AddonSlots'
 
 const NONE = new Set()
@@ -109,7 +110,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
   const [start] = useState(() => mergeStartingState(getFormDefaults(form), form, startingStates))
 
   /* The bot-lock screen an add-on's beforeSubmit may show (PublicPart
-     contract). Core's own captchas never show it: suspected spam is filed in
+     contract). Core's own Spam check never shows it: suspected spam is filed in
      the spam folder, and the visitor sees the normal success message. */
   const [lock, setLock] = useState({ show: false, score: 0.0, threshold: 0.0 })
   const dispatch = useDispatch()
@@ -168,19 +169,16 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
   const honeypot = useRef(null)
   const withHoneypot = useMemo( () => honeypotEnabled(), [] )
 
-  /* The captcha core checks on this form, if any (see ./captcha). */
-  const captcha = useMemo( () => {
-    const action = coreCaptcha( form )
-    return action ? createCaptcha( action ) : null
+  /* The Spam check core runs on this form, if any (see ./captcha). */
+  const spamCheck = useMemo( () => {
+    const action = coreSpamCheck( form )
+    return action ? createSpamCheck( action ) : null
   }, [] )
+  /* One submit at a time: a double click or a second Enter while the check
+     or the send runs is ignored. */
   const captchaRunning = useRef( false )
-  const lastToken = useRef( submissionToken )
-  useEffect( () => {
-    /* A new submission (after a success, or a refreshed session) needs a
-       fresh captcha token: the provider accepts each one once. */
-    if ( captcha && submissionToken !== lastToken.current ) captcha.reset()
-    lastToken.current = submissionToken
-  }, [ submissionToken ] )
+  /* True while the Spam check runs: its checking message shows. */
+  const [checking, setChecking] = useState( false )
   useEffect(() => () => { if ( dismissTimer.current ) clearTimeout( dismissTimer.current ) }, [])
 
   /* Only worth padding the request when there is a processing message to read. */
@@ -220,11 +218,11 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
   const sent = useRef({ token: null, values: {} })
   const [track] = useState(() => conversionTracker())
 
-  const submitHandler = async (data) => {
+  const submitHandler = (data) => guardedSubmit( captchaRunning, () => submitOnce( data ) )
+
+  const submitOnce = async (data) => {
     // Prevent duplicate submission if request is already in progress or succeeded
     if ([SUCCEEDED, IN_PROGRESS].includes(sendStatus)) return;
-    // ...or while it waits for the visitor to complete the captcha.
-    if (captchaRunning.current) return;
 
     // The form was found closed or full right after the last success and the
     // thank-you is still showing: say so now rather than send and be refused.
@@ -246,14 +244,15 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
       }
     }
 
-    /* Core's captcha first, so the visitor completes the check before any
-       add-on step. It runs whatever an add-on hides: the server checks it
-       for every submission. */
-    captchaRunning.current = true
-    try {
-      await runCaptcha( captcha, submissionToken )
-    } finally {
-      captchaRunning.current = false
+    /* Core's Spam check first, hidden, before any add-on step. It runs
+       whatever an add-on hides: the server checks every submission. */
+    if ( spamCheck ) {
+      setChecking( true )
+      try {
+        await runCaptcha( spamCheck, submissionToken )
+      } finally {
+        setChecking( false )
+      }
     }
 
     await runBeforeSubmit( form, plugins, setLock, { submissionToken }, hidden )
@@ -490,7 +489,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
               { nodes.filter( node => ! hidden.has( node.key ) ) }
             </div> ) }
 
-          { captcha && <CaptchaWidget captcha={ captcha } visible={ isLastStep( step, count ) }/> }
+          { spamCheck && <SpamCheckHost spamCheck={ spamCheck }/> }
 
           { withHoneypot && <Honeypot ref={ honeypot }/> }
 
@@ -498,9 +497,12 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
             <div key={ `f-${ key }` } className="col-span-12"><Component item={ item } form={ form }/></div> ) }
 
           <div className={`col-span-12 flex flex-col`}>
+            { checking && <CheckingMessage message={ spamCheck?.action.message }/> }
             { notices }
           </div>
         </form>
+
+        { spamCheck && <SpamCheckNotice spamCheck={ spamCheck }/> }
 
         <BelowForm form={ form } preview={ preview }/>
       </FormProvider>

@@ -14,8 +14,22 @@ class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 	/** @var Epicformbuilder_Models_Form_Draft|Epicformbuilder_Models_No_Form */
 	private Epicformbuilder_Models_Forms $form;
 
-	public function __construct( Epicformbuilder_Models_Forms $form ) {
-		$this->form = $form;
+	/**
+	 * Whether the draft differs from the published form; left out of the output when null.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $unpublished_changes;
+
+	/**
+	 * The draft view.
+	 *
+	 * @param Epicformbuilder_Models_Forms $form                The stored draft, or a No_Form.
+	 * @param bool|null                    $unpublished_changes Whether it differs from the published form; null leaves the key out.
+	 */
+	public function __construct( Epicformbuilder_Models_Forms $form, ?bool $unpublished_changes = null ) {
+		$this->form                = $form;
+		$this->unpublished_changes = $unpublished_changes;
 	}
 
 	/**
@@ -49,6 +63,10 @@ class Epicformbuilder_Views_Json_Form_Draft implements JsonSerializable {
 				$output->published = $this->form->published->getTimestamp();
 			}
 		}
-		return (array) $output;
+		$output = (array) $output;
+		if ( null !== $this->unpublished_changes ) {
+			$output['unpublishedChanges'] = $this->unpublished_changes;
+		}
+		return $output;
 	}
 }

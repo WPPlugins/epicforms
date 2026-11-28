@@ -3,6 +3,7 @@
 // chosen service and checks the reply; build.ts turns it into a form.
 
 import type { ComponentRules, Reply } from './build'
+import { restHeaders } from '@epicformbuilder/common/services/requestHeaders'
 
 export interface ChatMessage {
   role: 'user' | 'assistant'
@@ -38,11 +39,10 @@ function url( name: string ): string {
 function init( method: 'GET' | 'POST', body?: unknown ): RequestInit {
   return {
     method,
-    headers: {
+    headers: restHeaders( {
       Accept: 'application/json',
-      'X-WP-Nonce': ( window as any ).__EPICFORMBUILDER__.__WP_API__.nonce,
       ...( body ? { 'Content-Type': 'application/json;charset=utf-8' } : {} ),
-    },
+    } ),
     ...( body ? { body: JSON.stringify( body ) } : {} ),
   }
 }

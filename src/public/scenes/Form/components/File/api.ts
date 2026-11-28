@@ -2,6 +2,8 @@
 // carries the form load's submission token; the server records each upload
 // against it and the submission later keeps only what it recorded.
 
+import { addOnHeaders } from '@epicformbuilder/common/services/requestHeaders'
+
 export const TOKEN_HEADER = 'X-Epicforms-Submission'
 
 export const UPLOAD_FAILED = 'The file could not be uploaded. Please try again.'
@@ -51,7 +53,7 @@ export function removeFile( form: string, field: string, token: string, id: stri
   window.fetch( removeUrl( form, field ), {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', [ TOKEN_HEADER ]: token },
+    headers: { ...addOnHeaders(), Accept: 'application/json', 'Content-Type': 'application/json', [ TOKEN_HEADER ]: token },
     body: JSON.stringify( { id } ),
   } ).catch( () => {} )
 }

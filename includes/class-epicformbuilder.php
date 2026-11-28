@@ -39,16 +39,21 @@ require_once __DIR__ . '/actions/class-epicformbuilder-actions-send-confirmation
 require_once __DIR__ . '/actions/class-epicformbuilder-actions-send-alerts.php';
 
 require_once __DIR__ . '/services/class-epicformbuilder-services-settings.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-spam-check-keys.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-logger.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-uploads.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-addons.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-captcha.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-availability.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-form-creation.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-admin-features.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-submission-lock.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-email-layout.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-captcha-alert.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-action-log.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-files.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-form-pages.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-form-changes.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-form-page-rest-controller.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-form-page-content.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-form-page-visibility.php';

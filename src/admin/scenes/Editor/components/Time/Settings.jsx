@@ -79,7 +79,7 @@ export default function Time ({
               />
             </div>
             <div className="component-settings__description">
-              Date format
+              Time format
             </div>
           </div>
         </div>

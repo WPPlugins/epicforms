@@ -19,7 +19,7 @@ export default function AddonTeaserNote( { entry }: { entry: CatalogEntry } ) {
       data-addon-note={ entry.component }
       className="components-panel__addon-note"
     >
-      { entry.label } is available with the { entry.addonName } add-on.{ ' ' }
+      { entry.label } is available in Epic Forms Pro.{ ' ' }
       <a href={ entry.url } target="_blank" rel="noopener noreferrer">Learn more</a>
     </div>
   )

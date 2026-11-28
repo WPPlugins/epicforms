@@ -4,20 +4,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-recaptcha.php';
-require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-turnstile.php';
-require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-hcaptcha.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-spam-check.php';
+require_once __DIR__ . '/class-epicformbuilder-services-spam-check-keys.php';
 require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
 require_once __DIR__ . '/class-epicformbuilder-services-logger.php';
 require_once __DIR__ . '/class-epicformbuilder-services-captcha-alert.php';
 
 /**
- * Captchas: Google reCAPTCHA v3, Cloudflare Turnstile and hCaptcha.
+ * The spam check: Google reCAPTCHA v3, Cloudflare Turnstile or hCaptcha,
+ * whichever the site uses (Settings → Spam protection, since 1.5.0), on the
+ * forms that carry the Spam check action.
  *
- * One verification path for all three. Right before a protected form
- * submits, the public form gets the provider's token and posts it to the
- * public verify route, bound to the form load's signed submission token.
+ * One verification path for all three. When a protected form is
+ * submitted, the public form runs the service hidden and posts its token
+ * (or "unsure") to the public verify route, bound to the form load's signed submission token.
  * The server checks it with the provider and records `pass`, `fail` or
  * `unavailable` for that submission UID in a short-lived transient. The
  * spam verdict then reads and consumes the record:
@@ -56,6 +57,54 @@ class Epicformbuilder_Services_Captcha {
 	 * @var string
 	 */
 	public const REASON_MISSING = 'captcha_missing';
+
+	/**
+	 * Spam reason for a visitor the service wasn't sure about: it wanted to
+	 * show a challenge, which visitors never see (since 1.5.0).
+	 *
+	 * @var string
+	 */
+	public const REASON_UNSURE = 'captcha_unsure';
+
+	/**
+	 * Record code: the browser reported the service wanted a challenge.
+	 *
+	 * @var string
+	 */
+	public const CODE_CHALLENGE_REQUIRED = 'challenge-required';
+
+	/**
+	 * Record code: the page was opened before the site's keys changed.
+	 *
+	 * @var string
+	 */
+	public const CODE_SETTINGS_CHANGED = 'settings-changed';
+
+	/**
+	 * Record code: the browser used a site key that isn't the site's.
+	 *
+	 * @var string
+	 */
+	public const CODE_SITE_KEY_MISMATCH = 'site-key-mismatch';
+
+	/**
+	 * Google's free monthly quota is used up: it answers "success, 0.9" with
+	 * a quota message, so nothing was checked.
+	 */
+	public const CODE_OVER_QUOTA = 'over-quota';
+
+	/**
+	 * Added to the service in an inbox entry's "couldn't be checked" note
+	 * when the reason was the quota.
+	 */
+	private const UNCHECKED_QUOTA = '_quota';
+
+	/**
+	 * Longest site key accepted from the browser.
+	 *
+	 * @var int
+	 */
+	public const MAX_SITE_KEY_LENGTH = 200;
 
 	/**
 	 * Key the public form JSON uses to mark the one captcha core checks.
@@ -115,28 +164,22 @@ class Epicformbuilder_Services_Captcha {
 	public const PROVIDERS_TRANSIENT = 'epicforms_captcha_providers';
 
 	/**
-	 * Each provider: component, model, name and siteverify endpoint.
+	 * Each provider: name and siteverify endpoint.
 	 *
-	 * @var array<string, array{component: string, model: string, name: string, url: string}>
+	 * @var array<string, array{name: string, url: string}>
 	 */
 	private const PROVIDERS = [
-		Epicformbuilder_Models_Form_Json_Action_Captcha_Recaptcha::PROVIDER => [
-			'component' => Epicformbuilder_Models_Form_Json_Action::TYPE_RECAPTCHA_V3,
-			'model'     => Epicformbuilder_Models_Form_Json_Action_Captcha_Recaptcha::class,
-			'name'      => 'Google reCAPTCHA',
-			'url'       => 'https://www.google.com/recaptcha/api/siteverify',
+		'recaptcha' => [
+			'name' => 'Google reCAPTCHA',
+			'url'  => 'https://www.google.com/recaptcha/api/siteverify',
 		],
-		Epicformbuilder_Models_Form_Json_Action_Captcha_Turnstile::PROVIDER => [
-			'component' => Epicformbuilder_Models_Form_Json_Action::TYPE_TURNSTILE,
-			'model'     => Epicformbuilder_Models_Form_Json_Action_Captcha_Turnstile::class,
-			'name'      => 'Cloudflare Turnstile',
-			'url'       => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+		'turnstile' => [
+			'name' => 'Cloudflare Turnstile',
+			'url'  => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
 		],
-		Epicformbuilder_Models_Form_Json_Action_Captcha_Hcaptcha::PROVIDER => [
-			'component' => Epicformbuilder_Models_Form_Json_Action::TYPE_HCAPTCHA,
-			'model'     => Epicformbuilder_Models_Form_Json_Action_Captcha_Hcaptcha::class,
-			'name'      => 'hCaptcha',
-			'url'       => 'https://api.hcaptcha.com/siteverify',
+		'hcaptcha'  => [
+			'name' => 'hCaptcha',
+			'url'  => 'https://api.hcaptcha.com/siteverify',
 		],
 	];
 
@@ -175,12 +218,14 @@ class Epicformbuilder_Services_Captcha {
 	}
 
 	/**
-	 * Component name => provider slug.
+	 * A provider's siteverify endpoint, or '' for an unknown slug.
 	 *
-	 * @return array<string, string>
+	 * @param string $provider Provider slug.
+	 *
+	 * @return string
 	 */
-	public static function components(): array {
-		return array_combine( array_column( self::PROVIDERS, 'component' ), array_keys( self::PROVIDERS ) );
+	public static function siteverify_url( string $provider ): string {
+		return self::PROVIDERS[ $provider ]['url'] ?? '';
 	}
 
 	/**
@@ -195,24 +240,67 @@ class Epicformbuilder_Services_Captcha {
 	}
 
 	/**
-	 * The captcha core checks for a form, from its hydrated actions: the
-	 * first active one hydrated with a core provider model that has a site
-	 * key. Without a site key the public form can't show the check, so the
-	 * form counts as unprotected rather than sending every lead to spam.
-	 * A missing secret still counts: the check is then `unavailable`.
+	 * Whether any value in a successful answer, other than the hostname and
+	 * action the site chose, mentions a quota.
+	 *
+	 * @param array $body Decoded siteverify answer.
+	 *
+	 * @return bool
+	 */
+	private static function mentions_quota( array $body ): bool {
+		unset( $body['hostname'], $body['action'] );
+
+		$found = false;
+
+		array_walk_recursive(
+			$body,
+			static function ( $value ) use ( &$found ) {
+				if ( is_string( $value ) && false !== stripos( $value, 'quota' ) ) {
+					$found = true;
+				}
+			}
+		);
+
+		return $found;
+	}
+
+	/**
+	 * An inbox entry's "couldn't be checked" note, as the admin shows it.
+	 *
+	 * @param string $stored The note: the service, plus `_quota` when Google's
+	 *                       free quota was the reason.
+	 *
+	 * @return array{provider: string, name: string, reason: string}
+	 */
+	public static function unchecked_note( string $stored ): array {
+		$quota    = strlen( $stored ) > strlen( self::UNCHECKED_QUOTA ) && substr( $stored, -strlen( self::UNCHECKED_QUOTA ) ) === self::UNCHECKED_QUOTA;
+		$provider = $quota ? substr( $stored, 0, -strlen( self::UNCHECKED_QUOTA ) ) : $stored;
+
+		return [
+			'provider' => $provider,
+			'name'     => self::name( $provider ),
+			'reason'   => $quota ? 'quota' : '',
+		];
+	}
+
+	/**
+	 * The Spam check core runs for a form, from its hydrated actions: the
+	 * first active one, while the site has a service and a site key. Without
+	 * them the public form can't run the check, so the form counts as
+	 * unprotected rather than sending every lead to spam. A missing secret
+	 * still counts: the check is then `unavailable`.
 	 *
 	 * @param Epicformbuilder_Models_Form_Json_Action[] $actions The form's actions.
 	 *
-	 * @return Epicformbuilder_Models_Form_Json_Action_Captcha|null
+	 * @return Epicformbuilder_Models_Form_Json_Action_Spam_Check|null
 	 */
-	public static function core_action( array $actions ): ?Epicformbuilder_Models_Form_Json_Action_Captcha {
+	public static function core_action( array $actions ): ?Epicformbuilder_Models_Form_Json_Action_Spam_Check {
+		if ( '' === Epicformbuilder_Services_Spam_Check_Keys::service() || '' === Epicformbuilder_Services_Spam_Check_Keys::site_key() ) {
+			return null;
+		}
+
 		foreach ( $actions as $action ) {
-			if (
-				$action instanceof Epicformbuilder_Models_Form_Json_Action_Captcha
-				&& isset( self::PROVIDERS[ $action::PROVIDER ] )
-				&& $action->active
-				&& '' !== trim( $action->site_key )
-			) {
+			if ( $action instanceof Epicformbuilder_Models_Form_Json_Action_Spam_Check && $action->active ) {
 				return $action;
 			}
 		}
@@ -221,46 +309,51 @@ class Epicformbuilder_Services_Captcha {
 	}
 
 	/**
-	 * The captcha core checks for a form, or null.
+	 * The Spam check core runs for a form, or null.
 	 *
 	 * @param Epicformbuilder_Models_Form $form The form.
 	 *
-	 * @return Epicformbuilder_Models_Form_Json_Action_Captcha|null
+	 * @return Epicformbuilder_Models_Form_Json_Action_Spam_Check|null
 	 */
-	public static function form_action( $form ): ?Epicformbuilder_Models_Form_Json_Action_Captcha {
+	public static function form_action( $form ): ?Epicformbuilder_Models_Form_Json_Action_Spam_Check {
 		return isset( $form->json->actions ) && is_array( $form->json->actions ) ? self::core_action( $form->json->actions ) : null;
 	}
 
 	/**
-	 * The public form's view of a captcha action core checks: what the
-	 * browser needs to show it and nothing else, plus the flag that tells
-	 * the public form this is the captcha the server checks.
+	 * The public form's view of the Spam check: the action's own fields,
+	 * the site's service and public site key, and the flag that tells the
+	 * public form this is the check the server verifies. Never the secret.
 	 *
 	 * @param array $action The action as an array, credentials already removed.
 	 *
 	 * @return array
 	 */
 	public static function for_public( array $action ): array {
-		$public = array_intersect_key( $action, array_flip( [ 'id', 'component', 'label', 'hook', 'active', 'siteKey' ] ) );
+		$public = array_intersect_key( $action, array_flip( [ 'id', 'component', 'label', 'hook', 'active', 'message' ] ) );
 
+		$public['service']           = Epicformbuilder_Services_Spam_Check_Keys::service();
+		$public['siteKey']           = Epicformbuilder_Services_Spam_Check_Keys::site_key();
 		$public[ self::PUBLIC_FLAG ] = true;
 
 		return $public;
 	}
 
 	/**
-	 * Handles the public verify route for one submission: checks the
-	 * visitor's token with the provider and records the result.
+	 * Handles the public verify route for one submission: checks what the
+	 * browser reports (the service's token, or that the service was unsure)
+	 * and records the result. The service, keys and score are the site's.
 	 *
-	 * @param Epicformbuilder_Models_Form_Json_Action_Captcha $action    The form's captcha.
-	 * @param string                                          $uid       Submission UID.
-	 * @param string                                          $token     The provider's token from the browser.
-	 * @param string                                          $remote_ip The visitor's IP address.
+	 * @param string   $uid           Submission UID.
+	 * @param string   $token         The service's token from the browser ('' when unsure).
+	 * @param bool     $unsure        The service wanted to show a challenge.
+	 * @param string   $sent_site_key The site key the browser used.
+	 * @param int|null $issued_at     When the form load's submission token was issued.
+	 * @param string   $remote_ip     The visitor's IP address.
 	 *
 	 * @return array{result: string, code: string} What was recorded.
 	 */
-	public static function verify( Epicformbuilder_Models_Form_Json_Action_Captcha $action, string $uid, string $token, string $remote_ip ): array {
-		$provider = $action::PROVIDER;
+	public static function verify( string $uid, string $token, bool $unsure, string $sent_site_key, ?int $issued_at, string $remote_ip ): array {
+		$provider = Epicformbuilder_Services_Spam_Check_Keys::service();
 		$existing = self::peek( $uid );
 
 		// A retry after a failed submission resends the same, already
@@ -272,19 +365,44 @@ class Epicformbuilder_Services_Captcha {
 			];
 		}
 
-		if ( '' === $token || strlen( $token ) > self::MAX_TOKEN_LENGTH ) {
+		if ( Epicformbuilder_Services_Spam_Check_Keys::site_key() !== $sent_site_key ) {
+			$previous = Epicformbuilder_Services_Spam_Check_Keys::previous();
+
+			// Only a page opened before the owner changed the keys, still using
+			// the key it was given, is let through unchecked. Any other key is
+			// a fail, so a made-up key can't skip the check.
+			$outcome = null !== $previous
+				&& '' !== $previous['site_key']
+				&& $sent_site_key === $previous['site_key']
+				&& null !== $issued_at
+				&& $issued_at < $previous['changed_at']
+				? [
+					'result' => self::RESULT_UNAVAILABLE,
+					'code'   => self::CODE_SETTINGS_CHANGED,
+				]
+				: [
+					'result' => self::RESULT_FAIL,
+					'code'   => self::CODE_SITE_KEY_MISMATCH,
+				];
+		} elseif ( $unsure ) {
+			// Faking this only sends the entry to spam.
+			$outcome = [
+				'result' => self::RESULT_FAIL,
+				'code'   => self::CODE_CHALLENGE_REQUIRED,
+			];
+		} elseif ( '' === $token || strlen( $token ) > self::MAX_TOKEN_LENGTH ) {
 			$outcome = [
 				'result' => self::RESULT_FAIL,
 				'code'   => '' === $token ? 'missing-input-response' : 'invalid-input-response',
 			];
-		} elseif ( '' === trim( $action->site_secret ) ) {
+		} elseif ( '' === Epicformbuilder_Services_Spam_Check_Keys::secret() ) {
 			// Nothing to check with, and the visitor did nothing wrong.
 			$outcome = [
 				'result' => self::RESULT_UNAVAILABLE,
 				'code'   => 'missing-input-secret',
 			];
 		} else {
-			$outcome = self::classify( $provider, self::siteverify( $action, $token, $remote_ip ), $action );
+			$outcome = self::classify( $provider, self::siteverify( $provider, $token, $remote_ip ), Epicformbuilder_Services_Spam_Check_Keys::threshold() );
 		}
 
 		// Never downgrade: an `unavailable` stays when a resent token fails.
@@ -311,15 +429,15 @@ class Epicformbuilder_Services_Captcha {
 	/**
 	 * Calls the provider's siteverify endpoint.
 	 *
-	 * @param Epicformbuilder_Models_Form_Json_Action_Captcha $action    The captcha.
-	 * @param string                                          $token     The visitor's token.
-	 * @param string                                          $remote_ip The visitor's IP address.
+	 * @param string $provider  Provider slug.
+	 * @param string $token     The visitor's token.
+	 * @param string $remote_ip The visitor's IP address.
 	 *
 	 * @return array|WP_Error The HTTP response.
 	 */
-	private static function siteverify( Epicformbuilder_Models_Form_Json_Action_Captcha $action, string $token, string $remote_ip ) {
+	private static function siteverify( string $provider, string $token, string $remote_ip ) {
 		$body = [
-			'secret'   => $action->site_secret,
+			'secret'   => Epicformbuilder_Services_Spam_Check_Keys::secret(),
 			'response' => $token,
 		];
 
@@ -327,13 +445,13 @@ class Epicformbuilder_Services_Captcha {
 			$body['remoteip'] = $remote_ip;
 		}
 
-		if ( Epicformbuilder_Models_Form_Json_Action_Captcha_Hcaptcha::PROVIDER === $action::PROVIDER ) {
+		if ( 'hcaptcha' === $provider ) {
 			// hCaptcha then also checks the key belongs to the secret.
-			$body['sitekey'] = $action->site_key;
+			$body['sitekey'] = Epicformbuilder_Services_Spam_Check_Keys::site_key();
 		}
 
 		return wp_safe_remote_post(
-			self::PROVIDERS[ $action::PROVIDER ]['url'],
+			self::PROVIDERS[ $provider ]['url'],
 			[
 				'timeout' => self::TIMEOUT,
 				'body'    => $body,
@@ -344,13 +462,13 @@ class Epicformbuilder_Services_Captcha {
 	/**
 	 * Turns a siteverify response into `pass`, `fail` or `unavailable`.
 	 *
-	 * @param string                                          $provider Provider slug.
-	 * @param array|WP_Error                                  $response The HTTP response.
-	 * @param Epicformbuilder_Models_Form_Json_Action_Captcha $action   The captcha (threshold for reCAPTCHA).
+	 * @param string         $provider  Provider slug.
+	 * @param array|WP_Error $response  The HTTP response.
+	 * @param float          $threshold The reCAPTCHA v3 score needed.
 	 *
 	 * @return array{result: string, code: string}
 	 */
-	public static function classify( string $provider, $response, Epicformbuilder_Models_Form_Json_Action_Captcha $action ): array {
+	public static function classify( string $provider, $response, float $threshold ): array {
 		$outcome = static fn( string $result, string $code ) => [
 			'result' => $result,
 			'code'   => substr( $code, 0, 64 ),
@@ -387,6 +505,12 @@ class Epicformbuilder_Services_Captcha {
 			return $outcome( self::RESULT_FAIL, $codes[0] );
 		}
 
+		// Over its free quota Google fails open: "success" with a static 0.9
+		// and "Over free quota." in an undocumented field. Nothing was checked.
+		if ( 'recaptcha' === $provider && self::mentions_quota( $body ) ) {
+			return $outcome( self::RESULT_UNAVAILABLE, self::CODE_OVER_QUOTA );
+		}
+
 		$hostname = strtolower( trim( (string) ( $body['hostname'] ?? '' ) ) );
 
 		// hCaptcha answers `not-provided` under heavy load: nothing to compare.
@@ -394,7 +518,7 @@ class Epicformbuilder_Services_Captcha {
 			return $outcome( self::RESULT_FAIL, 'hostname-mismatch' );
 		}
 
-		if ( $action instanceof Epicformbuilder_Models_Form_Json_Action_Captcha_Recaptcha ) {
+		if ( 'recaptcha' === $provider ) {
 			if ( self::RECAPTCHA_ACTION !== ( $body['action'] ?? '' ) ) {
 				return $outcome( self::RESULT_FAIL, 'action-mismatch' );
 			}
@@ -404,7 +528,7 @@ class Epicformbuilder_Services_Captcha {
 				return $outcome( self::RESULT_UNAVAILABLE, 'missing-score' );
 			}
 
-			if ( (float) $body['score'] < (float) $action->threshold ) {
+			if ( (float) $body['score'] < $threshold ) {
 				return $outcome( self::RESULT_FAIL, 'low-score' );
 			}
 		}
@@ -435,7 +559,7 @@ class Epicformbuilder_Services_Captcha {
 		 * else means the token was made for another site. Defaults to the
 		 * site's home and WordPress addresses. Add the others a site is
 		 * served on (another domain for a language, say). A leading `www.`
-		 * is ignored.
+		 * is ignored, and a parent domain of an allowed host counts too.
 		 *
 		 * @since 1.2.0
 		 *
@@ -443,9 +567,30 @@ class Epicformbuilder_Services_Captcha {
 		 */
 		$hosts = (array) apply_filters( 'epicforms_captcha_hostnames', array_values( array_unique( $hosts ) ) );
 
-		$normal = static fn( $host ) => preg_replace( '/^www\./', '', rtrim( strtolower( trim( (string) $host ) ), '.' ) );
+		$normal   = static fn( $host ) => preg_replace( '/^www\./', '', rtrim( strtolower( trim( (string) $host ) ), '.' ) );
+		$reported = $normal( $hostname );
+		$hosts    = array_map( $normal, $hosts );
 
-		return in_array( $normal( $hostname ), array_map( $normal, $hosts ), true );
+		if ( in_array( $reported, $hosts, true ) ) {
+			return true;
+		}
+
+		// hCaptcha reports the domain registered in its dashboard: a site on
+		// forms.example.com gets `example.com`. A parent domain of an allowed
+		// host is the same site; a bare top-level domain never is.
+		if ( false === strpos( $reported, '.' ) ) {
+			return false;
+		}
+
+		$tail = '.' . $reported;
+
+		foreach ( $hosts as $host ) {
+			if ( substr( (string) $host, -strlen( $tail ) ) === $tail ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -500,7 +645,7 @@ class Epicformbuilder_Services_Captcha {
 			return null;
 		}
 
-		$provider = $action::PROVIDER;
+		$provider = Epicformbuilder_Services_Spam_Check_Keys::service();
 		$record   = self::consume( (string) $submission->uid );
 
 		if ( null === $record ) {
@@ -519,7 +664,12 @@ class Epicformbuilder_Services_Captcha {
 
 		if ( self::RESULT_UNAVAILABLE === $record['result'] ) {
 			// The entry goes to the inbox, saying it couldn't be checked.
-			$submission->captcha_unchecked = $provider;
+			$submission->captcha_unchecked = self::CODE_OVER_QUOTA === $record['code'] ? $provider . self::UNCHECKED_QUOTA : $provider;
+
+			// The page was open across a change of keys: nothing to fix.
+			if ( self::CODE_SETTINGS_CHANGED === $record['code'] ) {
+				return null;
+			}
 
 			Epicformbuilder_Services_Captcha_Alert::record( $form, Epicformbuilder_Services_Captcha_Alert::OUTCOME_UNAVAILABLE, $provider, $record['code'] );
 
@@ -533,27 +683,46 @@ class Epicformbuilder_Services_Captcha {
 
 		Epicformbuilder_Services_Captcha_Alert::record( $form, Epicformbuilder_Services_Captcha_Alert::OUTCOME_SPAM, $provider );
 
-		return $provider;
+		return self::CODE_CHALLENGE_REQUIRED === $record['code'] ? self::REASON_UNSURE : $provider;
 	}
 
 	/**
-	 * Providers some published form has configured (active, with a site
-	 * key), whoever handles them. Cached; forgotten on publish and delete.
+	 * The site's service, while some published form has an active Spam
+	 * check action and the site has a service; otherwise none. Cached;
+	 * forgotten on publish, delete and a change of keys.
 	 *
 	 * @return string[] Provider slugs.
 	 */
 	public static function configured_providers(): array {
+		$service = Epicformbuilder_Services_Spam_Check_Keys::service();
+
+		if ( '' === $service ) {
+			return [];
+		}
+
 		$cached = get_transient( self::PROVIDERS_TRANSIENT );
 
 		if ( is_array( $cached ) ) {
-			return array_values( array_intersect( self::providers(), $cached ) );
+			return array_values( array_intersect( [ $service ], $cached ) );
 		}
 
-		$components = self::components();
-		$found      = [];
-		$forms      = new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() );
-		$start      = 0;
-		$batch      = 100;
+		$providers = self::published_forms_using() > 0 ? [ $service ] : [];
+
+		set_transient( self::PROVIDERS_TRANSIENT, $providers, DAY_IN_SECONDS );
+
+		return $providers;
+	}
+
+	/**
+	 * How many published forms have an active Spam check action.
+	 *
+	 * @return int
+	 */
+	public static function published_forms_using(): int {
+		$count = 0;
+		$forms = new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() );
+		$start = 0;
+		$batch = 100;
 
 		do {
 			$rows = $forms->published_json( $start, $batch );
@@ -562,14 +731,13 @@ class Epicformbuilder_Services_Captcha {
 				$data = json_decode( (string) $json, true );
 
 				foreach ( (array) ( $data['actions'] ?? [] ) as $action ) {
-					$component = is_array( $action ) ? (string) ( $action['component'] ?? '' ) : '';
-
 					if (
-						isset( $components[ $component ] )
+						is_array( $action )
+						&& Epicformbuilder_Models_Form_Json_Action::TYPE_SPAM_CHECK === ( $action['component'] ?? '' )
 						&& ! empty( $action['active'] )
-						&& '' !== trim( (string) ( $action['siteKey'] ?? '' ) )
 					) {
-						$found[ $components[ $component ] ] = true;
+						++$count;
+						break;
 					}
 				}
 			}
@@ -578,11 +746,7 @@ class Epicformbuilder_Services_Captcha {
 			$more   = count( $rows ) === $batch && $start < 10000;
 		} while ( $more );
 
-		$providers = array_values( array_intersect( self::providers(), array_keys( $found ) ) );
-
-		set_transient( self::PROVIDERS_TRANSIENT, $providers, DAY_IN_SECONDS );
-
-		return $providers;
+		return $count;
 	}
 
 	/**

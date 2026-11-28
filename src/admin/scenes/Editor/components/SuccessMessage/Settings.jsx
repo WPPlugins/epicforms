@@ -31,7 +31,10 @@ export default function SuccessMessage ({ id, label, message }) {
         label="general"
         checked={ tabs.general }
       >
-        <Label htmlId="text" id={ id } label={ label } onChange={ onChange } />
+        <Label
+          htmlId="text" id={ id } label={ label } onChange={ onChange }
+          title="Label" description="This action’s name in the editor. Visitors don’t see it."
+        />
         {/* MESSAGE SETTINGS */}
         <div className="component-settings__section">
           <div className="component-settings__row-flex">

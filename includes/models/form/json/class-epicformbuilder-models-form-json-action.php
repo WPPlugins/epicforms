@@ -14,9 +14,7 @@ require_once __DIR__ . '/class-epicformbuilder-models-form-json-part.php';
 class Epicformbuilder_Models_Form_Json_Action implements Epicformbuilder_Models_Form_Json_Part {
 
 	public const BUILT_IN_TAGS             = [ 'submission' ];
-	public const TYPE_RECAPTCHA_V3         = 'ReCaptchaV3';
-	public const TYPE_TURNSTILE            = 'Turnstile'; // Cloudflare Turnstile, since 1.2.0.
-	public const TYPE_HCAPTCHA             = 'HCaptcha'; // The hCaptcha check, since 1.2.0.
+	public const TYPE_SPAM_CHECK           = 'SpamCheck'; // The site's hidden spam check, since 1.5.0.
 	public const TYPE_TELEGRAM             = 'Telegram'; // Instant alert to a Telegram chat, since 1.2.0.
 	public const TYPE_SLACK                = 'Slack'; // Instant alert to a Slack channel, since 1.2.0.
 	public const TYPE_DISCORD              = 'Discord'; // Instant alert to a Discord channel, since 1.2.0.

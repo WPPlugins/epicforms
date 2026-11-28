@@ -33,7 +33,7 @@ import ProcessingMessage    from '@epicformbuilder/admin/editor/components/Proce
 import Notification         from '@epicformbuilder/admin/editor/components/Notification/Field'
 import ConfirmationEmail    from '@epicformbuilder/admin/editor/components/ConfirmationEmail/Field'
 import Redirect             from '@epicformbuilder/admin/editor/components/Redirect/Field'
-import Captcha              from '@epicformbuilder/admin/editor/components/Captcha/Field'
+import SpamCheck            from '@epicformbuilder/admin/editor/components/SpamCheck/Field'
 import Alert                from '@epicformbuilder/admin/editor/components/Alert/Field'
 
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
@@ -58,8 +58,8 @@ const registry: Record<string, any> = {
     // Stored as `Autoresponder`, its name as an add-on (see ConfirmationEmail/validate.ts).
     Autoresponder: ConfirmationEmail,
     Redirect,
-    // Spam protection. `ReCaptchaV3` keeps the name it had as an add-on.
-    Turnstile: Captcha, HCaptcha: Captcha, ReCaptchaV3: Captcha,
+    // Spam protection: the site's hidden check.
+    SpamCheck,
     // Instant alerts.
     Telegram: Alert, Slack: Alert, Discord: Alert,
 }

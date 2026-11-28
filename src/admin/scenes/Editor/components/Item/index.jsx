@@ -2,7 +2,6 @@ import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useMeasure } from '@uidotdev/usehooks'
 
-import MoreSVG from '@epicformbuilder/admin/images/more.svg?react'
 import ComponentActions from './components/ComponentActions'
 import { updateLayoutHeight } from '@epicformbuilder/admin/data';
 import useStep from '@epicformbuilder/admin/hooks/Step'
@@ -43,12 +42,7 @@ export default function Item( { id, component, children, className } ) {
         className={ className }
         ref={ ref }
     >
-      <div className="constructor__dots">
-        <div className="btn btn__more">
-          <MoreSVG/>
-        </div>
-        <ComponentActions id={ id } component={ component } />
-      </div>
+      <ComponentActions id={ id } component={ component } />
       <AddonFieldBadges id={ id } form={ form } />
       { children }
     </div>

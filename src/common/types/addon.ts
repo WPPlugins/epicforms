@@ -34,6 +34,9 @@ export interface EditorPart {
   Header?: ComponentType<PinnedHeaderProps>   // a pinned part's bar above the editor canvas
   Footer?: ComponentType<PinnedHeaderProps>   // a pinned part's bar below the editor canvas
   onRemove?: ( form: any, item: any ) => any   // a pinned part's Delete: the form to keep once it is gone (core then drops the item)
+  /* A pinned part that splits the form into steps: move field `id` to step `to`, before field `before` there (null: at the end).
+     Returns the new form, or null where the field can't go. Core's form outline calls it while a row is dragged. Core 1.5.0+. */
+  moveFieldToStep?: ( form: any, id: string, to: number, before: string | null ) => any | null
   Response?: ComponentType<any>         // dashboard: full response row
   Summary?: ComponentType<any>          // dashboard: submissions list cell
   Badge?: ComponentType<{ field: any, fields: Record<string, any> }>   // dashboard: submission card badge (e.g. amount paid); return null to hide
@@ -141,6 +144,9 @@ export interface EditorPanelProps {
   close: () => void
   form: any                             // the form being edited
   replaceForm: ( form: any ) => void    // swaps in a whole form; the edited form keeps its id
+  // Core 1.5.0+: the editor top bar's place for panel launchers. Portal the
+  // launcher there (fall back to document.body when it's absent).
+  launcherTarget?: HTMLElement | null
 }
 
 // A panel docked to the right of the form editor. The component renders both
@@ -161,8 +167,9 @@ export interface FieldActionProps {
   selectField: ( id: string, step: number ) => void   // shows that step and opens the field's Settings
 }
 
-// One or more `constructor__dots-link` entries for every field's menu. Render
-// null to add nothing for a given field.
+// One or more entries (`<a>` or `<button>`, an inline `<svg>` first as the
+// icon) for a canvas field's menus: the toolbar's More menu and the
+// right-click menu. Render null to add nothing for a given field.
 export interface FieldAction {
   id: string
   Component: ComponentType<FieldActionProps>
@@ -311,6 +318,18 @@ export interface AdminParts {
   entryActions?: EntryAction[]
   formSettings?: FormSettingsSection[]
   entryFolders?: EntryFolder[]
+  /**
+   * Called instead of opening the "available with the … add-on" note when
+   * someone activates a locked add-on tile in the editor's palette (the first
+   * add-on that registers one handles every tile). Core 1.5.0+.
+   */
+  upgrade?: ( request: UpgradeRequest ) => void
+}
+
+/** Which locked add-on tile was activated: the catalog's add-on slug and the tile's label. */
+export interface UpgradeRequest {
+  addon: string
+  label: string
 }
 
 export interface RegisteredAddon {

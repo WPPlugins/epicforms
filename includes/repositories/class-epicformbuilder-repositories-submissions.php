@@ -907,6 +907,9 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				self::hydrate_limits( $submission, $row );
 				self::hydrate_anonymized( $submission, $row );
 
+				// A locked entry (epicforms_submission_locked) is exported without its answers.
+				$submission = Epicformbuilder_Services_Submission_Lock::guard( $submission );
+
 				yield array_reduce(
 					$form->json->steps,
 					function ( $acc, $step ) use ( $submission ) {

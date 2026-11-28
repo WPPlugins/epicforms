@@ -1534,13 +1534,25 @@
 .ef-button-stack > * { display: block; width: 100%; }
 .ef-button-stack > * + * { margin-top: 0.75rem; }
 
-/* CAPTCHA (Turnstile, hCaptcha) and its "Please complete the check" prompt */
-.epicforms-captcha {
-    margin: 4px 0 12px;
+/* The hidden Spam check: its off-screen host, and hCaptcha's required notice */
+.epicforms-spam-check-host {
+    /* Off screen, never display:none (services don't render into hidden elements). */
+    position: absolute;
+    left: -10000px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }
 
-.epicforms-captcha__prompt {
-    margin-top: 6px;
-    font-size: 14px;
-    color: var(--label-text-color, #000);
+.epicforms-captcha-notice {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--hint-text-color, #64748b);
+}
+
+.epicforms-captcha-notice a {
+    color: inherit;
+    text-decoration: underline;
 }

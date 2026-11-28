@@ -3,8 +3,8 @@
     "properties": {
       "label": "Your Form Title",
       "showLabel": true,
-      "hint": "Optional Subtitle",
-      "showHint": true
+      "hint": "",
+      "showHint": false
     },
     "layout": {
       "x": 0,
@@ -19,8 +19,8 @@
     "properties": {
       "label": "Form Subtitle",
       "showLabel": true,
-      "hint": "Optional hint text",
-      "showHint": true
+      "hint": "",
+      "showHint": false
     },
     "layout": {
       "x": 0,
@@ -47,8 +47,8 @@
       "label": "Your Section Title",
       "showLabel": true,
       "text": "This is a free text block. You can use it to add additional information, instructions, or context for your users between form fields.",
-      "hint": "Optional hint text",
-      "showHint": true
+      "hint": "",
+      "showHint": false
     },
     "layout": {
       "x": 0,
@@ -64,8 +64,8 @@
       "label": "Your Text Field",
       "showLabel": true,
       "placeholder": "Enter your text here",
-      "hint": "Add a short hint to help users understand what to enter.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "This field is required. Please enter a value before submitting."
@@ -84,8 +84,8 @@
       "label": "Email Address",
       "showLabel": true,
       "placeholder": "Enter your email address",
-      "hint": "We’ll use this email to contact you or send confirmation messages.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your email address before submitting.",
@@ -105,8 +105,8 @@
       "label": "Phone Number",
       "showLabel": true,
       "mask": "+9 (999) 999-9999",
-      "hint": "Enter your phone number, including country code if applicable.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your phone number before submitting.",
@@ -126,8 +126,8 @@
       "label": "Your Message",
       "showLabel": true,
       "showRich": true,
-      "hint": "Write your message, comment, or additional information here.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your message before submitting the form."
@@ -153,8 +153,8 @@
         "Option C"
       ],
       "defaults": [],
-      "hint": "Select one or more options that apply.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please select at least one option before submitting."
@@ -180,8 +180,8 @@
         "Option C"
       ],
       "defaults": [],
-      "hint": "Select one option from the list below.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please select one option before submitting."
@@ -206,8 +206,8 @@
         "Option C"
       ],
       "defaults": [],
-      "hint": "Select one value from the dropdown list.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please select an option before submitting the form.",
@@ -228,8 +228,8 @@
       "showLabel": true,
       "placeholder": "Select a date",
       "format": "MM/dd/yyyy",
-      "hint": "Choose a date from the calendar.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please select a date before submitting the form."
@@ -249,8 +249,8 @@
       "showLabel": true,
       "placeholder": "Select a time",
       "format": "h:mm aa",
-      "hint": "Choose a specific time from the picker.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please select a time before submitting the form."
@@ -270,8 +270,8 @@
       "showLabel": true,
       "legal": "<p>Please read and accept the following terms before continuing.</p><p>By checking this box, you agree to our <strong>Terms and Conditions</strong> and <strong>Privacy Policy</strong>.</p>",
       "confirm": "I agree to the terms",
-      "hint": "Check the box to confirm your consent.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": true,
       "errorEmptyData": "You must confirm your consent before proceeding."
@@ -303,8 +303,8 @@
       "label": "Full Name",
       "showLabel": true,
       "placeholder": "Enter your full name",
-      "hint": "Please provide your first and last name.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your full name before submitting the form."
@@ -323,8 +323,8 @@
       "label": "First Name",
       "showLabel": true,
       "placeholder": "Enter your first name",
-      "hint": "Please provide your given name.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your first name before submitting the form."
@@ -343,8 +343,8 @@
       "label": "Last Name",
       "showLabel": true,
       "placeholder": "Enter your last name",
-      "hint": "Please provide your family name or surname.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your last name before submitting the form."
@@ -363,8 +363,8 @@
       "label": "Address Line 1",
       "showLabel": true,
       "placeholder": "Enter your street address",
-      "hint": "Include street name and house or apartment number.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your street address before submitting the form."
@@ -383,8 +383,8 @@
       "label": "Address Line 2",
       "showLabel": true,
       "placeholder": "Apartment, suite, unit, etc. (optional)",
-      "hint": "You can specify additional address details such as apartment or suite number.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please provide additional address details if applicable."
@@ -406,8 +406,8 @@
       "showPlaceholder": true,
       "options": [],
       "defaults": [],
-      "hint": "Choose the country where you currently reside.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please select your country from the list before submitting the form."
@@ -432,8 +432,8 @@
       "source": "",
       "options": {},
       "defaults": {},
-      "hint": "Enter the name of your state, province, or region.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter or select your state or region before submitting the form."
@@ -452,8 +452,8 @@
       "label": "City",
       "showLabel": true,
       "placeholder": "Enter your city",
-      "hint": "Please provide the name of the city where you live.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your city before submitting the form."
@@ -472,8 +472,8 @@
       "label": "Postal Code",
       "showLabel": true,
       "placeholder": "Enter your postal or ZIP code",
-      "hint": "Provide the postal or ZIP code for your address.",
-      "showHint": true,
+      "hint": "",
+      "showHint": false,
       "tag": "",
       "required": false,
       "errorEmptyData": "Please enter your postal or ZIP code before submitting the form."
@@ -492,7 +492,7 @@
       "label": "Upload files",
       "showLabel": true,
       "placeholder": "Drop files here or click to add them",
-      "hint": "You can upload up to 10 files, 10 MB each.",
+      "hint": "",
       "showHint": false,
       "multiple": true,
       "maxFileSize": 10485760,
@@ -570,31 +570,11 @@
       "active": false
     }
   },
-  "Turnstile": {
+  "SpamCheck": {
     "properties": {
-      "label": "Cloudflare Turnstile",
-      "siteKey": "",
-      "siteSecret": "",
+      "label": "Spam check",
       "hook": "ON_SUBMIT",
-      "active": true
-    }
-  },
-  "HCaptcha": {
-    "properties": {
-      "label": "hCaptcha",
-      "siteKey": "",
-      "siteSecret": "",
-      "hook": "ON_SUBMIT",
-      "active": true
-    }
-  },
-  "ReCaptchaV3": {
-    "properties": {
-      "label": "reCAPTCHA v3",
-      "siteKey": "",
-      "siteSecret": "",
-      "threshold": 0.5,
-      "hook": "ON_SUBMIT",
+      "message": "Checking for spam…",
       "active": true
     }
   },

@@ -1,0 +1,79 @@
+/* On the left edge: on laptops the settings panel slides over the form's right side */
+:where(#epicforms) .toolbar {
+    position: absolute;
+    top: -14px;
+    left: 8px;
+    z-index: 210;
+    display: none;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background-color: #f0473c;
+    color: #fff;
+}
+
+/* Only the selected field or action shows its toolbar */
+:where(#epicforms) .react-grid-item.active > .toolbar,
+:where(#epicforms) .react-grid-item.active .toolbar,
+:where(#epicforms) .constructor__component.active > .toolbar,
+:where(#epicforms) .constructor__pinned.active .toolbar {
+    display: flex;
+}
+
+:where(#epicforms) .toolbar__grip {
+    display: inline-flex;
+    padding: 0 4px;
+    cursor: grab;
+    opacity: 0.85;
+}
+
+:where(#epicforms) .toolbar__button,
+:where(#epicforms) .toolbar__more-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+:where(#epicforms) .toolbar__button:hover,
+:where(#epicforms) .toolbar__more-button:hover,
+:where(#epicforms) .toolbar__button:focus-visible,
+:where(#epicforms) .toolbar__more-button:focus-visible {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+:where(#epicforms) .toolbar svg {
+    width: 14px;
+    height: 14px;
+}
+
+:where(#epicforms) .toolbar__more-button svg path {
+    fill: currentColor;
+}
+
+:where(#epicforms) .toolbar__more {
+    position: relative;
+}
+
+/* An add-on menu with nothing to offer here: no More button at all */
+:where(#epicforms) .toolbar__more:has(.toolbar__more-menu:empty) {
+    display: none;
+}
+
+:where(#epicforms) .toolbar__button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+:where(#epicforms) .constructor__component_actions,
+:where(#epicforms) .constructor__pinned {
+    position: relative;
+}

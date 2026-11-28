@@ -14,9 +14,7 @@ require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-notification.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-confirmation-email.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-redirect-after-submit.php';
-require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-recaptcha.php';
-require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-turnstile.php';
-require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-captcha-hcaptcha.php';
+require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-spam-check.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-alert-telegram.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-alert-slack.php';
 require_once __DIR__ . '/../models/form/json/action/class-epicformbuilder-models-form-json-action-alert-discord.php';
