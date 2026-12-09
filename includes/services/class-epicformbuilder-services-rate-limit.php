@@ -7,7 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A coarse cap on how often one caller may hit an endpoint.
  *
- * Stored in transients, so it is per-site and disappears on its own. This is
+ * Stored in transients, so it is per-site (and per owner, since 1.6.0) and
+ * disappears on its own. This is
  * not a defence against a determined attacker — a transient counter never is
  * — but the public upload endpoints create real work per request, and an
  * unbounded one is an invitation.
@@ -40,7 +41,7 @@ class Epicformbuilder_Services_Rate_Limit {
 			return false;
 		}
 
-		$transient = 'epicforms_rl_' . md5( $key );
+		$transient = Epicformbuilder_Owner::key( 'epicforms_rl_' . md5( $key ) );
 		$bucket    = get_transient( $transient );
 		$now       = time();
 

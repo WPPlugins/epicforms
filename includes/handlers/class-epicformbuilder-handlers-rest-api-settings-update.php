@@ -32,7 +32,7 @@ class Epicformbuilder_Handlers_REST_API_Settings_Update implements Epicformbuild
 		// left as it is while an add-on has the setting off.
 		if ( array_key_exists( 'show_made_by', $options ) ) {
 			if ( Epicformbuilder_Services_Admin_Features::enabled( 'madeBySetting' ) ) {
-				update_option( 'epicforms_show_made_by', (bool) $options['show_made_by'] );
+				Epicformbuilder_Owner_Settings::update( 'epicforms_show_made_by', (bool) $options['show_made_by'] );
 			}
 			unset( $options['show_made_by'] );
 		}
@@ -42,10 +42,10 @@ class Epicformbuilder_Handlers_REST_API_Settings_Update implements Epicformbuild
 		// can't be persisted.
 		$options = array_intersect_key( $options, array_flip( self::allowed_keys() ) );
 
-		$settings = get_option( 'epicforms_settings', [] );
+		$settings = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
 		$options  = array_merge( $settings, $options );
 
-		if ( ! update_option( 'epicforms_settings', $options ) ) {
+		if ( ! Epicformbuilder_Owner_Settings::update( 'epicforms_settings', $options ) ) {
 			if ( ! empty( $options ) && $options !== $settings ) {
 				return new WP_Error(
 					'epicforms_rest_api_failure',

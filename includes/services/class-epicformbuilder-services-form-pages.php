@@ -13,6 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * post type and keeps its links working; the pages themselves are created by
  * the form page lifecycle.
  *
+ * Posts have no owner, so form pages exist for the site's own forms only
+ * (owner ''): for any other owner every change is refused and no page is
+ * found (since 1.6.0).
+ *
  * @since 1.3.0
  *
  * @package    Epicformbuilder
@@ -110,6 +114,10 @@ class Epicformbuilder_Services_Form_Pages {
 	 * @return WP_Post|null
 	 */
 	public static function find( string $form_uid ): ?WP_Post {
+		if ( ! Epicformbuilder_Services_Admin_Features::site_owner() ) {
+			return null;
+		}
+
 		$posts = get_posts(
 			[
 				'post_type'        => self::POST_TYPE,
@@ -137,6 +145,10 @@ class Epicformbuilder_Services_Form_Pages {
 		require_once __DIR__ . '/../../admin/class-epicformbuilder-wordpress-preview.php';
 		require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-form-drafts.php';
 		require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
+
+		if ( ! Epicformbuilder_Services_Admin_Features::site_owner() ) {
+			return Epicformbuilder_Services_Admin_Features::refusal();
+		}
 
 		if ( '' === Epicformbuilder_Wordpress_Preview::sanitize_form_id( $form_uid ) ) {
 			return new WP_Error( 'epicforms_invalid_form', __( 'Invalid form.', 'epicforms' ), [ 'status' => 400 ] );
@@ -306,7 +318,7 @@ class Epicformbuilder_Services_Form_Pages {
 	 * @return array<string,string> Form uid => permalink.
 	 */
 	public static function links_for( array $form_uids ): array {
-		if ( empty( $form_uids ) ) {
+		if ( empty( $form_uids ) || ! Epicformbuilder_Services_Admin_Features::site_owner() ) {
 			return [];
 		}
 
@@ -380,6 +392,10 @@ class Epicformbuilder_Services_Form_Pages {
 	 * @return WP_Post|WP_Error
 	 */
 	private static function published( string $form_uid ) {
+		if ( ! Epicformbuilder_Services_Admin_Features::site_owner() ) {
+			return Epicformbuilder_Services_Admin_Features::refusal();
+		}
+
 		$post = self::find( $form_uid );
 
 		if ( null === $post || 'publish' !== $post->post_status ) {

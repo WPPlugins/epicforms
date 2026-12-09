@@ -46,6 +46,7 @@ require_once __DIR__ . '/services/class-epicformbuilder-services-addons.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-captcha.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-availability.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-form-creation.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-starter-form.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-admin-features.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-submission-lock.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-email-layout.php';
@@ -136,6 +137,9 @@ class Epicformbuilder {
 	 * @access   private
 	 */
 	private function define_common_hooks() {
+		// Epic Forms routes refuse an owner nobody can tell (since 1.6.0).
+		Epicformbuilder_Owner_REST::hooks();
+
 		// Standalone form pages: the post type, its links, the slugs it keeps (since 1.3.0).
 		add_action( 'init', [ Epicformbuilder_Services_Form_Pages::class, 'register' ] );
 		add_action( 'wp_loaded', [ Epicformbuilder_Services_Form_Pages::class, 'maybe_flush_rewrites' ] );
@@ -192,6 +196,12 @@ class Epicformbuilder {
 				'reset'
 			);
 
+			// Other owners' settings are memoised per request, and their table is per site.
+			add_action(
+				'switch_blog',
+				[ Epicformbuilder_Owner_Settings::class, 'reset' ]
+			);
+
 			// The anonymized_utc column check is cached in a static for the
 			// same reason. A stale `true` surviving a switch_to_blog() on a
 			// partially-migrated multisite would make find_by_email() apply
@@ -245,7 +255,7 @@ class Epicformbuilder {
 
 		// Entries sent before a per-person limit was published count towards it (since 1.3.0).
 		add_action( 'epicforms_form_published', [ Epicformbuilder_Services_Availability::class, 'form_published' ] );
-		add_action( Epicformbuilder_Services_Availability::BACKFILL_HOOK, [ Epicformbuilder_Services_Availability::class, 'backfill_person_email' ], 10, 2 );
+		add_action( Epicformbuilder_Services_Availability::BACKFILL_HOOK, [ Epicformbuilder_Services_Availability::class, 'backfill_person_email' ], 10, 3 );
 
 		// The per-submission action log (since 1.2.0): add-ons report their
 		// actions' results, and suspected spam gets "not sent" rows.

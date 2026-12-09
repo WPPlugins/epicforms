@@ -52,6 +52,36 @@ class Epicformbuilder_Services_Spam_Folder {
 	public const PURGE_BATCH = 50;
 
 	/**
+	 * The install-wide option holding the last owner the purge finished with
+	 * ('' when the next run starts a new walk over the owners).
+	 *
+	 * @since 1.6.0
+	 *
+	 * @var string
+	 */
+	public const CURSOR_OPTION = 'epicforms_spam_purge_cursor';
+
+	/**
+	 * Seconds one maintenance run may spend before it leaves the rest of the
+	 * owners to the next run.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @var int
+	 */
+	public const PURGE_SECONDS = 20;
+
+	/**
+	 * Owners one maintenance run purges at most, unless the
+	 * `epicforms_spam_purge_owners_per_run` filter says otherwise.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @var int
+	 */
+	public const PURGE_OWNERS_PER_RUN = 500;
+
+	/**
 	 * Entries one Delete all spam request removes at most; the dashboard
 	 * repeats the request while `more` is true.
 	 *
@@ -333,6 +363,89 @@ class Epicformbuilder_Services_Spam_Folder {
 		}
 
 		return $count;
+	}
+
+	/**
+	 * The hourly spam purge of a site with owners: purges as each owner that
+	 * has spam entries, in owner order, a batch per owner.
+	 *
+	 * Owner '' (an ordinary site) goes first at the start of a walk, so with
+	 * no other owner this does what purge() alone did. The owners after it
+	 * are listed, up to `epicforms_spam_purge_owners_per_run` of them (500)
+	 * per run, and the run stops after PURGE_SECONDS. The last owner done is
+	 * kept in the install-wide option CURSOR_OPTION, and the next run goes on
+	 * after it; reaching the end wraps the cursor to ''. An owner that fails
+	 * (a retention filter that throws, say) is logged and skipped.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @return int Entries removed.
+	 */
+	public static function purge_owners(): int {
+		$started = microtime( true );
+
+		/**
+		 * Filters how many owners one hourly spam purge goes through.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param int $owners Owners per run. Default 500.
+		 */
+		$limit  = max( 1, (int) apply_filters( 'epicforms_spam_purge_owners_per_run', self::PURGE_OWNERS_PER_RUN ) );
+		$cursor = (string) get_option( self::CURSOR_OPTION, '' );
+		$listed = self::submissions()->spam_purge_owners( $cursor, $limit );
+		$next   = $cursor;
+		$count  = 0;
+		$done   = true;
+
+		if ( '' === $cursor ) {
+			$count += self::purge_as( '' );
+		}
+
+		foreach ( $listed as $index => $owner ) {
+			if ( $index > 0 && microtime( true ) - $started >= self::PURGE_SECONDS ) {
+				$done = false;
+				break;
+			}
+
+			$count += self::purge_as( $owner );
+			$next   = $owner;
+		}
+
+		if ( $done && count( $listed ) < $limit ) {
+			$next = '';
+		}
+
+		if ( $next !== $cursor ) {
+			update_option( self::CURSOR_OPTION, $next, false );
+		}
+
+		return $count;
+	}
+
+	/**
+	 * One owner's purge; a failure is logged and counts nothing.
+	 *
+	 * @param string $owner The owner.
+	 *
+	 * @return int Entries removed.
+	 */
+	private static function purge_as( string $owner ): int {
+		try {
+			return (int) Epicformbuilder_Owner::run_as(
+				$owner,
+				static function (): int {
+					return self::purge();
+				}
+			);
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log(
+				sprintf( 'The spam purge failed for owner "%1$s": %2$s in %3$s:%4$d', $owner, $e->getMessage(), $e->getFile(), $e->getLine() ),
+				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			);
+
+			return 0;
+		}
 	}
 
 	/**

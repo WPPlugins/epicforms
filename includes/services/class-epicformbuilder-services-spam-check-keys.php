@@ -7,10 +7,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The site's spam check keys (since 1.5.0): one service, one site key, one
  * secret and one reCAPTCHA score for the whole site, used by every form that
- * has the Spam check action.
+ * has the Spam check action. Since 1.6.0 they belong to the current owner
+ * (`Epicformbuilder_Owner_Settings`): save() writes the current owner's, so an
+ * add-on can call it inside `Epicformbuilder_Owner::run_as()`.
  *
- * The service, site key and score live in the `epicforms_settings` option.
- * The secret has an option of its own that is never autoloaded and never
+ * The service, site key and score live in the `epicforms_settings` setting.
+ * The secret has a setting of its own that is never autoloaded and never
  * returned by a REST read; `for_admin()` says only whether one is saved.
  */
 class Epicformbuilder_Services_Spam_Check_Keys {
@@ -57,7 +59,7 @@ class Epicformbuilder_Services_Spam_Check_Keys {
 	 * @return string
 	 */
 	public static function secret(): string {
-		$secret = get_option( self::OPTION_SECRET, '' );
+		$secret = Epicformbuilder_Owner_Settings::get( self::OPTION_SECRET, '' );
 
 		return is_string( $secret ) ? $secret : '';
 	}
@@ -121,12 +123,12 @@ class Epicformbuilder_Services_Spam_Check_Keys {
 		$settings[ self::SETTING_SERVICE ]   = $service;
 		$settings[ self::SETTING_SITE_KEY ]  = $site_key;
 		$settings[ self::SETTING_THRESHOLD ] = max( 0.0, min( 1.0, $threshold ) );
-		update_option( 'epicforms_settings', $settings );
+		Epicformbuilder_Owner_Settings::update( 'epicforms_settings', $settings );
 		Epicformbuilder_Services_Settings::reset();
 
 		if ( null !== $secret ) {
 			if ( '' === $secret ) {
-				delete_option( self::OPTION_SECRET );
+				Epicformbuilder_Owner_Settings::delete( self::OPTION_SECRET );
 			} else {
 				self::write_private_option( self::OPTION_SECRET, trim( $secret ) );
 			}
@@ -255,7 +257,7 @@ class Epicformbuilder_Services_Spam_Check_Keys {
 	 * @return array{site_key: string, changed_at: int}|null
 	 */
 	public static function previous(): ?array {
-		$previous = get_option( self::OPTION_PREVIOUS, null );
+		$previous = Epicformbuilder_Owner_Settings::get( self::OPTION_PREVIOUS, null );
 
 		if ( ! is_array( $previous ) || ! isset( $previous['site_key'], $previous['changed_at'] ) ) {
 			return null;
@@ -285,29 +287,24 @@ class Epicformbuilder_Services_Spam_Check_Keys {
 	}
 
 	/**
-	 * The plugin settings, read from the option itself (the settings service
-	 * caches them per request).
+	 * The current owner's plugin settings, read from the store itself (the
+	 * settings service caches them per request).
 	 *
 	 * @return array
 	 */
 	private static function settings(): array {
-		$settings = get_option( 'epicforms_settings', [] );
+		$settings = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
 
 		return is_array( $settings ) ? $settings : [];
 	}
 
 	/**
-	 * Writes an option that is never autoloaded.
+	 * Writes a setting that is never autoloaded.
 	 *
 	 * @param string $name  Option name.
 	 * @param mixed  $value Option value.
 	 */
 	private static function write_private_option( string $name, $value ): void {
-		if ( false === get_option( $name, false ) ) {
-			add_option( $name, $value, '', false );
-			return;
-		}
-
-		update_option( $name, $value, false );
+		Epicformbuilder_Owner_Settings::update( $name, $value, false );
 	}
 }

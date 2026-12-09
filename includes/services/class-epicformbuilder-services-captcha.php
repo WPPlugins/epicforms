@@ -114,7 +114,8 @@ class Epicformbuilder_Services_Captcha {
 	public const PUBLIC_FLAG = 'verifiedByCore';
 
 	/**
-	 * Transient prefix; completed with the submission UID.
+	 * Transient prefix; completed with the submission UID, then scoped by
+	 * Epicformbuilder_Owner::key().
 	 *
 	 * @var string
 	 */
@@ -157,7 +158,8 @@ class Epicformbuilder_Services_Captcha {
 	public const MAX_TOKEN_LENGTH = 16384;
 
 	/**
-	 * Transient caching which providers some published form uses.
+	 * Transient caching which providers some published form uses (scoped by
+	 * Epicformbuilder_Owner::key()).
 	 *
 	 * @var string
 	 */
@@ -414,7 +416,7 @@ class Epicformbuilder_Services_Captcha {
 		}
 
 		set_transient(
-			self::TRANSIENT_PREFIX . $uid,
+			Epicformbuilder_Owner::key( self::TRANSIENT_PREFIX . $uid ),
 			[
 				'result'   => $outcome['result'],
 				'provider' => $provider,
@@ -601,7 +603,7 @@ class Epicformbuilder_Services_Captcha {
 	 * @return array{result: string, provider: string, code: string}|null
 	 */
 	private static function peek( string $uid ): ?array {
-		$record = get_transient( self::TRANSIENT_PREFIX . $uid );
+		$record = get_transient( Epicformbuilder_Owner::key( self::TRANSIENT_PREFIX . $uid ) );
 
 		if ( ! is_array( $record ) || ! in_array( $record['result'] ?? '', [ self::RESULT_PASS, self::RESULT_FAIL, self::RESULT_UNAVAILABLE ], true ) ) {
 			return null;
@@ -624,7 +626,7 @@ class Epicformbuilder_Services_Captcha {
 	public static function consume( string $uid ): ?array {
 		$record = self::peek( $uid );
 
-		delete_transient( self::TRANSIENT_PREFIX . $uid );
+		delete_transient( Epicformbuilder_Owner::key( self::TRANSIENT_PREFIX . $uid ) );
 
 		return $record;
 	}
@@ -700,7 +702,7 @@ class Epicformbuilder_Services_Captcha {
 			return [];
 		}
 
-		$cached = get_transient( self::PROVIDERS_TRANSIENT );
+		$cached = get_transient( Epicformbuilder_Owner::key( self::PROVIDERS_TRANSIENT ) );
 
 		if ( is_array( $cached ) ) {
 			return array_values( array_intersect( [ $service ], $cached ) );
@@ -708,7 +710,7 @@ class Epicformbuilder_Services_Captcha {
 
 		$providers = self::published_forms_using() > 0 ? [ $service ] : [];
 
-		set_transient( self::PROVIDERS_TRANSIENT, $providers, DAY_IN_SECONDS );
+		set_transient( Epicformbuilder_Owner::key( self::PROVIDERS_TRANSIENT ), $providers, DAY_IN_SECONDS );
 
 		return $providers;
 	}
@@ -765,6 +767,6 @@ class Epicformbuilder_Services_Captcha {
 	 * @return void
 	 */
 	public static function forget_configured_providers(): void {
-		delete_transient( self::PROVIDERS_TRANSIENT );
+		delete_transient( Epicformbuilder_Owner::key( self::PROVIDERS_TRANSIENT ) );
 	}
 }

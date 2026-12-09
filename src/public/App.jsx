@@ -41,7 +41,7 @@ function AppContent ({ id, preview }) {
 
   // Load configuration, plugins and the form (into Redux through dispatch).
   useEffect(() => {
-    ConfigurationLoader.load( "public" )
+    ConfigurationLoader.load( "public", id || undefined )
     .then( () => {
       setConfigurationLoaded( true )
       return PluginsLoader.load()

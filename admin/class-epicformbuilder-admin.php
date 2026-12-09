@@ -55,7 +55,8 @@ class Epicformbuilder_Admin {
 	 * @param string $hook_suffix The current admin page.
 	 */
 	public function enqueue_styles( $hook_suffix ) {
-		if ( $hook_suffix !== $this->page_hook_suffix ) {
+		// An unknown owner gets the notice of render(), not the dashboard.
+		if ( $hook_suffix !== $this->page_hook_suffix || ! Epicformbuilder_Owner::known() ) {
 			return;
 		}
 
@@ -74,7 +75,7 @@ class Epicformbuilder_Admin {
 	 * @param string $hook_suffix The current admin page.
 	 */
 	public function enqueue_scripts( $hook_suffix ) {
-		if ( $hook_suffix !== $this->page_hook_suffix ) {
+		if ( $hook_suffix !== $this->page_hook_suffix || ! Epicformbuilder_Owner::known() ) {
 			return;
 		}
 
@@ -121,7 +122,8 @@ class Epicformbuilder_Admin {
 	const MENU_POSITION = '58.8';
 
 	/**
-	 * Adds Epic Forms Builder WordPress admin menu items
+	 * Adds Epic Forms Builder WordPress admin menu items.
+	 *
 	 * @return void
 	 */
 	public function menu() {
@@ -148,6 +150,11 @@ class Epicformbuilder_Admin {
 			wp_die( 'Unauthorized', 'Error', [ 'response' => 403 ] );
 		}
 
+		// Exports and logs are an owner's files: none for an owner nobody can tell (since 1.6.0).
+		if ( ! Epicformbuilder_Owner::known() ) {
+			wp_die( esc_html( Epicformbuilder_Owner_REST::error()->get_error_message() ), 'Error', [ 'response' => 403 ] );
+		}
+
 		$file = sanitize_file_name( wp_unslash( $_GET['file'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified by check_admin_referer() above.
 		$type = sanitize_file_name( wp_unslash( $_GET['type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified by check_admin_referer() above.
 
@@ -155,9 +162,10 @@ class Epicformbuilder_Admin {
 			wp_die( 'File not found', 'Error', [ 'response' => 404 ] );
 		}
 
-		$filepath = Epicformbuilder_Services_Uploads::base_dir() . "{$type}/{$file}";
+		// Only the current owner's folder is searched: one owner can't fetch another's file by name.
+		$filepath = Epicformbuilder_Services_Uploads::protected_file( $type, $file );
 
-		if ( ! $file || ! file_exists( $filepath ) ) {
+		if ( null === $filepath ) {
 			wp_die( 'File not found', 'Error', [ 'response' => 404 ] );
 		}
 
@@ -173,10 +181,40 @@ class Epicformbuilder_Admin {
 	}
 
 	/**
-	 * Renders Epic Forms Builder admin index page with ReactJS app on it
+	 * Renders Epic Forms Builder admin index page with ReactJS app on it.
+	 *
+	 * When the owner is unknown (an add-on scopes forms per owner, and this
+	 * request has none), there is no dashboard to show: the page says so and
+	 * fires `epicforms_admin_owner_unknown` for the add-on to add its own
+	 * content, such as a link to where the forms are managed.
+	 *
+	 * @since 1.0.0
+	 * @since 1.6.0 A notice and `epicforms_admin_owner_unknown` for an unknown owner.
+	 *
 	 * @return void
 	 */
 	public function render() {
+		if ( ! Epicformbuilder_Owner::known() ) {
+			printf(
+				'<div class="wrap"><h1>%1$s</h1><div class="notice notice-info inline"><p>%2$s</p></div>',
+				esc_html__( 'Epic Forms', 'epicforms' ),
+				esc_html__( 'Forms and entries on this site are managed per owner, so they can’t be shown here.', 'epicforms' )
+			);
+
+			/**
+			 * Fires on the Epic Forms menu page when the owner of the request is
+			 * unknown, after the notice that says the forms can't be shown.
+			 * Output goes inside the page's `.wrap`.
+			 *
+			 * @since 1.6.0
+			 */
+			do_action( 'epicforms_admin_owner_unknown' );
+
+			echo '</div>';
+
+			return;
+		}
+
 		include_once __DIR__ . '/partials/epicformbuilder-admin-display.php';
 	}
 }

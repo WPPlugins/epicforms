@@ -35,13 +35,13 @@ class Epicformbuilder_REST_Public_Form_Controller extends Epicformbuilder_REST_P
 				/**
 				 * GET  epicforms/v1.0.0/public/form/{form}           api.public.form.get
 				 * POST epicforms/v1.0.0/public/form/{form}/submission api.public.form.submission.create
-				 * POST epicforms/v1.0.0/public/captcha/verify         api.public.captcha.verify
+				 * POST epicforms/v1.0.0/public/form/{form}/captcha/verify api.public.captcha.verify
 				 * POST epicforms/v1.0.0/public/form/{form}/field/{field}/upload api.public.form.file.upload
 				 * POST epicforms/v1.0.0/public/form/{form}/field/{field}/remove api.public.form.file.remove
 				 */
 				$routes['api.public.form.get']               = $this->namespace . '/form/{form}';
 				$routes['api.public.form.submission.create'] = $this->namespace . '/form/{form}/submission';
-				$routes['api.public.captcha.verify']         = $this->namespace . '/captcha/verify';
+				$routes['api.public.captcha.verify']         = $this->namespace . '/form/{form}/captcha/verify';
 				$routes['api.public.form.file.upload']       = $this->namespace . '/form/{form}/field/{field}/upload';
 				$routes['api.public.form.file.remove']       = $this->namespace . '/form/{form}/field/{field}/remove';
 				return $routes;
@@ -78,10 +78,11 @@ class Epicformbuilder_REST_Public_Form_Controller extends Epicformbuilder_REST_P
 			]
 		);
 
-		// api.public.captcha.verify: POST epicforms/v1.0.0/public/captcha/verify.
+		// api.public.captcha.verify: POST epicforms/v1.0.0/public/form/{form}/captcha/verify
+		// (since 1.6.0; before, /captcha/verify named no form).
 		register_rest_route(
 			$this->namespace,
-			'/captcha/verify',
+			'/form/(?P<form>[\w\d-]+)/captcha/verify',
 			[
 				[
 					'methods'             => WP_REST_Server::CREATABLE,

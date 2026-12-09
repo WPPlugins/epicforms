@@ -55,13 +55,19 @@ trait Epicformbuilder_Migrations_Chores {
 	private function chore_write( string $sql, string $operation, string $table ): void {
 		global $wpdb;
 
-		$wpdb->last_error = '';
+		list( $result, $error ) = $this->with_lock_wait(
+			static function () use ( $wpdb, $sql ) {
+				$wpdb->last_error = '';
 
-		// Identifiers cannot be bound and the caller has already assembled
-		// them from plugin-authored constants, never from request input.
-		$result = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+				// Identifiers cannot be bound and the caller has already assembled
+				// them from plugin-authored constants, never from request input.
+				$result = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 
-		if ( false !== $result && '' === (string) $wpdb->last_error ) {
+				return [ $result, (string) $wpdb->last_error ];
+			}
+		);
+
+		if ( false !== $result && '' === $error ) {
 			return;
 		}
 
@@ -75,10 +81,54 @@ trait Epicformbuilder_Migrations_Chores {
 			'EpicForms migration chore failed: %1$s on `%2$s` — %3$s',
 			$operation,
 			$table,
-			'' !== (string) $wpdb->last_error ? $wpdb->last_error : 'the database rejected the statement without reporting an error'
+			'' !== $error ? $error : 'the database rejected the statement without reporting an error'
 		);
 
 		throw new RuntimeException( $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+	}
+
+	/**
+	 * Runs schema work with a short wait for the table's metadata lock, and
+	 * returns what the work returns.
+	 *
+	 * Every ALTER TABLE first takes an exclusive metadata lock on its table.
+	 * Behind an open transaction on that table (a backup, a stuck request) it
+	 * waits up to the session's lock_wait_timeout, a year by default on MySQL
+	 * and a day on MariaDB, and every later read and write of the table queues
+	 * behind it, so the site stalls. With a short wait the statement fails
+	 * with "Lock wait timeout exceeded" instead: the caller throws, nothing is
+	 * recorded, and the runner retries on a later run. The wait bounds only
+	 * the lock, not the statement's own work.
+	 *
+	 * The session's own value is read first and put back afterwards, also
+	 * when the work throws. MySQL and MariaDB both have the variable.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param callable $work    The schema work.
+	 * @param int      $seconds How long to wait for the lock, at least 1.
+	 *
+	 * @return mixed
+	 */
+	private function with_lock_wait( callable $work, int $seconds = 5 ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A session variable, not data.
+		$previous = $wpdb->get_var( 'SELECT @@SESSION.lock_wait_timeout' );
+		$set      = is_numeric( $previous );
+
+		if ( $set ) {
+			$wpdb->query( $wpdb->prepare( 'SET SESSION lock_wait_timeout = %d', max( 1, $seconds ) ) );
+		}
+
+		try {
+			return $work();
+		} finally {
+			if ( $set ) {
+				$wpdb->query( $wpdb->prepare( 'SET SESSION lock_wait_timeout = %d', (int) $previous ) );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
 	/**

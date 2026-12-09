@@ -293,13 +293,32 @@ class Epicformbuilder_Abilities {
 		];
 
 		foreach ( $definitions as $name => $args ) {
-			$definitions[ $name ] += [
+			$definitions[ $name ]['execute_callback'] = self::for_known_owner( $args['execute_callback'] );
+			$definitions[ $name ]                    += [
 				'category'            => self::CATEGORY,
 				'permission_callback' => [ self::class, 'permission' ],
 			];
 		}
 
 		return $definitions;
+	}
+
+	/**
+	 * Wraps an ability's work so that it refuses, before touching any form or
+	 * entry, when the owner is unknown (since 1.6.0).
+	 *
+	 * @param callable $execute The ability's execute callback.
+	 *
+	 * @return Closure
+	 */
+	private static function for_known_owner( callable $execute ): Closure {
+		return static function ( $input = [] ) use ( $execute ) {
+			if ( ! Epicformbuilder_Owner::known() ) {
+				return Epicformbuilder_Owner_REST::error();
+			}
+
+			return $execute( $input );
+		};
 	}
 
 	// ---------------------------------------------------------------------

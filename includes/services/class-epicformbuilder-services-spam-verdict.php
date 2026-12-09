@@ -247,8 +247,8 @@ class Epicformbuilder_Services_Spam_Verdict {
 	 * @return bool
 	 */
 	public static function honeypot_enabled(): bool {
-		// Read the option itself: the settings service caches it per request.
-		$settings = get_option( 'epicforms_settings', [] );
+		// Read the stored setting itself: the settings service caches it per request.
+		$settings = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
 
 		return ! is_array( $settings )
 			|| ! array_key_exists( Epicformbuilder_Services_Settings::SETTING_HONEYPOT, $settings )

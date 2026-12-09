@@ -19,7 +19,7 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-availability
 require_once __DIR__ . '/../services/class-epicformbuilder-services-logger.php';
 
 /**
- * Handler for POST /epicforms/v1.0.0/public/captcha/verify.
+ * Handler for POST /epicforms/v1.0.0/public/form/{form}/captcha/verify.
  *
  * Public: the visitor's browser calls it right before submitting a form with
  * the Spam check, sending the service's token, or `unsure: true` when the
@@ -29,6 +29,7 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-logger.php';
  * never shown to the visitor, so the answer only says it was recorded.
  *
  * @since 1.2.0
+ * @since 1.6.0 The route names its form, and the token must be that form's.
  */
 class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilder_REST_API_Handler {
 
@@ -50,7 +51,12 @@ class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilde
 
 		$token = Epicformbuilder_Services_Submission_Token::verify( (string) $request->get_header( 'X-Epicforms-Submission' ) );
 
-		if ( null === $token ) {
+		// The route's own form, never a body value (a JSON body's `form` key
+		// would win over it in get_param()): a token issued for another form
+		// is refused, so the path names the form the call is really for.
+		$form_uid = $request->get_url_params()['form'] ?? '';
+
+		if ( null === $token || $token->form_uid !== $form_uid ) {
 			return new WP_Error(
 				'epicforms_invalid_submission_token',
 				__( 'This form session has expired. Please reload the page and try again.', 'epicforms' ),

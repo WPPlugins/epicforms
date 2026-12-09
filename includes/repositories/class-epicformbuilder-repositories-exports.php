@@ -11,6 +11,8 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-uploads.php'
  * Repository for handling export records in Epic Forms Builder.
  *
  * Provides methods to retrieve and manage export data from the database.
+ * Since 1.6.0 every method reads and writes the current owner's exports
+ * only (see Epicformbuilder_Db).
  *
  * @package EpicFormBuilder
  */
@@ -34,65 +36,46 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 	/**
 	 * Returns export record by UID.
 	 *
-	 * Retrieves a single export record from the database by its unique identifier (UID).
+	 * Retrieves a single export record of the current owner by its unique
+	 * identifier (UID).
 	 *
-	 * @param string $uid Form UID.
-	 * @return array
+	 * @param string $uid Export UID.
+	 * @return array|null Null when the current owner has no such export.
 	 */
-	public function get( string $uid ): array {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-
-		/**
-		 * SQL query to get export by UID.
-		 *
-		 * @lang MySQL SQL
-		 */
-		$sql = "
-			SELECT *
-			FROM {$table} AS exp
-			WHERE uid = %s
-		";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $uid );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return $wpdb->get_row( $query, ARRAY_A );
+	public function get( string $uid ): ?array {
+		return Epicformbuilder_Db::get_row( 'SELECT * FROM {epicforms_exports} WHERE {owner} AND uid = %s', [ $uid ] );
 	}
 
 	/**
 	 * Used to insert of update an export record.
+	 *
+	 * An export of another owner that holds the same uid is left alone.
 	 *
 	 * @param Epicformbuilder_Models_Export $export - export model.
 	 *
 	 * @return bool
 	 */
 	public function upsert( Epicformbuilder_Models_Export $export ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
-		$sql = /** @lang MySQL SQL */ "
-			INSERT INTO {$table}
+		$sql = /** @lang MySQL SQL */ '
+			INSERT INTO {epicforms_exports}
 			SET
+				{owner_set}
 				uid = %s,
 				form_uid = %s,
 				from_utc = %s,
 				to_utc = %s,
-				`file` = NULLIF(%s, ''),
+				`file` = NULLIF(%s, %s),
 				`items` = %d,
 				`status` = %s,
 				started_utc = %s,
-				finished_utc = NULLIF(%s, '')
-			ON DUPLICATE KEY
-			UPDATE
-				`file` = NULLIF(%s, ''),
-				`items` = %d,
-				`status` = %s,
-				finished_utc = NULLIF(%s, '')
-		";
+				finished_utc = NULLIF(%s, %s)
+			ON DUPLICATE KEY UPDATE
+				{set file},
+				{set items},
+				{set status},
+				{set finished_utc}
+		';
 
 		/*
 		 * `file` and `finished_utc` are nullable, but $wpdb->prepare() renders a
@@ -102,25 +85,22 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 		 * column silently stores a zero date. NULLIF() turns prepare()'s ''
 		 * back into a real NULL.
 		 */
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$sql = $wpdb->prepare(
-			$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$export->uid,
-			$export->form_uid,
-			$export->from_utc->format( 'Y-m-d H:i:s' ),
-			$export->to_utc->format( 'Y-m-d H:i:s' ),
-			$export->file ?: null, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found
-			$export->items,
-			$export->status,
-			$export->started_utc->format( 'Y-m-d H:i:s' ),
-			$export->finished_utc ? $export->finished_utc->format( 'Y-m-d H:i:s' ) : null,
-			$export->file ?: null, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found
-			$export->items,
-			$export->status,
-			$export->finished_utc ? $export->finished_utc->format( 'Y-m-d H:i:s' ) : null
+		return (bool) Epicformbuilder_Db::query(
+			$sql,
+			[
+				$export->uid,
+				$export->form_uid,
+				$export->from_utc->format( 'Y-m-d H:i:s' ),
+				$export->to_utc->format( 'Y-m-d H:i:s' ),
+				$export->file ?: null, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found
+				'',
+				$export->items,
+				$export->status,
+				$export->started_utc->format( 'Y-m-d H:i:s' ),
+				$export->finished_utc ? $export->finished_utc->format( 'Y-m-d H:i:s' ) : null,
+				'',
+			]
 		);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (bool) $wpdb->query( $sql );
 	}
 
 	/**
@@ -132,19 +112,14 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 	 * @return bool
 	 */
 	public function delete( string $uid ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = $wpdb->prepare( "DELETE FROM {$table} WHERE uid = %s", $uid );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (bool) $wpdb->query( $sql );
+		return (bool) Epicformbuilder_Db::delete( self::$table, [ 'uid' => $uid ] );
 	}
 
 	/**
 	 * Returns a list of export records for a form.
 	 *
-	 * Retrieves multiple export records from the database for the given form UID, with optional pagination.
+	 * Retrieves multiple export records of the current owner for the given
+	 * form UID, with optional pagination.
 	 *
 	 * @param string $form_uid Form UID.
 	 * @param int    $start    Start.
@@ -153,23 +128,18 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 	 * @return array
 	 */
 	public function all( string $form_uid, int $start = 0, int $limit = self::DEFAULT_LIMIT ): array {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-
-		$sql = /** @lang MySQL SQL */ "
+		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
+		$sql = /** @lang MySQL SQL */ '
 			SELECT *
-			FROM {$table} AS rsp
-			WHERE form_uid = %s
+			FROM {epicforms_exports}
+			WHERE
+				{owner}
+				AND form_uid = %s
 			ORDER BY started_utc DESC
 			LIMIT %d, %d
-		";
+		';
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $form_uid, $start, $limit );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return $wpdb->get_results( $query, ARRAY_A );
+		return (array) Epicformbuilder_Db::get_results( $sql, [ $form_uid, $start, $limit ] );
 	}
 
 	/**
@@ -189,25 +159,23 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 	 * @return int Number of export jobs invalidated.
 	 */
 	public function invalidate_covering( string $form_uid, DateTimeInterface $submitted ): int {
-		global $wpdb;
-
-		$table = $wpdb->prefix . static::$table;
-		$when  = $submitted->format( 'Y-m-d H:i:s' );
+		$when = $submitted->format( 'Y-m-d H:i:s' );
 
 		// Whole days: a file covers every entry of its first and last day,
 		// and jobs stored before 1.4.1 carry the clock time the export
 		// started at instead of 00:00:00 / 23:59:59.
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
-		$sql = /** @lang MySQL SQL */ "
+		$sql = /** @lang MySQL SQL */ '
 			SELECT uid, file
-			FROM {$table}
-			WHERE form_uid = %s
+			FROM {epicforms_exports}
+			WHERE
+				{owner}
+				AND form_uid = %s
 				AND DATE(from_utc) <= DATE(%s)
 				AND DATE(to_utc) >= DATE(%s)
-		";
+		';
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $form_uid, $when, $when ), ARRAY_A );
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $form_uid, $when, $when ] );
 
 		if ( empty( $rows ) ) {
 			return 0;
@@ -239,7 +207,7 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 				}
 			}
 
-			$wpdb->delete( $table, [ 'uid' => $row['uid'] ], [ '%s' ] );
+			Epicformbuilder_Db::delete( self::$table, [ 'uid' => $row['uid'] ] );
 			++$invalidated;
 		}
 

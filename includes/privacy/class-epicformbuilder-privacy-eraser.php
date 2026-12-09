@@ -94,9 +94,15 @@ class Epicformbuilder_Privacy_Eraser {
 	 * @param string $email Data subject's address.
 	 * @param int    $page  WordPress's batch counter, used only as a guard.
 	 *
-	 * @return array [ 'items_removed', 'items_retained', 'messages', 'done' ]
+	 * @since 1.6.0 WP_Error when the owner is unknown.
+	 *
+	 * @return array|WP_Error [ 'items_removed', 'items_retained', 'messages', 'done' ]
 	 */
-	public static function erase( string $email, int $page = 1 ): array {
+	public static function erase( string $email, int $page = 1 ) {
+		if ( ! Epicformbuilder_Owner::known() ) {
+			return Epicformbuilder_Privacy::owner_unknown();
+		}
+
 		$result = [
 			'items_removed'  => false,
 			'items_retained' => false,

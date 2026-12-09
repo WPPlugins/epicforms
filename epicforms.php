@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Epic Forms
  * Plugin URI:        https://epicformbuilder.com
  * Description:       EpicForms is a powerful and easy-to-use form builder for WordPress. Create beautiful, flexible, and conversion-ready forms without writing any code.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Epic Solutions Limited
@@ -102,6 +102,22 @@ require_once __DIR__ . '/vendor/autoload.php';
 // Table names, shared with the activator and with uninstall.php.
 require_once __DIR__ . '/includes/class-epicformbuilder-tables.php';
 
+// The owner provider and facade; loaded first so anything in includes/ can use them.
+require_once __DIR__ . '/includes/owner/interface-epicformbuilder-owner-provider.php';
+require_once __DIR__ . '/includes/owner/class-epicformbuilder-owner-provider-empty.php';
+require_once __DIR__ . '/includes/owner/class-epicformbuilder-owner-unknown.php';
+require_once __DIR__ . '/includes/owner/class-epicformbuilder-owner.php';
+
+// The owner-aware SQL helper every Epic Forms table query goes through.
+require_once __DIR__ . '/includes/class-epicformbuilder-db.php';
+
+// Settings that belong to an owner: wp_options for '', a table for any other.
+require_once __DIR__ . '/includes/owner/class-epicformbuilder-owner-settings.php';
+
+// The REST guard for an unknown owner, and the form a public request names.
+require_once __DIR__ . '/includes/owner/class-epicformbuilder-owner-rest.php';
+require_once __DIR__ . '/includes/owner/class-epicformbuilder-public-request.php';
+
 /**
  * Registers core's own migrations with the runner.
  *
@@ -120,6 +136,7 @@ function epicformbuilder_register_core_migrations( array $migrations ): array {
 		new Epicformbuilder_Migrations_20261108120000_Add_Spam_Columns(),
 		new Epicformbuilder_Migrations_20261108150000_Add_Action_Log_Table(),
 		new Epicformbuilder_Migrations_20261112120000_Add_Availability_Columns(),
+		new Epicformbuilder_Migrations_20261201090000_Add_Owner_Columns(),
 	];
 
 	return $migrations;
@@ -144,6 +161,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-e
 require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261108120000-add-spam-columns.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261108150000-add-action-log-table.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261112120000-add-availability-columns.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/migrations/versions/class-epicformbuilder-migrations-20261201090000-add-owner-columns.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-epicformbuilder-cron.php';
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -154,7 +172,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 /**
  * Current plugin version.
  */
-define( 'EPICFORMS_VERSION', '1.5.0' );
+define( 'EPICFORMS_VERSION', '1.6.0' );
 define( 'EPICFORMS_URL', plugin_dir_url( __FILE__ ) );
 define( 'EPICFORMS_PATH', plugin_dir_path( __FILE__ ) );
 

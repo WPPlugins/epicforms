@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Whether a new form may be created: the dashboard's New form and Duplicate,
- * and an AI agent's create-form. Core never refuses one itself; an add-on
+ * an AI agent's create-form, and the starter form. Core never refuses one itself; an add-on
  * (a plan's form cap, say) says why through `epicforms_form_create_problems`.
  *
  * @since 1.5.0
@@ -16,8 +16,10 @@ class Epicformbuilder_Services_Form_Creation {
 	/**
 	 * Why a new form can't be created; empty when it can.
 	 *
-	 * @param string $source  'new' (New form), 'duplicate' (Duplicate) or 'agent' (create-form ability).
-	 * @param array  $context 'new': [ 'alias' => template alias ]; 'duplicate': [ 'from' => source form uid ]; 'agent': [].
+	 * @param string $source  'new' (New form), 'duplicate' (Duplicate), 'agent' (create-form ability)
+	 *                        or 'starter' (the starter form, since 1.6.0).
+	 * @param array  $context 'new': [ 'alias' => template alias ]; 'duplicate': [ 'from' => source form uid ]; 'agent': [];
+	 *                        'starter': [ 'alias' => 'contact' ].
 	 *
 	 * @return string[] Unique, non-empty messages.
 	 */
@@ -29,8 +31,9 @@ class Epicformbuilder_Services_Form_Creation {
 		 * @since 1.5.0
 		 *
 		 * @param string[] $problems Messages; empty by default.
-		 * @param string   $source   'new', 'duplicate' or 'agent'.
-		 * @param array    $context  'new': [ 'alias' => string ]; 'duplicate': [ 'from' => uid ]; 'agent': [].
+		 * @param string   $source   'new', 'duplicate', 'agent' or (since 1.6.0) 'starter'.
+		 * @param array    $context  'new': [ 'alias' => string ]; 'duplicate': [ 'from' => uid ]; 'agent': [];
+		 *                           'starter': [ 'alias' => 'contact' ].
 		 */
 		$problems = apply_filters( 'epicforms_form_create_problems', [], $source, $context );
 

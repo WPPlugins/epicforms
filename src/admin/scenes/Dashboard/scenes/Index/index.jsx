@@ -7,6 +7,7 @@ import {
   fetchRecentSubmissions,
 } from '../../../../services/api'
 import SubmissionsFolder from '../components/SubmissionsFolder'
+import ExampleSubmission from '../components/ExampleSubmission'
 import CreateForm from '../../components/CreateForm'
 import WelcomePage from '../../../../components/WelcomePage'
 
@@ -144,23 +145,7 @@ export default function Index () {
       </section>
       <SubmissionsFolder
         fetchInbox={ fetchRecentSubmissions }
-        emptyInbox={
-          <div style={{
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            padding: '60px 0', background: '#fff', borderRadius: 12, border: '1px solid #e3e8ee',
-            margin: '32px 0', boxShadow: '0 2px 8px 0 rgba(60,60,60,0.04)'
-          }}>
-            <svg width="48" height="48" fill="none" viewBox="0 0 48 48" style={{ marginBottom: 16 }}>
-              <rect width="48" height="48" rx="12" fill="#e3e8ee"/>
-              <path d="M16 22h16M16 28h10" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round"/>
-              <rect x="12" y="14" width="24" height="20" rx="4" stroke="#94a3b8" strokeWidth="2"/>
-            </svg>
-            <h3 style={{ color: '#334155', fontWeight: 600, fontSize: 22, margin: 0 }}>No submissions yet</h3>
-            <p style={{ color: '#64748b', fontSize: 16, margin: '12px 0 0 0', maxWidth: 500, textAlign: 'center' }}>
-              When users submit your forms, their responses will appear here.
-            </p>
-          </div>
-        }
+        emptyInbox={ <ExampleSubmission/> }
       />
     </div>
   )

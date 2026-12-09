@@ -10,6 +10,7 @@ require_once __DIR__ . '/../models/form/json/class-epicformbuilder-models-form-j
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-form-drafts.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-submissions.php';
+require_once __DIR__ . '/class-epicformbuilder-services-logger.php';
 require_once __DIR__ . '/class-epicformbuilder-services-pending-values.php';
 require_once __DIR__ . '/class-epicformbuilder-services-spam-verdict.php';
 
@@ -374,14 +375,28 @@ class Epicformbuilder_Services_Availability {
 	 *
 	 * @param string $form_uid The form.
 	 * @param int    $offset   Entries (in `uid` order) already done.
+	 * @param string $owner    The owner whose entries these are. An event
+	 *                         scheduled before 1.6.0 has no third argument and
+	 *                         runs as owner ''.
 	 *
 	 * @return void
 	 */
-	public static function backfill_person_email( string $form_uid, int $offset = 0 ): void {
-		$form = ( new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() ) )->get( $form_uid );
+	public static function backfill_person_email( string $form_uid, int $offset = 0, string $owner = '' ): void {
+		// Cron can't tell the owner: the event names it. A malformed one (an
+		// event written by hand) is logged, not left to end the cron run.
+		try {
+			Epicformbuilder_Owner::run_as(
+				$owner,
+				static function () use ( $form_uid, $offset ): void {
+					$form = ( new Epicformbuilder_Repositories_Forms( new Epicformbuilder_Factories_Form() ) )->get( $form_uid );
 
-		if ( $form instanceof Epicformbuilder_Models_Form && ! $form->is_deleted ) {
-			self::fill_person_emails( $form, max( 0, $offset ) );
+					if ( $form instanceof Epicformbuilder_Models_Form && ! $form->is_deleted ) {
+						self::fill_person_emails( $form, max( 0, $offset ) );
+					}
+				}
+			);
+		} catch ( InvalidArgumentException $e ) {
+			Epicformbuilder_Services_Logger::log( 'The email backfill of form ' . $form_uid . ' was refused: ' . $e->getMessage(), Epicformbuilder_Services_Logger::LEVEL_ERROR );
 		}
 	}
 
@@ -412,7 +427,12 @@ class Epicformbuilder_Services_Availability {
 			$done   += $rows;
 		}
 
-		wp_schedule_single_event( time(), self::BACKFILL_HOOK, [ $form->uid, $offset ] );
+		// The event carries the owner it runs as (since 1.6.0). Owner '' keeps
+		// the two-argument event of earlier versions.
+		$owner = Epicformbuilder_Owner::current();
+		$args  = '' === $owner ? [ $form->uid, $offset ] : [ $form->uid, $offset, $owner ];
+
+		wp_schedule_single_event( time(), self::BACKFILL_HOOK, $args );
 	}
 
 	/**

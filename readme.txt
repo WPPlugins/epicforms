@@ -2,9 +2,9 @@
 Contributors: epicforms
 Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,13 +48,12 @@ Epic Forms Pro is a separate, paid plugin. It is available from [epicformbuilder
 
 * Multi-step forms: split a long form into steps, with Back and Next buttons and a progress indicator
 * Conditional logic: show or hide fields, and run or skip actions such as notification emails and redirects, based on a visitor's answers. A step is skipped when all of its fields are hidden
-* Payment forms with Stripe, PayPal and Authorize.Net, including pricing and total fields and coupon codes
+* Payment forms with Stripe, PayPal and Authorize.net, including pricing and total fields and coupon codes
 * Submission PDFs, attached to the notification and confirmation emails
 * File uploads to Amazon S3, Cloudflare R2 and Google Cloud Storage
 * Signatures
 * Save and resume: visitors save a long form and finish it later from a link, and you see unfinished entries
 * Mailchimp and Google Sheets integrations, and a Webhook action that sends submissions to any URL, including Zapier
-* AI credits for the AI form builder, without your own AI service key
 
 == External services ==
 
@@ -161,6 +160,15 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.6.0 =
+* Added: new sites start with a ready Contact Form
+* Added: empty response lists show an example of what a response will look like
+* Added: hooks for add-ons that keep forms, entries, settings and files apart for each owner of a shared install
+* Changed: Epic Forms tables get an owner column, added on the first admin visit after updating without holding up new entries
+* Fixed: opening, publishing or deleting a form that doesn't exist, or opening such an entry, answers "not found"
+* Fixed: add-ons without a dashboard bundle no longer log a load error
+* Removed: `Epicformbuilder_Services_Logger::$log_dir`; add-ons call `Epicformbuilder_Services_Logger::directory()` instead
 
 = 1.5.0 =
 * Added: one Spam check for the whole site: Cloudflare Turnstile, hCaptcha or reCAPTCHA v3, with the keys entered once in Settings → Spam protection

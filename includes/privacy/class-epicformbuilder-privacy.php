@@ -72,6 +72,22 @@ class Epicformbuilder_Privacy {
 	}
 
 	/**
+	 * What the exporter and the eraser answer when the owner is unknown:
+	 * WordPress shows the message on the request's row.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @return WP_Error
+	 */
+	public static function owner_unknown(): WP_Error {
+		return new WP_Error(
+			Epicformbuilder_Owner_REST::ERROR,
+			__( 'Forms and entries on this site are managed per owner, so Epic Forms can’t export or erase their personal data here.', 'epicforms' ),
+			[ 'status' => 403 ]
+		);
+	}
+
+	/**
 	 * Suggests privacy policy text for the site owner.
 	 *
 	 * The third-party paragraph lists only addons that are actually active,
@@ -83,6 +99,12 @@ class Epicformbuilder_Privacy {
 	 * @return void
 	 */
 	public function add_policy_content(): void {
+		// The text names services an owner's forms use: none to tell for an
+		// owner nobody can tell (since 1.6.0).
+		if ( ! Epicformbuilder_Owner::known() ) {
+			return;
+		}
+
 		$content = '<p class="privacy-policy-tutorial">' . esc_html__(
 			'This suggested text covers the data Epic Forms stores. Edit it to match how you actually use your forms.',
 			'epicforms'

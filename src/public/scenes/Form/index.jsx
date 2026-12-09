@@ -14,7 +14,7 @@ import { closedBeforeResubmit } from './closedBeforeResubmit'
    immediately — so this only bounds how long it lingers when the visitor does
    nothing. Change this one value to tune it. */
 const SUCCESS_MESSAGE_TTL_MS = 8000
-import { fetchForm } from '../../services/api'
+import { fetchForm, verifyCaptcha } from '../../services/api'
 import {
   getComponent,
   NotFound,
@@ -249,7 +249,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
     if ( spamCheck ) {
       setChecking( true )
       try {
-        await runCaptcha( spamCheck, submissionToken )
+        await runCaptcha( spamCheck, submissionToken, ( result, token, siteKey ) => verifyCaptcha( form.id, result, token, siteKey ) )
       } finally {
         setChecking( false )
       }

@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Epicformbuilder/includes
  */
 
-require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-uploads.php';
 require_once __DIR__ . '/class-epicformbuilder-tables.php';
 
@@ -57,7 +57,7 @@ class Epicformbuilder_Activator {
 
 			foreach ( $site_ids as $site_id ) {
 				switch_to_blog( $site_id );
-				// create tables for each site
+				// Create the tables for each site.
 				self::process_activation( $wpdb );
 				restore_current_blog();
 			}
@@ -66,15 +66,24 @@ class Epicformbuilder_Activator {
 		}
 	}
 
+	/**
+	 * Creates the tables and options of the current site.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
+	 * @return void
+	 */
 	private static function process_activation( $wpdb ) {
 		/* Create Plugin Database Tables */
 		self::create_table_action_log( $wpdb );
 		self::create_table_exports( $wpdb );
 		self::create_table_form_drafts( $wpdb );
 		self::create_table_forms( $wpdb );
+		self::create_table_owner_settings( $wpdb );
 		self::create_table_pending_values( $wpdb );
 		self::create_table_statistics( $wpdb );
 		self::create_table_submissions( $wpdb );
+		self::mark_owner_columns_ready( $wpdb );
 
 		/* Prefill Database With Default Data */
 		self::insert_default_data( $wpdb );
@@ -99,6 +108,9 @@ class Epicformbuilder_Activator {
 
 		// The form page links need fresh rewrite rules; the next request flushes them on `wp_loaded` (since 1.3.0).
 		delete_option( 'epicforms_rewrite_version' );
+
+		// A site with no forms gets a contact form to start from (since 1.6.0). Never throws.
+		Epicformbuilder_Services_Starter_Form::ensure();
 	}
 
 	/**
@@ -127,6 +139,7 @@ class Epicformbuilder_Activator {
 				reason text,
 				attempts smallint(5) unsigned NOT NULL DEFAULT 0,
 				last_attempt_utc datetime NOT NULL,
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
 			PRIMARY KEY  (submission_uid,action_id),
 			KEY status (status)
 			) ENGINE=InnoDB {$charset_collate};
@@ -135,6 +148,10 @@ class Epicformbuilder_Activator {
 	}
 
 	/**
+	 * Creates or updates the exports table.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
 	 * @return void
 	 */
 	private static function create_table_exports( $wpdb ) {
@@ -151,6 +168,7 @@ class Epicformbuilder_Activator {
 				status tinyint(4) NOT NULL,
 				started_utc datetime NOT NULL,
 				finished_utc datetime DEFAULT NULL,
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
 			PRIMARY KEY  (uid)
 			) ENGINE=InnoDB {$charset_collate};
 		";
@@ -158,6 +176,10 @@ class Epicformbuilder_Activator {
 	}
 
 	/**
+	 * Creates or updates the form drafts table.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
 	 * @return void
 	 */
 	private static function create_table_form_drafts( $wpdb ) {
@@ -171,13 +193,19 @@ class Epicformbuilder_Activator {
 				accepting_entries tinyint(1) NOT NULL DEFAULT 1,
 				created_utc datetime NOT NULL,
 				updated_utc datetime NOT NULL,
-			PRIMARY KEY  (uid)
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+			PRIMARY KEY  (uid),
+			KEY owner_updated (owner,is_deleted,updated_utc)
 			) ENGINE=InnoDB {$charset_collate};
 		";
 		dbDelta( $sql );
 	}
 
 	/**
+	 * Creates or updates the published forms table.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
 	 * @return void
 	 */
 	private static function create_table_forms( $wpdb ) {
@@ -191,7 +219,35 @@ class Epicformbuilder_Activator {
 				is_deleted tinyint(1) NOT NULL DEFAULT 0,
 				created_utc datetime NOT NULL,
 				updated_utc datetime NOT NULL,
-			PRIMARY KEY  (uid,revision)
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+			PRIMARY KEY  (uid,revision),
+			KEY owner_uid (owner,uid,revision)
+			) ENGINE=InnoDB {$charset_collate};
+		";
+		dbDelta( $sql );
+	}
+
+	/**
+	 * The settings of owners other than '', one row per owner and name.
+	 *
+	 * Upgraded sites get it from
+	 * Epicformbuilder_Migrations_20261201090000_Add_Owner_Columns.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
+	 * @return void
+	 */
+	private static function create_table_owner_settings( $wpdb ) {
+		$table_name      = $wpdb->prefix . Epicformbuilder_Tables::OWNER_SETTINGS;
+		$charset_collate = $wpdb->get_charset_collate();
+		$sql             = "
+			CREATE TABLE {$table_name} (
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+				name varchar(191) NOT NULL DEFAULT '',
+				value longtext NOT NULL,
+			PRIMARY KEY  (owner,name)
 			) ENGINE=InnoDB {$charset_collate};
 		";
 		dbDelta( $sql );
@@ -223,6 +279,7 @@ class Epicformbuilder_Activator {
 				meta longtext,
 				created_utc datetime NOT NULL,
 				expires_utc datetime NOT NULL,
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			UNIQUE KEY uniq_item (submission_uid,field_id,item_key_hash),
 			KEY idx_expiry (expires_utc)
@@ -232,6 +289,10 @@ class Epicformbuilder_Activator {
 	}
 
 	/**
+	 * Creates or updates the statistics table.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
 	 * @return void
 	 */
 	private static function create_table_statistics( $wpdb ) {
@@ -242,13 +303,19 @@ class Epicformbuilder_Activator {
 				form_uid varchar(40) NOT NULL DEFAULT '',
 				json longtext NOT NULL,
 				created_utc date NOT NULL,
-			PRIMARY KEY  (form_uid,created_utc)
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+			PRIMARY KEY  (form_uid,created_utc),
+			KEY owner_created (owner,created_utc)
 			) ENGINE=InnoDB {$charset_collate};
 		";
 		dbDelta( $sql );
 	}
 
 	/**
+	 * Creates or updates the submissions table.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
 	 * @return void
 	 */
 	private static function create_table_submissions( $wpdb ) {
@@ -272,22 +339,50 @@ class Epicformbuilder_Activator {
 				created_utc datetime NOT NULL,
 				serial_monthly_form_total smallint(6) DEFAULT NULL,
 				serial_monthly_total smallint(6) DEFAULT NULL,
+				owner varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
 			PRIMARY KEY  (uid),
 			KEY form_uid (form_uid),
 			KEY spam_utc (spam_utc),
 			KEY form_user (form_uid,user_id),
 			KEY form_email (form_uid,email),
-			KEY form_created (form_uid,created_utc)
+			KEY form_created (form_uid,created_utc),
+			KEY owner_created (owner,created_utc),
+			KEY owner_spam (owner,spam_utc)
 			) ENGINE=InnoDB {$charset_collate};
 		";
 		dbDelta( $sql );
 	}
 
 	/**
+	 * Records the tables that now have the owner column, so queries scope by
+	 * owner (since 1.6.0). A table whose column dbDelta could not add stays
+	 * unmarked. Nothing retries the ALTER (stamp_all() records the owner
+	 * migration as applied), but Epicformbuilder_Db::owner_ready() heals
+	 * itself: while a table is unmarked it checks SHOW COLUMNS once per
+	 * request and marks the table once the column exists.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
+	 * @return void
+	 */
+	private static function mark_owner_columns_ready( $wpdb ) {
+		foreach ( Epicformbuilder_Tables::OWNED as $table ) {
+			$column = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $wpdb->prefix . $table, 'owner' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A schema check.
+
+			if ( null !== $column ) {
+				Epicformbuilder_Db::mark_owner_ready( $table );
+			}
+		}
+	}
+
+	/**
+	 * Inserts default rows; there are none.
+	 *
+	 * @param wpdb $wpdb WordPress database abstraction object.
+	 *
 	 * @return void
 	 */
 	private static function insert_default_data( $wpdb ) {
-
 	}
 
 	/**

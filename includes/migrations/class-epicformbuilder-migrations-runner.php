@@ -273,7 +273,9 @@ class Epicformbuilder_Migrations_Runner {
 						$budget   = (float) apply_filters( 'epicforms_migrations_time_budget', self::TIME_BUDGET );
 						$deadline = microtime( true ) + $budget;
 
-						while ( $migration->step() ) {
+						// Across owners: a migration changes the whole install, and
+						// cron or wp-cli can't tell an owner.
+						while ( Epicformbuilder_Owner::across_owners( [ $migration, 'step' ] ) ) {
 							if ( microtime( true ) >= $deadline ) {
 								// Out of budget: record nothing, resume later.
 								// The migration owns its own cursor, so the
@@ -284,7 +286,7 @@ class Epicformbuilder_Migrations_Runner {
 							}
 						}
 					} else {
-						$migration->up();
+						Epicformbuilder_Owner::across_owners( [ $migration, 'up' ] );
 					}
 				} catch ( Throwable $e ) {
 					// One failure must not stop its neighbours, and nothing is

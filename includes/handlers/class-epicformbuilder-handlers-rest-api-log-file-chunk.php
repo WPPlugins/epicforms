@@ -23,11 +23,12 @@ class Epicformbuilder_Handlers_REST_API_Log_File_Chunk implements Epicformbuilde
 	 * @throws Exception Exception.
 	 */
 	public static function callback( WP_REST_Request $request ) {
-		$name   = $request->get_param( 'file' ) ?? '';
+		// A bare file name, so the request can't step out of the current owner's log folder (since 1.6.0).
+		$name   = basename( (string) ( $request->get_param( 'file' ) ?? '' ) );
 		$offset = $request->get_param( 'offset' ) ?? '';
-		$file   = Epicformbuilder_Services_Logger::$log_dir . '/' . $name;
+		$file   = Epicformbuilder_Services_Logger::directory() . '/' . $name;
 		try {
-			if ( ! file_exists( $file ) ) {
+			if ( '' === $name || ! is_file( $file ) ) {
 				return new WP_Error(
 					'epicforms_rest_api_failure',
 					'Log file not found.',

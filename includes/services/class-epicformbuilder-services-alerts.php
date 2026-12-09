@@ -74,7 +74,8 @@ class Epicformbuilder_Services_Alerts {
 	public const TEMPLATE_MAX = 2000;
 
 	/**
-	 * Transient caching which providers some published form uses.
+	 * Transient caching which providers some published form uses (scoped by
+	 * Epicformbuilder_Owner::key()).
 	 *
 	 * @var string
 	 */
@@ -719,7 +720,7 @@ class Epicformbuilder_Services_Alerts {
 	 * @return string[] Provider slugs.
 	 */
 	public static function configured_providers(): array {
-		$cached = get_transient( self::PROVIDERS_TRANSIENT );
+		$cached = get_transient( Epicformbuilder_Owner::key( self::PROVIDERS_TRANSIENT ) );
 
 		if ( is_array( $cached ) ) {
 			return array_values( array_intersect( self::providers(), $cached ) );
@@ -753,7 +754,7 @@ class Epicformbuilder_Services_Alerts {
 
 		$providers = array_values( array_intersect( self::providers(), array_keys( $found ) ) );
 
-		set_transient( self::PROVIDERS_TRANSIENT, $providers, DAY_IN_SECONDS );
+		set_transient( Epicformbuilder_Owner::key( self::PROVIDERS_TRANSIENT ), $providers, DAY_IN_SECONDS );
 
 		return $providers;
 	}
@@ -774,6 +775,6 @@ class Epicformbuilder_Services_Alerts {
 	 * @return void
 	 */
 	public static function forget_configured_providers(): void {
-		delete_transient( self::PROVIDERS_TRANSIENT );
+		delete_transient( Epicformbuilder_Owner::key( self::PROVIDERS_TRANSIENT ) );
 	}
 }

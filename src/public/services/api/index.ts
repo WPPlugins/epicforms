@@ -9,14 +9,23 @@ const fetchInit = () => {
   }
 }
 
-export function fetchConfiguration(): Promise<{
+/**
+ * @param formUid  The form the page shows (since 1.6.0), sent as `?form=` so
+ *                 a site that keeps forms per owner can tell whose page it
+ *                 is. Left out where no form is picked yet.
+ */
+export function fetchConfiguration(formUid?: string): Promise<{
   __WEBSITE_URL__: string,
   __NAMED_ROUTES__: Map<string, string>,
 }> {
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
-  /* .../wp_json/epicforms/v1.0.0/public/config */
+  /* .../wp_json/epicforms/v1.0.0/public/config?form=<uid> */
+  let url = `${ wpApi.root }epicforms/v1.0.0/public/config`
+  if ( formUid ) {
+    url += ( wpApi.root.includes('?') ? '&' : '?' ) + 'form=' + encodeURIComponent( formUid )
+  }
   return window.fetch(
-    `${ wpApi.root }epicforms/v1.0.0/public/config`,
+    url,
       fetchInit()
   )
     .then(data => data.json())
@@ -121,9 +130,11 @@ export function sendSubmission(form, submission, data, headers: Record<string, s
  */
 /**
  * Reports the hidden Spam check's result for one submission: the service's
- * token, or that it was unsure, plus the site key the browser used.
+ * token, or that it was unsure, plus the site key the browser used. Posted to
+ * the form's own route (since 1.6.0), whose form the submission token must
+ * be for.
  */
-export async function verifyCaptcha(result: { token: string } | { unsure: true }, submission: string, siteKey: string, timeoutMs = 10000): Promise<void> {
+export async function verifyCaptcha(formUid: string, result: { token: string } | { unsure: true }, submission: string, siteKey: string, timeoutMs = 10000): Promise<void> {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
   const controller = 'function' === typeof AbortController ? new AbortController() : null
@@ -131,7 +142,7 @@ export async function verifyCaptcha(result: { token: string } | { unsure: true }
 
   try {
     await window.fetch(
-      router.urlFor(wpApi.root, 'api.public.captcha.verify', {}, {}),
+      router.urlFor(wpApi.root, 'api.public.captcha.verify', { form: formUid }, {}),
       {
         ...fetchInit(),
         method: 'POST',

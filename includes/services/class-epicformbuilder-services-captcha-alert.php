@@ -131,7 +131,7 @@ class Epicformbuilder_Services_Captcha_Alert {
 			$all = array_slice( $all, -self::MAX_FORMS, null, true );
 		}
 
-		update_option( self::OPTION, $all, true );
+		Epicformbuilder_Owner_Settings::update( self::OPTION, $all, true );
 	}
 
 	/**
@@ -140,7 +140,7 @@ class Epicformbuilder_Services_Captcha_Alert {
 	 * @return array<string, array{streak: int, spam: int, unavailable: int, raised: bool, provider?: string, code?: string, updated?: int}>
 	 */
 	public static function all(): array {
-		$all = get_option( self::OPTION, [] );
+		$all = Epicformbuilder_Owner_Settings::get( self::OPTION, [] );
 
 		if ( ! is_array( $all ) ) {
 			return [];
@@ -186,7 +186,7 @@ class Epicformbuilder_Services_Captcha_Alert {
 	 * @return void
 	 */
 	public static function dismiss(): void {
-		delete_option( self::OPTION );
+		Epicformbuilder_Owner_Settings::delete( self::OPTION );
 	}
 
 	/**
@@ -226,7 +226,8 @@ class Epicformbuilder_Services_Captcha_Alert {
 	 * @return void
 	 */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// The alert is an owner's: none to show for an owner nobody can tell (since 1.6.0).
+		if ( ! current_user_can( 'manage_options' ) || ! Epicformbuilder_Owner::known() ) {
 			return;
 		}
 

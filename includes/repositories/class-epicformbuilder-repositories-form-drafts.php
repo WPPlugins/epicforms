@@ -34,32 +34,27 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	}
 
 	/**
-	 * @TODO: protect form draft fetch with adding owner id into SQL where statement
 	 * @param string $uid
 	 * @return Epicformbuilder_Models_Forms|Epicformbuilder_Models_Form_Draft|Epicformbuilder_Models_No_Form
 	 * @throws Exception
 	 */
 	public function get( string $uid ): Epicformbuilder_Models_Forms {
-		global $wpdb;
-
-		$table       = $wpdb->prefix . self::$table;
-		$forms_table = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$sql         = "
+		$sql = '
 			SELECT
 				uid,
 				`json`,
 				is_deleted,
 				created_utc,
 				updated_utc,
-				(SELECT MAX(created_utc) FROM {$forms_table} WHERE uid=%s) AS published
-			FROM {$table}
+				(SELECT MAX(f.created_utc) FROM {epicforms_forms f} WHERE {owner f} AND f.uid = %s) AS published
+			FROM {epicforms_form_drafts}
 			WHERE
-				uid = %s
+				{owner}
+				AND uid = %s
 			LIMIT 1
-		";
+		';
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$data = $wpdb->get_row( $wpdb->prepare( $sql, $uid, $uid ), ARRAY_A );
+		$data = Epicformbuilder_Db::get_row( $sql, [ $uid, $uid ] );
 		if ( null === $data ) {
 			$form = new Epicformbuilder_Models_No_Form( $uid );
 		} else {
@@ -89,28 +84,22 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	 * @throws Exception
 	 */
 	public function all( int $start = 0, int $limit = 5 ): array {
-		global $wpdb;
-
-		$table_drafts = $wpdb->prefix . self::$table;
-		$table_forms  = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$sql          = /** @lang MySQL SQL */ "
+		$sql  = '
 			SELECT
 				d.uid,
 				d.json,
 				d.is_deleted,
 				d.created_utc,
 				d.updated_utc,
-				(SELECT MAX(f.created_utc) FROM {$table_forms} AS f WHERE f.uid = d.uid) AS published
-			FROM {$table_drafts} AS d
+				(SELECT MAX(f.created_utc) FROM {epicforms_forms f} WHERE {owner f} AND f.uid = d.uid) AS published
+			FROM {epicforms_form_drafts d}
 			WHERE
-				d.is_deleted = 0
+				{owner d}
+				AND d.is_deleted = 0
 			ORDER BY d.updated_utc DESC
 			LIMIT %d, %d
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $start, $limit );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $query, ARRAY_A );
+		';
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $start, $limit ] );
 
 		$form_factory = new Epicformbuilder_Factories_Form();
 		$forms        = [];
@@ -132,101 +121,94 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	}
 
 	public function upsert( Epicformbuilder_Models_Forms $form ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-		$sql   = /** @lang MySQL SQL */ "
-			INSERT INTO {$table}
+		$sql = '
+			INSERT INTO {epicforms_form_drafts}
 			SET
+				{owner_set}
 				uid = %s,
-				`json` = NULLIF(%s, ''),
+				`json` = NULLIF(%s, %s),
 				is_deleted = %d,
 				created_utc = %s,
 				updated_utc = %s
 			ON DUPLICATE KEY UPDATE
-				`json` = NULLIF(%s, ''),
-				is_deleted = %d,
-				updated_utc = %s
-		";
+				{set json},
+				{set is_deleted},
+				{set updated_utc}
+		';
 		// phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 		$json = json_encode( $form->json, JSON_UNESCAPED_SLASHES ) ?: '';
-		$sql  = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+		return (bool) Epicformbuilder_Db::query(
 			$sql,
-			$form->uid,
-			$json,
-			$form->is_deleted,
-			$form->created_utc->format( 'Y-m-d H:i:s' ),
-			$form->updated_utc->format( 'Y-m-d H:i:s' ),
-			$json,
-			$form->is_deleted,
-			$form->updated_utc->format( 'Y-m-d H:i:s' )
+			[
+				$form->uid,
+				$json,
+				'',
+				$form->is_deleted,
+				$form->created_utc->format( 'Y-m-d H:i:s' ),
+				$form->updated_utc->format( 'Y-m-d H:i:s' ),
+			]
 		);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (bool) $wpdb->query( $sql );
 	}
 
 	/**
 	 * Mark Deleted = 1 all the drafts and all the forms based on this draft
 	 *
-	 * @param string $uid
-	 * @return bool
-	 * @throws Exception
+	 * @param string $uid Form UID.
+	 * @return bool False when the owner has no draft or published form of
+	 *              that uid (nothing to delete), or when the update failed.
+	 * @throws Epicformbuilder_Owner_Unknown When the owner can't be told.
 	 */
 	public function delete( string $uid ): bool {
-		global $wpdb;
-
-		$updated_at     = ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d H:i:s' );
-		$table          = $wpdb->prefix . static::$table;
-		$sql_draft_form = /** @lang MySQL SQL */ "
-			UPDATE {$table}
-			SET
-				is_deleted = %d,
-				updated_utc = %s
-			WHERE
-				uid = %s
-		";
-		$sql_draft_form = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$sql_draft_form,
-			1,
-			$updated_at,
-			$uid
-		);
-
-		$table    = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$sql_form = /** @lang MySQL SQL */ "
-			UPDATE {$table}
-			SET
-				is_deleted = %d,
-				updated_utc = %s
-			WHERE
-				uid = %s
-		";
-		$sql_form = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$sql_form,
-			1,
-			$updated_at,
-			$uid
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$wpdb->query( 'START TRANSACTION' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$is_draft_updated = false !== $wpdb->query( $sql_draft_form );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$is_form_updated  = false !== $wpdb->query( $sql_form );
-		$result           = $is_draft_updated && $is_form_updated;
-		if ( $result ) {
-			$wpdb->query( 'COMMIT' );
-			// Forms_Repository::get() caches by UID; without this a deleted
-			// form stays publicly servable until that entry expires.
-			wp_cache_delete( $uid, 'epicforms_forms' );
-		} else {
-			$wpdb->query( 'ROLLBACK' );
+		// Nothing of this owner by that uid: no change, and no "deleted" to report.
+		$held = null !== Epicformbuilder_Db::get_var( 'SELECT 1 FROM {epicforms_form_drafts} WHERE {owner} AND uid = %s LIMIT 1', [ $uid ] )
+			|| null !== Epicformbuilder_Db::get_var( 'SELECT 1 FROM {epicforms_forms} WHERE {owner} AND uid = %s LIMIT 1', [ $uid ] );
+		if ( ! $held ) {
+			return false;
 		}
-		return $result;
+
+		$updated_at = ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d H:i:s' );
+		$sql_draft  = '
+			UPDATE {epicforms_form_drafts}
+			SET
+				is_deleted = %d,
+				updated_utc = %s
+			WHERE
+				{owner}
+				AND uid = %s
+		';
+		$sql_form   = '
+			UPDATE {epicforms_forms}
+			SET
+				is_deleted = %d,
+				updated_utc = %s
+			WHERE
+				{owner}
+				AND uid = %s
+		';
+
+		try {
+			Epicformbuilder_Db::transaction(
+				static function () use ( $sql_draft, $sql_form, $updated_at, $uid ) {
+					foreach ( [ $sql_draft, $sql_form ] as $sql ) {
+						if ( false === Epicformbuilder_Db::query( $sql, [ 1, $updated_at, $uid ] ) ) {
+							throw new RuntimeException( 'The update failed.' );
+						}
+					}
+				}
+			);
+		} catch ( Epicformbuilder_Owner_Unknown $e ) {
+			// An unknown owner is the REST layer's 403, not a failed update.
+			throw $e;
+		} catch ( RuntimeException $e ) {
+			return false;
+		}
+
+		// Forms_Repository::get() caches by UID; without this a deleted
+		// form stays publicly servable until that entry expires.
+		wp_cache_delete( Epicformbuilder_Owner::key( $uid ), 'epicforms_forms' );
+
+		return true;
 	}
 
 	/**
@@ -282,19 +264,11 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	 * @return bool
 	 */
 	public static function is_accepting( string $uid ): bool {
-		global $wpdb;
-
 		if ( ! self::accepting_column_exists() ) {
 			return true;
 		}
 
-		$table = $wpdb->prefix . self::$table;
-		$value = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT accepting_entries FROM {$table} WHERE uid = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$uid
-			)
-		);
+		$value = Epicformbuilder_Db::get_var( 'SELECT accepting_entries FROM {epicforms_form_drafts} WHERE {owner} AND uid = %s', [ $uid ] );
 
 		return null === $value || 0 !== (int) $value;
 	}
@@ -313,20 +287,11 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	 *              false when there is no such draft or the column is missing.
 	 */
 	public static function set_accepting( string $uid, bool $on ): bool {
-		global $wpdb;
-
 		if ( ! self::accepting_column_exists() ) {
 			return false;
 		}
 
-		$table   = $wpdb->prefix . self::$table;
-		$updated = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$table} SET accepting_entries = %d WHERE uid = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$on ? 1 : 0,
-				$uid
-			)
-		);
+		$updated = Epicformbuilder_Db::query( 'UPDATE {epicforms_form_drafts} SET accepting_entries = %d WHERE {owner} AND uid = %s', [ $on ? 1 : 0, $uid ] );
 
 		if ( false === $updated ) {
 			return false;
@@ -338,12 +303,7 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 
 		// Nothing changed: either the switch already held this value or there
 		// is no such draft.
-		$stored = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT accepting_entries FROM {$table} WHERE uid = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$uid
-			)
-		);
+		$stored = Epicformbuilder_Db::get_var( 'SELECT accepting_entries FROM {epicforms_form_drafts} WHERE {owner} AND uid = %s', [ $uid ] );
 
 		return null !== $stored && (bool) (int) $stored === $on;
 	}

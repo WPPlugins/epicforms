@@ -108,16 +108,57 @@ class Epicformbuilder_Services_Uploads {
 	private const LEGACY_DIRECTORY = 'epicformbuilder';
 
 	/**
-	 * Returns the plugin uploads directory path with a trailing slash.
+	 * Returns the plugin's install-wide uploads directory, with a trailing
+	 * slash: wp-content/uploads/epicforms/, whoever the owner is. It holds the
+	 * site's own files and every owner's folder.
 	 *
-	 * @since 1.0.0
+	 * @since 1.6.0
 	 *
-	 * @return string Absolute path to wp-content/uploads/epicforms/.
+	 * @return string Absolute path.
 	 */
-	public static function base_dir(): string {
+	public static function install_dir(): string {
 		$upload_dir = wp_upload_dir();
 
 		return trailingslashit( $upload_dir['basedir'] ) . 'epicforms/';
+	}
+
+	/**
+	 * Returns the current owner's uploads directory path with a trailing slash.
+	 *
+	 * @since 1.0.0
+	 * @since 1.6.0 An owner other than '' gets a folder of its own below the install folder.
+	 *
+	 * @return string Absolute path to wp-content/uploads/epicforms/, plus the owner's folder when there is one.
+	 *
+	 * @throws Epicformbuilder_Owner_Unknown When the owner can't be told.
+	 */
+	public static function base_dir(): string {
+		return self::install_dir() . Epicformbuilder_Owner::folder();
+	}
+
+	/**
+	 * Finds a file of the current owner that the protected download serves.
+	 *
+	 * The file is looked up in the current owner's folder only, so one owner
+	 * can't fetch another's export or log by its name.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param string $type Subdirectory: 'exports' or 'logs'.
+	 * @param string $file File name within it.
+	 *
+	 * @return string|null Absolute path, or null when there is no such file.
+	 *
+	 * @throws Epicformbuilder_Owner_Unknown When the owner can't be told.
+	 */
+	public static function protected_file( string $type, string $file ): ?string {
+		if ( ! in_array( $type, [ 'exports', 'logs' ], true ) || '' === $file || basename( $file ) !== $file ) {
+			return null;
+		}
+
+		$path = self::base_dir() . "{$type}/{$file}";
+
+		return is_file( $path ) ? $path : null;
 	}
 
 	/**
@@ -153,12 +194,28 @@ class Epicformbuilder_Services_Uploads {
 	 * directory and every subdirectory. Safe to call repeatedly: files are
 	 * only written when missing or when their contents have drifted.
 	 *
+	 * The install folder is always protected. For an owner other than '' the
+	 * owner's folder is protected as well, in the same way. When the owner
+	 * can't be told only the install folder is protected, so activating the
+	 * plugin never fails over it.
+	 *
 	 * @since 1.0.0
+	 * @since 1.6.0 Also protects the current owner's folder.
 	 *
 	 * @return void
 	 */
 	public static function ensure_protected(): void {
-		$base_dir = self::base_dir();
+		$install_dir = self::install_dir();
+
+		self::ensure_directory( $install_dir );
+		self::write_file( $install_dir . '.htaccess', self::HTACCESS_CONTENT );
+		self::write_file( $install_dir . 'index.php', self::INDEX_CONTENT );
+
+		try {
+			$base_dir = self::base_dir();
+		} catch ( Epicformbuilder_Owner_Unknown $e ) {
+			return;
+		}
 
 		self::ensure_directory( $base_dir );
 		self::write_file( $base_dir . '.htaccess', self::HTACCESS_CONTENT );

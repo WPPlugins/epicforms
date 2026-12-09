@@ -27,10 +27,11 @@ class Epicformbuilder_Services_Settings {
 	public const SETTING_HONEYPOT = 'honeypot';
 
 	/**
-	 * Holds the settings array.
+	 * Holds the settings arrays, read on first use and kept per owner.
 	 *
 	 * @since 1.0.0
-	 * @var array
+	 * @since 1.6.0 Keyed by owner ('' on an ordinary site).
+	 * @var array<string, array>
 	 */
 	public static $settings = [];
 
@@ -57,7 +58,8 @@ class Epicformbuilder_Services_Settings {
 	private function __clone() {}
 
 	/**
-	 * Initializes the logger by setting up the log file path.
+	 * Creates the instance. It reads no settings: the owner may not be known
+	 * yet when the plugin file loads, and get() reads them when asked.
 	 *
 	 * @since 1.0.0
 	 *
@@ -66,10 +68,6 @@ class Epicformbuilder_Services_Settings {
 	private static function init(): void {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
-		}
-
-		if ( empty( self::$settings ) ) {
-			self::$settings = get_option( 'epicforms_settings', [] );
 		}
 	}
 
@@ -89,7 +87,8 @@ class Epicformbuilder_Services_Settings {
 	}
 
 	/**
-	 * Retrieves a specific setting value.
+	 * Retrieves a specific setting value of the current owner. An owner that
+	 * can't be told has no settings: the default comes back.
 	 *
 	 * @since 1.0.0
 	 *
@@ -99,11 +98,22 @@ class Epicformbuilder_Services_Settings {
 	 * @return mixed The setting value or the default value if not found.
 	 */
 	public static function get( $key, $default = null ) {
-		return self::$settings[ $key ] ?? $default;
+		try {
+			$owner = Epicformbuilder_Owner::current();
+		} catch ( Epicformbuilder_Owner_Unknown $e ) {
+			return $default;
+		}
+
+		if ( ! isset( self::$settings[ $owner ] ) ) {
+			$stored                   = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
+			self::$settings[ $owner ] = is_array( $stored ) ? $stored : [];
+		}
+
+		return self::$settings[ $owner ][ $key ] ?? $default;
 	}
 
 	/**
-	 * Forgets the cached settings.
+	 * Forgets the cached settings of every owner.
 	 *
 	 * The cache is static, so on multisite it would otherwise outlive a
 	 * switch_to_blog() call and hand one site's settings to another.

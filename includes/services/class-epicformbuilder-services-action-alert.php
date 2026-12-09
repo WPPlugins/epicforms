@@ -133,7 +133,7 @@ class Epicformbuilder_Services_Action_Alert {
 	 * @return void
 	 */
 	public static function dismiss(): void {
-		update_option( self::OPTION, self::EMPTY, true );
+		Epicformbuilder_Owner_Settings::update( self::OPTION, self::EMPTY, true );
 	}
 
 	/**
@@ -142,7 +142,7 @@ class Epicformbuilder_Services_Action_Alert {
 	 * @return array{rows: array<string, int>, latest: array|null}
 	 */
 	public static function state(): array {
-		$state = get_option( self::OPTION, [] );
+		$state = Epicformbuilder_Owner_Settings::get( self::OPTION, [] );
 		$state = is_array( $state ) ? $state : [];
 		$rows  = [];
 
@@ -207,7 +207,8 @@ class Epicformbuilder_Services_Action_Alert {
 	 * @return void
 	 */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// The alert is an owner's: none to show for an owner nobody can tell (since 1.6.0).
+		if ( ! current_user_can( 'manage_options' ) || ! Epicformbuilder_Owner::known() ) {
 			return;
 		}
 
@@ -251,6 +252,6 @@ class Epicformbuilder_Services_Action_Alert {
 	 * @return void
 	 */
 	private static function save( array $state ): void {
-		update_option( self::OPTION, [] === $state['rows'] ? self::EMPTY : $state, true );
+		Epicformbuilder_Owner_Settings::update( self::OPTION, [] === $state['rows'] ? self::EMPTY : $state, true );
 	}
 }

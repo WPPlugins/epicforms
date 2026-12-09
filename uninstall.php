@@ -81,7 +81,11 @@ function epicforms_uninstall_delete_options() {
 		'epicforms_captcha_alert',
 		'epicforms_spam_check_secret',
 		'epicforms_spam_check_previous',
+		'epicforms_spam_purge_cursor',
 		'epicforms_rewrite_version',
+		// Which tables have the owner column; a reinstall must not trust it.
+		'epicforms_owner_columns',
+		'epicforms_owner_migration_cursor',
 	];
 
 	foreach ( $options as $option ) {
@@ -99,6 +103,32 @@ function epicforms_uninstall_delete_options() {
 	foreach ( $transients as $transient ) {
 		delete_transient( $transient );
 	}
+
+	epicforms_uninstall_delete_owner_transients();
+}
+
+/**
+ * Deletes the transients an owner other than '' left behind. They are named
+ * `<name>~<owner>` (see `Epicformbuilder_Owner::key()`), so the names above
+ * don't reach them. The plugin isn't loaded here, hence `$wpdb` directly.
+ *
+ * With an external object cache they aren't in `wp_options`; they expire on
+ * their own.
+ *
+ * @return void
+ */
+function epicforms_uninstall_delete_owner_transients() {
+	global $wpdb;
+
+	foreach ( [ '_transient_epicforms_', '_transient_timeout_epicforms_' ] as $prefix ) {
+		$pattern = $wpdb->esc_like( $prefix ) . '%' . $wpdb->esc_like( '~' ) . '%';
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $pattern ) );
+	}
+
+	wp_cache_delete( 'alloptions', 'options' );
+	wp_cache_delete( 'notoptions', 'options' );
 }
 
 /**

@@ -335,11 +335,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @throws Exception
 	 */
 	public function get( string $uid ): array {
-		global $wpdb;
-
-		$table_submissions = $wpdb->prefix . self::$table;
-		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$spam              = self::spam_select() . self::limit_select() . self::anonymized_select();
+		$spam = self::spam_select() . self::limit_select() . self::anonymized_select();
 
 		// Spam entries are included: the entry page shows them, and the
 		// create handler's replay guard must see them too.
@@ -358,17 +354,13 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				frm.created_utc AS form_created_utc,
 				frm.updated_utc AS form_updated_utc
 				{$spam}
-			FROM {$table_submissions} AS rsp
-			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
-			WHERE rsp.uid = %s AND rsp.is_deleted = 0
+			FROM {epicforms_submissions rsp}
+			LEFT JOIN {epicforms_forms frm} ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision AND {owner frm}
+			WHERE {owner rsp} AND rsp.uid = %s AND rsp.is_deleted = 0
 			LIMIT 1
 		";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $uid );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$data = $wpdb->get_row( $query, ARRAY_A );
+		$data = Epicformbuilder_Db::get_row( $sql, [ $uid ] );
 
 		if ( null === $data ) {
 			$form       = new Epicformbuilder_Models_No_Form( 'undefined' );
@@ -479,9 +471,6 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			return [];
 		}
 
-		$table_submissions = $wpdb->prefix . self::$table;
-		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-
 		$anonymized_predicate = self::anonymized_column_exists() ? 'rsp.anonymized_utc IS NULL AND ' : '';
 
 		// No spam predicate: a spam entry is still stored personal data, so
@@ -512,9 +501,9 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				frm.created_utc AS form_created_utc,
 				frm.updated_utc AS form_updated_utc
 				{$spam}
-			FROM {$table_submissions} AS rsp
-			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
-			WHERE {$anonymized_predicate}{$match}
+			FROM {epicforms_submissions rsp}
+			LEFT JOIN {epicforms_forms frm} ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision AND {owner frm}
+			WHERE {owner rsp} AND {$anonymized_predicate}{$match}
 			ORDER BY rsp.created_utc ASC, rsp.uid ASC
 			LIMIT %d OFFSET %d
 		";
@@ -530,14 +519,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$args[] = $limit;
 		$args[] = $offset;
 
-		$query = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$sql,
-			...$args
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $query, ARRAY_A );
+		$rows = (array) Epicformbuilder_Db::get_results( $sql, $args );
 
 		$scanned = count( $rows );
 
@@ -701,13 +683,10 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return int
 	 */
 	public function count_spam( ?string $form_uid = null ): int {
-		global $wpdb;
-
 		if ( ! self::spam_columns_exist() ) {
 			return 0;
 		}
 
-		$table = $wpdb->prefix . self::$table;
 		$where = 'rsp.spam_utc IS NOT NULL AND rsp.is_deleted = 0';
 		$args  = [];
 
@@ -716,10 +695,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			$args[] = $form_uid;
 		}
 
-		$sql = "SELECT COUNT(*) FROM {$table} AS rsp WHERE {$where}";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (int) $wpdb->get_var( empty( $args ) ? $sql : $wpdb->prepare( $sql, $args ) );
+		return (int) Epicformbuilder_Db::get_var( "SELECT COUNT(*) FROM {epicforms_submissions rsp} WHERE {owner rsp} AND {$where}", $args );
 	}
 
 	/**
@@ -734,11 +710,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @throws Exception If a stored date cannot be parsed.
 	 */
 	private function page( ?string $form_uid, bool $spam, int $start, int $limit ): array {
-		global $wpdb;
-
-		$table       = $wpdb->prefix . self::$table;
-		$table_forms = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-		$columns     = self::spam_select() . self::limit_select() . self::anonymized_select();
+		$columns = self::spam_select() . self::limit_select() . self::anonymized_select();
 
 		$where = 'rsp.is_deleted = 0';
 		$args  = [];
@@ -767,15 +739,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			    frm.created_utc AS form_created_utc,
 			    frm.updated_utc AS form_updated_utc
 			    {$columns}
-			FROM {$table} AS rsp
-			LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
-			WHERE {$where}
+			FROM {epicforms_submissions rsp}
+			LEFT JOIN {epicforms_forms frm} ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision AND {owner frm}
+			WHERE {owner rsp} AND {$where}
 			ORDER BY rsp.created_utc DESC
 			LIMIT %d, %d
 		";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
+		$rows = Epicformbuilder_Db::get_results( $sql, $args );
 
 		$submissions = [];
 
@@ -825,11 +796,6 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @throws Exception If date time could not be created.
 	 */
 	public function get_by_form_in_range( string $form, DateTime $from, DateTime $to ): Generator {
-		global $wpdb;
-
-		$table_submissions = $wpdb->prefix . self::$table;
-		$table_forms       = $wpdb->prefix . Epicformbuilder_Repositories_Forms::$table;
-
 		$form_uid = $form; // $form is reused for each row's form model below.
 		$batch    = 500;
 		$cursor   = null;
@@ -865,10 +831,11 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 					frm.created_utc AS form_created_utc,
 					frm.updated_utc AS form_updated_utc
 					{$limits}
-				FROM {$table_submissions} AS rsp
-				LEFT JOIN {$table_forms} AS frm ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
+				FROM {epicforms_submissions rsp}
+				LEFT JOIN {epicforms_forms frm} ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision AND {owner frm}
 				WHERE
-					rsp.form_uid = %s
+					{owner rsp}
+					AND rsp.form_uid = %s
 					AND rsp.created_utc BETWEEN %s AND %s
 					AND rsp.is_deleted = 0
 					{$inbox}
@@ -877,8 +844,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				LIMIT %d
 			";
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$rows    = $wpdb->get_results( $wpdb->prepare( $sql, $values ), ARRAY_A );
+			$rows    = (array) Epicformbuilder_Db::get_results( $sql, $values );
 			$fetched = count( $rows );
 
 			foreach ( $rows as $row ) {
@@ -956,31 +922,31 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @throws Exception If date time could not be created.
 	 */
 	public function get_number_of_submissions_in_range( string $form, DateTime $from, DateTime $to ): int {
-		global $wpdb;
-
-		$table_submissions = $wpdb->prefix . self::$table;
-		$inbox             = self::inbox_predicate();
+		$inbox = self::inbox_predicate();
 
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
 			SELECT
 				COUNT(rsp.uid)
-			FROM {$table_submissions} AS rsp
+			FROM {epicforms_submissions rsp}
 			WHERE
-				rsp.form_uid = %s
+				{owner rsp}
+				AND rsp.form_uid = %s
 				AND rsp.created_utc BETWEEN %s AND %s
 				AND rsp.is_deleted = 0
 				{$inbox}
 		";
-		$statement = $wpdb->prepare(
-			$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$form,
-			$from->format( 'Y-m-d 00:00:00' ),
-			$to->format( 'Y-m-d 23:59:59' )
-		);
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return intval( $wpdb->get_var( $statement ) ?? 0 );
+		return intval(
+			Epicformbuilder_Db::get_var(
+				$sql,
+				[
+					$form,
+					$from->format( 'Y-m-d 00:00:00' ),
+					$to->format( 'Y-m-d 23:59:59' ),
+				]
+			) ?? 0
+		);
 	}
 
 	/**
@@ -991,10 +957,6 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool
 	 */
 	public function upsert( Epicformbuilder_Models_Submission $data ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-
 		/*
 		 * Serial numbers count within the submission's own UTC month. The
 		 * bounds are computed here rather than with MONTH()/YEAR()/
@@ -1040,19 +1002,28 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		if ( self::limit_columns_exist() ) {
 			$limit_columns = ', `user_id`, `email`, `over_limit_utc`';
-			$limit_values  = ", NULLIF(%d, 0), NULLIF(%s, ''), NULLIF(%s, '')";
+			$limit_values  = ', NULLIF(%d, 0), NULLIF(%s, %s), NULLIF(%s, %s)';
 			$limit_args    = [
 				(int) $data->user_id,
 				(string) $data->email,
+				'',
 				null === $data->over_limit_utc ? '' : $data->over_limit_utc->format( 'Y-m-d H:i:s' ),
+				'',
 			];
 		}
 
+		/*
+		 * The serials count the current owner's month only: the source table
+		 * has its own alias and owner condition. On a duplicate key, {set}
+		 * writes the new json and viewed_utc only into the owner's own row
+		 * (VALUES() is what this INSERT would have stored), so a uid that
+		 * belongs to another owner is left alone.
+		 */
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
-			INSERT INTO {$table}
+			INSERT INTO {epicforms_submissions}
 			(
-				`uid`,
+				{owner_col}`uid`,
 				`form_uid`,
 				`revision`,
 				`json`,
@@ -1065,24 +1036,25 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				{$limit_columns}
 			)
 			SELECT
-				%s,
-				%s,
-				%d,
+				{owner_value}%s,
 				%s,
 				%d,
-				NULLIF(%s, ''),
 				%s,
-				1 + COALESCE(SUM(CASE WHEN form_uid = %s THEN 1 ELSE 0 END), 0),
+				%d,
+				NULLIF(%s, %s),
+				%s,
+				1 + COALESCE(SUM(CASE WHEN src.form_uid = %s THEN 1 ELSE 0 END), 0),
 				1 + COUNT(*)
 				{$spam_values}
 				{$limit_values}
-			FROM {$table}
+			FROM {epicforms_submissions src}
 			WHERE
-				created_utc >= %s
-				AND created_utc < %s
+				{owner src}
+				AND src.created_utc >= %s
+				AND src.created_utc < %s
 			ON DUPLICATE KEY UPDATE
-				`json` = %s,
-				`viewed_utc` = NULLIF(%s, '')
+				{set json},
+				{set viewed_utc}
 		";
 
 		/*
@@ -1097,8 +1069,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		$viewed = ! is_null( $data->viewed_utc )
 			? $data->viewed_utc->format( 'Y-m-d H:i:s' )
 			: null;
-		$sql    = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+		return (bool) Epicformbuilder_Db::query(
 			$sql,
 			array_merge(
 				[
@@ -1107,7 +1079,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 					$data->revision,
 					$json,
 					0,
-					$viewed,
+					(string) $viewed,
+					'',
 					$data->created_utc->format( 'Y-m-d H:i:s' ),
 					$data->form_uid,
 				],
@@ -1116,14 +1089,9 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				[
 					$month_start->format( 'Y-m-d H:i:s' ),
 					$month_end->format( 'Y-m-d H:i:s' ),
-					$json,
-					$viewed,
 				]
 			)
 		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (bool) $wpdb->query( $sql );
 	}
 
 	/**
@@ -1141,10 +1109,6 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return int
 	 */
 	public function count_entries( string $form_uid, ?string $start_utc = null, ?string $end_utc = null ): int {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-
 		$where = 'form_uid = %s AND is_deleted = 0';
 		$args  = [ $form_uid ];
 
@@ -1158,10 +1122,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			$args[] = $end_utc;
 		}
 
-		$sql = "SELECT COUNT(*) FROM {$table} WHERE {$where}";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
+		return (int) Epicformbuilder_Db::get_var( "SELECT COUNT(*) FROM {epicforms_submissions} WHERE {owner} AND {$where}", $args );
 	}
 
 	/**
@@ -1181,13 +1142,9 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return int
 	 */
 	public function count_person_entries( string $form_uid, int $user_id, string $email, ?string $start_utc = null, ?string $end_utc = null ): int {
-		global $wpdb;
-
 		if ( ! self::limit_columns_exist() ) {
 			return 0;
 		}
-
-		$table = $wpdb->prefix . self::$table;
 
 		$where = 'form_uid = %s AND is_deleted = 0';
 		$args  = [ $form_uid ];
@@ -1212,10 +1169,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 			$args[] = $end_utc;
 		}
 
-		$sql = "SELECT COUNT(*) FROM {$table} WHERE {$where}";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
+		return (int) Epicformbuilder_Db::get_var( "SELECT COUNT(*) FROM {epicforms_submissions} WHERE {owner} AND {$where}", $args );
 	}
 
 	/**
@@ -1238,23 +1192,13 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return int Rows processed.
 	 */
 	public function fill_person_email( string $form_uid, string $field_id, int $offset, int $batch ): int {
-		global $wpdb;
-
 		if ( ! self::limit_columns_exist() ) {
 			return 0;
 		}
 
-		$table = $wpdb->prefix . self::$table;
-
-		$sql  = "SELECT uid, json, email FROM {$table} WHERE form_uid = %s ORDER BY uid ASC LIMIT %d OFFSET %d";
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$form_uid,
-				$batch,
-				$offset
-			),
-			ARRAY_A
+		$rows = Epicformbuilder_Db::get_results(
+			'SELECT uid, json, email FROM {epicforms_submissions} WHERE {owner} AND form_uid = %s ORDER BY uid ASC LIMIT %d OFFSET %d',
+			[ $form_uid, $batch, $offset ]
 		);
 
 		foreach ( (array) $rows as $row ) {
@@ -1271,7 +1215,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				continue;
 			}
 
-			$wpdb->update( $table, [ 'email' => $email ], [ 'uid' => $row['uid'] ] );
+			Epicformbuilder_Db::update( self::$table, [ 'email' => $email ], [ 'uid' => $row['uid'] ] );
 		}
 
 		return count( (array) $rows );
@@ -1280,6 +1224,11 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	/**
 	 * Detaches a user from every entry they sent (their account is going).
 	 *
+	 * WordPress users belong to the whole install, so this clears the user
+	 * from every owner's entries (since 1.6.0, inside across_owners()); it
+	 * works whatever the current owner is, or when it can't be told. Only
+	 * user_id changes: a row keeps its owner.
+	 *
 	 * @since 1.3.0
 	 *
 	 * @param int $user_id User ID.
@@ -1287,21 +1236,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return int Entries changed.
 	 */
 	public function clear_user( int $user_id ): int {
-		global $wpdb;
-
 		if ( ! self::limit_columns_exist() ) {
 			return 0;
 		}
 
-		$table = $wpdb->prefix . self::$table;
-
-		$sql = "UPDATE {$table} SET user_id = NULL WHERE user_id = %d";
-
-		return (int) $wpdb->query(
-			$wpdb->prepare(
-				$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$user_id
-			)
+		return (int) Epicformbuilder_Owner::across_owners(
+			static function () use ( $user_id ) {
+				return Epicformbuilder_Db::update( self::$table, [ 'user_id' => null ], [ 'user_id' => $user_id ] );
+			}
 		);
 	}
 
@@ -1313,24 +1255,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool True if submission is deleted, false otherwise.
 	 */
 	public function delete( string $uid ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . static::$table;
-		$sql   = /** @lang MySQL SQL */ "
-			UPDATE {$table}
-			SET
-				is_deleted = %d
-			WHERE
-				uid = %s
-		";
-		$sql   = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$sql,
-			1,
-			$uid
-		);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$deleted = 1 === $wpdb->query( $sql );
+		$deleted = 1 === Epicformbuilder_Db::update( static::$table, [ 'is_deleted' => 1 ], [ 'uid' => $uid ] );
 
 		if ( $deleted ) {
 			// Its email status rows go with it (since 1.2.0).
@@ -1355,53 +1280,31 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool True when a row was updated.
 	 */
 	public function anonymize( string $uid, array $json ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . static::$table;
-
 		// Who sent the entry goes with the answers (since 1.3.0).
 		$person = self::limit_columns_exist() ? ', user_id = NULL, email = NULL' : '';
 
-		// phpcs:ignore Generic.Commenting.DocComment.MissingShort, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ "
-			UPDATE {$table}
+			UPDATE {epicforms_submissions}
 			SET
 				json = %s,
 				anonymized_utc = COALESCE(anonymized_utc, %s)
 				{$person}
 			WHERE
-				uid = %s
+				{owner}
+				AND uid = %s
 		";
 
-		$query = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$sql,
-			wp_json_encode( $json ),
-			gmdate( 'Y-m-d H:i:s' ),
-			$uid
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$updated = $wpdb->query( $query );
+		$updated = Epicformbuilder_Db::query( $sql, [ (string) wp_json_encode( $json ), gmdate( 'Y-m-d H:i:s' ), $uid ] );
 
 		if ( false === $updated ) {
 			return false;
 		}
 
-		wp_cache_delete( $uid, 'epicforms_submissions' );
-
-		// $wpdb->query() returns 0 both for "no such row" and for "row
-		// already had these values". Confirm the row exists so an idempotent
-		// second erasure still reports success.
-		// phpcs:ignore Generic.Commenting.DocComment.MissingShort, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql_count = /** @lang MySQL SQL */ "SELECT COUNT(*) FROM {$table} WHERE uid = %s";
-		return (bool) $wpdb->get_var(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$sql_count,
-				$uid
-			)
-		);
+		// The update returns 0 both for "no such row" and for "row already
+		// had these values". Confirm the row exists so an idempotent second
+		// erasure still reports success.
+		return (bool) Epicformbuilder_Db::get_var( 'SELECT COUNT(*) FROM {epicforms_submissions} WHERE {owner} AND uid = %s', [ $uid ] );
 	}
 
 	/**
@@ -1413,24 +1316,9 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @throws Exception If date time could not be created.
 	 */
 	public function view( string $uid ): bool {
-		global $wpdb;
-
 		$viewed_at = ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d H:i:s' );
-		$table     = $wpdb->prefix . static::$table;
-		$sql       = /** @lang MySQL SQL */ "
-			UPDATE {$table}
-			SET
-				viewed_utc = %s
-			WHERE
-				uid = %s
-		";
 
-		$sql = $wpdb->prepare(
-			$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$viewed_at,
-			$uid
-		);
-		return 1 === $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return 1 === Epicformbuilder_Db::update( static::$table, [ 'viewed_utc' => $viewed_at ], [ 'uid' => $uid ] );
 	}
 
 	/**
@@ -1447,21 +1335,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool True when the entry moved.
 	 */
 	public function mark_spam( string $uid, string $reason ): bool {
-		global $wpdb;
-
 		if ( ! self::spam_columns_exist() ) {
 			return false;
 		}
 
-		$table = $wpdb->prefix . static::$table;
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = "UPDATE {$table} SET spam_utc = %s, spam_reason = %s, spam_files_kept_utc = NULL WHERE uid = %s AND spam_utc IS NULL AND is_deleted = 0";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$moved = 1 === $wpdb->query( $wpdb->prepare( $sql, gmdate( 'Y-m-d H:i:s' ), substr( $reason, 0, 32 ), $uid ) );
-
-		wp_cache_delete( $uid, 'epicforms_submissions' );
+		$moved = 1 === Epicformbuilder_Db::query(
+			'UPDATE {epicforms_submissions} SET spam_utc = %s, spam_reason = %s, spam_files_kept_utc = NULL WHERE {owner} AND uid = %s AND spam_utc IS NULL AND is_deleted = 0',
+			[ gmdate( 'Y-m-d H:i:s' ), substr( $reason, 0, 32 ), $uid ]
+		);
 
 		return $moved;
 	}
@@ -1480,21 +1361,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool True when this call moved the entry.
 	 */
 	public function clear_spam( string $uid ): bool {
-		global $wpdb;
-
 		if ( ! self::spam_columns_exist() ) {
 			return false;
 		}
 
-		$table = $wpdb->prefix . static::$table;
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = "UPDATE {$table} SET spam_utc = NULL, spam_reason = NULL, spam_files_kept_utc = NULL WHERE uid = %s AND spam_utc IS NOT NULL";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$moved = 1 === $wpdb->query( $wpdb->prepare( $sql, $uid ) );
-
-		wp_cache_delete( $uid, 'epicforms_submissions' );
+		$moved = 1 === Epicformbuilder_Db::query(
+			'UPDATE {epicforms_submissions} SET spam_utc = NULL, spam_reason = NULL, spam_files_kept_utc = NULL WHERE {owner} AND uid = %s AND spam_utc IS NOT NULL',
+			[ $uid ]
+		);
 
 		return $moved;
 	}
@@ -1512,19 +1386,14 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool
 	 */
 	public function mark_spam_files_kept( string $uid ): bool {
-		global $wpdb;
-
 		if ( ! self::spam_columns_exist() ) {
 			return false;
 		}
 
-		$table = $wpdb->prefix . static::$table;
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = "UPDATE {$table} SET spam_files_kept_utc = %s WHERE uid = %s AND spam_utc IS NOT NULL";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return false !== $wpdb->query( $wpdb->prepare( $sql, gmdate( 'Y-m-d H:i:s' ), $uid ) );
+		return false !== Epicformbuilder_Db::query(
+			'UPDATE {epicforms_submissions} SET spam_files_kept_utc = %s WHERE {owner} AND uid = %s AND spam_utc IS NOT NULL',
+			[ gmdate( 'Y-m-d H:i:s' ), $uid ]
+		);
 	}
 
 	/**
@@ -1540,17 +1409,41 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return bool True when a row was deleted.
 	 */
 	public function remove( string $uid ): bool {
-		global $wpdb;
-
-		$removed = 1 === $wpdb->delete( $wpdb->prefix . static::$table, [ 'uid' => $uid ], [ '%s' ] );
-
-		wp_cache_delete( $uid, 'epicforms_submissions' );
+		$removed = 1 === Epicformbuilder_Db::delete( static::$table, [ 'uid' => $uid ] );
 
 		if ( $removed ) {
 			Epicformbuilder_Services_Action_Log::forget( $uid );
 		}
 
 		return $removed;
+	}
+
+	/**
+	 * The owners, after one, that have spam entries the purge may look at
+	 * (any age: each owner's retention decides), in owner order.
+	 *
+	 * Reads across owners, for the maintenance job that then purges as each.
+	 * Owner '' is never listed: it sorts first, so the job handles it apart.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param string $after The last owner done ('' for the start).
+	 * @param int    $limit How many owners at most.
+	 *
+	 * @return string[] Owners.
+	 */
+	public function spam_purge_owners( string $after, int $limit ): array {
+		if ( ! self::spam_columns_exist() ) {
+			return [];
+		}
+
+		return Epicformbuilder_Owner::across_owners(
+			static function () use ( $after, $limit ): array {
+				$sql = 'SELECT DISTINCT {owner_select} AS spam_owner FROM {epicforms_submissions} WHERE {owner} AND spam_utc IS NOT NULL AND spam_files_kept_utc IS NULL AND {owner_after} ORDER BY {owner_select} LIMIT %d';
+
+				return array_map( 'strval', (array) Epicformbuilder_Db::get_col( $sql, [ $after, $limit ] ) );
+			}
+		);
 	}
 
 	/**
@@ -1567,19 +1460,13 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return string[] Submission UIDs.
 	 */
 	public function expired_spam_uids( DateTimeInterface $before, int $limit ): array {
-		global $wpdb;
-
 		if ( ! self::spam_columns_exist() ) {
 			return [];
 		}
 
-		$table = $wpdb->prefix . static::$table;
+		$sql = 'SELECT uid FROM {epicforms_submissions} WHERE {owner} AND spam_utc IS NOT NULL AND spam_utc < %s AND spam_files_kept_utc IS NULL ORDER BY spam_utc ASC LIMIT %d';
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = "SELECT uid FROM {$table} WHERE spam_utc IS NOT NULL AND spam_utc < %s AND spam_files_kept_utc IS NULL ORDER BY spam_utc ASC LIMIT %d";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $before->format( 'Y-m-d H:i:s' ), $limit ) ) );
+		return array_map( 'strval', (array) Epicformbuilder_Db::get_col( $sql, [ $before->format( 'Y-m-d H:i:s' ), $limit ] ) );
 	}
 
 	/**
@@ -1595,13 +1482,10 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 * @return string[] Submission UIDs.
 	 */
 	public function spam_uids( ?string $form_uid, int $limit ): array {
-		global $wpdb;
-
 		if ( ! self::spam_columns_exist() ) {
 			return [];
 		}
 
-		$table = $wpdb->prefix . static::$table;
 		$where = 'spam_utc IS NOT NULL AND spam_files_kept_utc IS NULL';
 		$args  = [];
 
@@ -1612,10 +1496,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 
 		$args[] = $limit;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = "SELECT uid FROM {$table} WHERE {$where} ORDER BY spam_utc ASC LIMIT %d";
+		$sql = "SELECT uid FROM {epicforms_submissions} WHERE {owner} AND {$where} ORDER BY spam_utc ASC LIMIT %d";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $args ) ) );
+		return array_map( 'strval', (array) Epicformbuilder_Db::get_col( $sql, $args ) );
 	}
 }

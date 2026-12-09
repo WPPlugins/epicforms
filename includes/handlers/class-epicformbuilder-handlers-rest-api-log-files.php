@@ -21,7 +21,7 @@ class Epicformbuilder_Handlers_REST_API_Log_Files implements Epicformbuilder_RES
 	 */
 	public static function callback( WP_REST_Request $request ) {
 		try {
-			$dir   = new DirectoryIterator( Epicformbuilder_Services_Logger::$log_dir );
+			$dir   = new DirectoryIterator( Epicformbuilder_Services_Logger::directory() );
 			$files = [];
 
 			foreach ( $dir as $fileinfo ) {

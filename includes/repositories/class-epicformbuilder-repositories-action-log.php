@@ -14,7 +14,8 @@ require_once __DIR__ . '/../class-epicformbuilder-tables.php';
  *
  * The table may not exist yet on a site whose migrations have not run, so
  * every method checks {@see self::table_exists()} first and does nothing
- * (or reads nothing) without it.
+ * (or reads nothing) without it. Since 1.6.0 every method reads and writes
+ * the current owner's rows only (see Epicformbuilder_Db).
  *
  * @since 1.2.0
  *
@@ -86,16 +87,11 @@ class Epicformbuilder_Repositories_Action_Log implements Epicformbuilder_Reposit
 	 * @return array|null { submission_uid, action_id, component, status, reason, attempts, last_attempt_utc }
 	 */
 	public function find( string $submission_uid, string $action_id ): ?array {
-		global $wpdb;
-
 		if ( ! self::table_exists() ) {
 			return null;
 		}
 
-		$table = self::table();
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE submission_uid = %s AND action_id = %s", $submission_uid, $action_id ), ARRAY_A );
+		$row = Epicformbuilder_Db::get_row( 'SELECT * FROM {epicforms_action_log} WHERE {owner} AND submission_uid = %s AND action_id = %s', [ $submission_uid, $action_id ] );
 
 		return is_array( $row ) ? self::normalise( $row ) : null;
 	}
@@ -108,22 +104,20 @@ class Epicformbuilder_Repositories_Action_Log implements Epicformbuilder_Reposit
 	 * @return array[]
 	 */
 	public function for_submission( string $submission_uid ): array {
-		global $wpdb;
-
 		if ( ! self::table_exists() ) {
 			return [];
 		}
 
-		$table = self::table();
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE submission_uid = %s ORDER BY last_attempt_utc ASC, action_id ASC", $submission_uid ), ARRAY_A );
+		$rows = Epicformbuilder_Db::get_results( 'SELECT * FROM {epicforms_action_log} WHERE {owner} AND submission_uid = %s ORDER BY last_attempt_utc ASC, action_id ASC', [ $submission_uid ] );
 
 		return array_map( [ self::class, 'normalise' ], is_array( $rows ) ? $rows : [] );
 	}
 
 	/**
 	 * Writes the latest result of one action, replacing the one before.
+	 *
+	 * A row of another owner that holds the same submission and action is
+	 * left alone, and the write reports false.
 	 *
 	 * @param string $submission_uid Submission UID.
 	 * @param string $action_id      Form action id.
@@ -135,36 +129,42 @@ class Epicformbuilder_Repositories_Action_Log implements Epicformbuilder_Reposit
 	 * @return bool
 	 */
 	public function upsert( string $submission_uid, string $action_id, string $component, string $status, string $reason, int $attempts ): bool {
-		global $wpdb;
-
 		if ( ! self::table_exists() ) {
 			return false;
 		}
 
-		$table = self::table();
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = "INSERT INTO `{$table}` (submission_uid, action_id, component, status, reason, attempts, last_attempt_utc)
-			VALUES (%s, %s, %s, %s, %s, %d, %s)
+		$sql = 'INSERT INTO {epicforms_action_log} ({owner_col}submission_uid, action_id, component, status, reason, attempts, last_attempt_utc)
+			VALUES ({owner_value}%s, %s, %s, %s, %s, %d, %s)
 			ON DUPLICATE KEY UPDATE
-				component = VALUES(component),
-				status = VALUES(status),
-				reason = VALUES(reason),
-				attempts = attempts + VALUES(attempts),
-				last_attempt_utc = VALUES(last_attempt_utc)";
+				{set component},
+				{set status},
+				{set reason},
+				{set attempts = attempts + VALUES(attempts)},
+				{set last_attempt_utc}';
 
-		return false !== $wpdb->query( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$wpdb->prepare(
-				$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				substr( $submission_uid, 0, 40 ),
-				substr( $action_id, 0, 64 ),
+		$submission_uid = substr( $submission_uid, 0, 40 );
+		$action_id      = substr( $action_id, 0, 64 );
+
+		$written = Epicformbuilder_Db::query(
+			$sql,
+			[
+				$submission_uid,
+				$action_id,
 				substr( $component, 0, 64 ),
 				substr( $status, 0, 32 ),
 				mb_substr( $reason, 0, self::REASON_MAX ),
 				max( 0, $attempts ),
-				gmdate( 'Y-m-d H:i:s' )
-			)
+				gmdate( 'Y-m-d H:i:s' ),
+			]
 		);
+
+		if ( false === $written ) {
+			return false;
+		}
+
+		// Nothing changed: the same result again, or another owner's row
+		// holds the key. Only the first is a success.
+		return 0 !== $written || null !== $this->find( $submission_uid, $action_id );
 	}
 
 	/**
@@ -175,13 +175,11 @@ class Epicformbuilder_Repositories_Action_Log implements Epicformbuilder_Reposit
 	 * @return void
 	 */
 	public function delete_for_submission( string $submission_uid ): void {
-		global $wpdb;
-
 		if ( ! self::table_exists() ) {
 			return;
 		}
 
-		$wpdb->delete( self::table(), [ 'submission_uid' => $submission_uid ], [ '%s' ] );
+		Epicformbuilder_Db::delete( Epicformbuilder_Tables::ACTION_LOG, [ 'submission_uid' => $submission_uid ] );
 	}
 
 	/**

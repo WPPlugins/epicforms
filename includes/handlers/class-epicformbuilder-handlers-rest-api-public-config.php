@@ -12,6 +12,10 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-spam-verdict
 
 /**
  * Handler for GET /epicforms/v1.0.0/public/config.
+ *
+ * Owner-optional (since 1.6.0): when the owner is unknown it answers with
+ * the install-wide parts only, the routes and add-ons, and the defaults of
+ * the owner's settings.
  */
 class Epicformbuilder_Handlers_REST_API_Public_Config implements Epicformbuilder_REST_API_Handler {
 
@@ -26,11 +30,14 @@ class Epicformbuilder_Handlers_REST_API_Public_Config implements Epicformbuilder
 	public static function callback( WP_REST_Request $request ) {
 		try {
 			$routes = apply_filters( 'epicforms_routes', [] );
+			// Since 1.6.0: an owner nobody can tell has no settings to read,
+			// so its page gets the defaults (no made-by badge, the honeypot on).
+			$known  = Epicformbuilder_Owner::known();
 			$output = [
 				'__NAMED_ROUTES__' => $routes,
-				'__MADE_BY__'      => (bool) get_option( 'epicforms_show_made_by', false ),
+				'__MADE_BY__'      => $known && (bool) Epicformbuilder_Owner_Settings::get( 'epicforms_show_made_by', false ),
 				// Since 1.2.0: whether forms render the hidden honeypot field.
-				'__HONEYPOT__'     => Epicformbuilder_Services_Spam_Verdict::honeypot_enabled(),
+				'__HONEYPOT__'     => ! $known || Epicformbuilder_Services_Spam_Verdict::honeypot_enabled(),
 				'__PLUGINS__'      => Epicformbuilder_Services_Addons::get_active(),
 			];
 

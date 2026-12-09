@@ -31,41 +31,36 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * Returns generator since some spam accounts
 	 * have 10th thousands of forms created
 	 *
-	 * @param string $form
-	 * @param DateTime $from
-	 * @param DateTime $to
+	 * @param string   $form Form UID.
+	 * @param DateTime $from First day of the range.
+	 * @param DateTime $to   Last day of the range.
 	 * @return Generator
 	 * @throws Exception
 	 */
 	public function get_form_revisions_by_submissions_in_range( string $form, DateTime $from, DateTime $to ): Generator {
-		global $wpdb;
-
-		$table_forms       = $wpdb->prefix . self::$table;
-		$table_submissions = $wpdb->prefix . Epicformbuilder_Repositories_Submissions::$table;
-
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
-		$sql = /** @lang MySQL SQL */ "
+		$sql = '
 			SELECT
 				frm.uid,
 				frm.revision,
 				frm.json,
 				frm.created_utc,
 				frm.updated_utc
-			FROM {$table_forms} AS frm
-			LEFT JOIN {$table_submissions} AS rsp ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision
+			FROM {epicforms_forms frm}
+			LEFT JOIN {epicforms_submissions rsp} ON rsp.form_uid = frm.uid AND rsp.revision = frm.revision AND {owner rsp}
 			WHERE
-				rsp.form_uid = %s
+				{owner frm}
+				AND rsp.form_uid = %s
 				AND rsp.created_utc BETWEEN %s AND %s
 				AND rsp.is_deleted = 0
 				AND frm.is_deleted = 0
 			GROUP BY frm.uid, frm.revision
 			ORDER BY frm.created_utc DESC
-		";
+		';
 
 		// One row per form revision that has submissions in range: a handful,
 		// so a single buffered read is fine.
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $form, $from->format( 'Y-m-d 00:00:00' ), $to->format( 'Y-m-d 23:59:59' ) ), ARRAY_A );
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $form, $from->format( 'Y-m-d 00:00:00' ), $to->format( 'Y-m-d 23:59:59' ) ] );
 
 		foreach ( $rows as $row ) {
 			$form = $this->form_factory->form(
@@ -83,7 +78,7 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 					return array_reduce(
 						$step->fields,
 						function ( $acc, Epicformbuilder_Models_Form_Json_Field $field ) {
-							$data = [
+							$data              = [
 								'id'        => $field->id,
 								'component' => $field->component,
 								'label'     => $field->label,
@@ -105,15 +100,13 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * @throws Exception
 	 */
 	public function get( string $uid ): Epicformbuilder_Models_Forms {
-		global $wpdb;
-
-		$form = wp_cache_get( $uid, 'epicforms_forms' );
+		$cache_key = Epicformbuilder_Owner::key( $uid );
+		$form      = wp_cache_get( $cache_key, 'epicforms_forms' );
 		if ( false !== $form ) {
 			return $form;
 		}
 
-		$table = $wpdb->prefix . self::$table;
-		$sql   = /** @lang MySQL SQL */ "
+		$sql = '
 			SELECT
 				uid,
 				revision,
@@ -121,14 +114,15 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 				is_deleted,
 				created_utc,
 				updated_utc
-			FROM {$table}
+			FROM {epicforms_forms}
 			WHERE
-				uid = %s
+				{owner}
+				AND uid = %s
 			ORDER BY revision DESC
 			LIMIT 1
-		";
+		';
 
-		$data = $wpdb->get_row( $wpdb->prepare( $sql, $uid ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$data = Epicformbuilder_Db::get_row( $sql, [ $uid ] );
 		if ( null === $data ) {
 			$form = new Epicformbuilder_Models_No_Form( $uid );
 		} else {
@@ -142,7 +136,7 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 			);
 		}
 
-		wp_cache_set( $uid, $form, 'epicforms_forms', MINUTE_IN_SECONDS * 10 );
+		wp_cache_set( $cache_key, $form, 'epicforms_forms', MINUTE_IN_SECONDS * 10 );
 
 		return $form;
 	}
@@ -153,43 +147,38 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * @return bool
 	 */
 	public function upsert( Epicformbuilder_Models_Forms $form ): bool {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-		$sql   = /** @lang MySQL SQL */ "
-			INSERT INTO {$table}
+		$sql = '
+			INSERT INTO {epicforms_forms}
 			SET
+				{owner_set}
 				uid = %s,
 				revision = %d,
-				`json` = NULLIF(%s, ''),
+				`json` = NULLIF(%s, %s),
 				is_deleted = %d,
 				created_utc = %s,
 				updated_utc = %s
 			ON DUPLICATE KEY UPDATE
-				`json` = NULLIF(%s, ''),
-				is_deleted = %d,
-				updated_utc = %s
-		";
+				{set json},
+				{set is_deleted},
+				{set updated_utc}
+		';
 		/* Cast bool false to empty string. */
 		$json = (string) json_encode( $form->json, JSON_UNESCAPED_SLASHES );
-		$sql  = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+		wp_cache_delete( Epicformbuilder_Owner::key( $form->uid ), 'epicforms_forms' );
+
+		return (bool) Epicformbuilder_Db::query(
 			$sql,
-			$form->uid,
-			$form->revision,
-			$json,
-			$form->is_deleted,
-			$form->created_utc->format( 'Y-m-d H:i:s' ),
-			$form->updated_utc->format( 'Y-m-d H:i:s' ),
-			$json,
-			$form->is_deleted,
-			$form->updated_utc->format( 'Y-m-d H:i:s' )
+			[
+				$form->uid,
+				$form->revision,
+				$json,
+				'',
+				$form->is_deleted,
+				$form->created_utc->format( 'Y-m-d H:i:s' ),
+				$form->updated_utc->format( 'Y-m-d H:i:s' ),
+			]
 		);
-
-		wp_cache_delete( $form->uid, 'epicforms_forms' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return (bool) $wpdb->query( $sql );
 	}
 
 	/**
@@ -198,12 +187,7 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * @return int
 	 */
 	public function get_number_of_published_forms(): int {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-		$sql   = "SELECT COUNT(DISTINCT uid) FROM {$table}";
-
-		return intval( $wpdb->get_var( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return intval( Epicformbuilder_Db::get_var( 'SELECT COUNT(DISTINCT uid) FROM {epicforms_forms} WHERE {owner}' ) );
 	}
 
 	/**
@@ -218,25 +202,22 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * @return array<string, string> Form uid => stored JSON.
 	 */
 	public function published_json( int $start = 0, int $limit = 100 ): array {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-		// phpcs:ignore Generic.Commenting.DocComment.MissingShort, Generic.Formatting.MultipleStatementAlignment
-		$sql = /** @lang MySQL SQL */ "
+		$sql  = '
 			SELECT
 				ef.uid,
 				ef.json
-			FROM {$table} ef
+			FROM {epicforms_forms ef}
 			INNER JOIN (
 				SELECT uid, MAX(revision) AS max_revision
-				FROM {$table}
+				FROM {epicforms_forms}
+				WHERE {owner}
 				GROUP BY uid
 			) ef_recents ON ef_recents.uid = ef.uid AND ef_recents.max_revision = ef.revision AND ef.is_deleted = 0
+			WHERE {owner ef}
 			ORDER BY ef.uid ASC
 			LIMIT %d, %d
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $start, $limit ), ARRAY_A );
+		';
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $start, $limit ] );
 
 		return array_column( (array) $rows, 'json', 'uid' );
 	}
@@ -253,11 +234,7 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * @throws Exception In case of data for created and updates timestamps could not be converted into DateTime objects.
 	 */
 	public function published( int $start = 0, int $limit = 5 ): array {
-		global $wpdb;
-
-		$table = $wpdb->prefix . self::$table;
-		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
-		$sql   = /** @lang MySQL SQL */ "
+		$sql  = '
 			SELECT
 				ef.uid,
 				ef.revision,
@@ -265,19 +242,18 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 				ef.is_deleted,
 				ef.created_utc,
 				ef.updated_utc
-			FROM {$table} ef
+			FROM {epicforms_forms ef}
 			INNER JOIN (
 				SELECT uid, MAX(revision) AS max_revision
-				FROM {$table}
+				FROM {epicforms_forms}
+				WHERE {owner}
 				GROUP BY uid
 			) ef_recents ON ef_recents.uid = ef.uid AND ef_recents.max_revision = ef.revision AND ef.is_deleted = 0
+			WHERE {owner ef}
 			ORDER BY ef.updated_utc DESC
 			LIMIT %d, %d
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $start, $limit );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $query, ARRAY_A );
+		';
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $start, $limit ] );
 
 		$form_factory = new Epicformbuilder_Factories_Form();
 		$forms        = [];

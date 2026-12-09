@@ -55,7 +55,7 @@ export default function Form () {
             description={ state.form.description }
           />
 
-          <Outlet />
+          <Outlet context={ { form: state.form } } />
 
         </div>
       </>

@@ -33,7 +33,7 @@ class Epicformbuilder_Handlers_REST_API_Admin_Config implements Epicformbuilder_
 					'settings'     => array(
 						'timezone' => wp_timezone()->getName(),
 					),
-					'show_made_by' => (bool) get_option( 'epicforms_show_made_by', false ),
+					'show_made_by' => (bool) Epicformbuilder_Owner_Settings::get( 'epicforms_show_made_by', false ),
 					'preview_url'  => add_query_arg(
 						[
 							'epicforms_preview' => '1',

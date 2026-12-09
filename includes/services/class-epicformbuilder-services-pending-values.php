@@ -10,6 +10,7 @@ require_once __DIR__ . '/../models/class-epicformbuilder-models-no-form.php';
 require_once __DIR__ . '/../factories/class-epicformbuilder-factories-form.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
 require_once __DIR__ . '/class-epicformbuilder-services-submission-merge.php';
+require_once __DIR__ . '/class-epicformbuilder-services-logger.php';
 
 /**
  * Values the server established while a submission was still being prepared.
@@ -17,6 +18,9 @@ require_once __DIR__ . '/class-epicformbuilder-services-submission-merge.php';
  * A row here is a fact the server owns: an object it finished uploading, an
  * order it created. The browser is never the source of these values, only a
  * selector among them.
+ *
+ * Since 1.6.0 each row belongs to an owner (see Epicformbuilder_Db): every
+ * method but purge_expired() reads and writes the current owner's rows only.
  *
  * @since 1.0.0
  *
@@ -51,7 +55,7 @@ class Epicformbuilder_Services_Pending_Values {
 	 * @param array                                   $value    Value to record.
 	 * @param array                                   $meta     Additional data for the writing addon.
 	 *
-	 * @return bool False when the field is not an attesting field of this form, or the submission is already at its item cap.
+	 * @return bool False when the field is not an attesting field of this form, the submission is already at its item cap, or another owner's row holds the item.
 	 */
 	public static function put(
 		Epicformbuilder_Models_Submission_Token $token,
@@ -60,13 +64,9 @@ class Epicformbuilder_Services_Pending_Values {
 		array $value,
 		array $meta = []
 	): bool {
-		global $wpdb;
-
 		if ( ! self::field_may_attest( $token->form_uid, $field_id ) ) {
 			return false;
 		}
-
-		$table = $wpdb->prefix . Epicformbuilder_Tables::PENDING_VALUES;
 
 		/**
 		 * Filters how many items one submission may record.
@@ -82,49 +82,49 @@ class Epicformbuilder_Services_Pending_Values {
 
 		$item_key_hash = hash( 'sha256', $item_key );
 
-		$exists_sql = "
-			SELECT COUNT(*) FROM {$table}
-			WHERE submission_uid = %s AND field_id = %s AND item_key_hash = %s
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$exists_query = $wpdb->prepare( $exists_sql, $token->uid, $field_id, $item_key_hash );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$exists = (int) $wpdb->get_var( $exists_query );
+		$exists_sql = '
+			SELECT COUNT(*) FROM {epicforms_pending_values}
+			WHERE {owner} AND submission_uid = %s AND field_id = %s AND item_key_hash = %s
+		';
+		$exists     = (int) Epicformbuilder_Db::get_var( $exists_sql, [ $token->uid, $field_id, $item_key_hash ] );
 
 		if ( 0 === $exists ) {
-			$total_sql = "SELECT COUNT(*) FROM {$table} WHERE submission_uid = %s";
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$total_query = $wpdb->prepare( $total_sql, $token->uid );
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$total = (int) $wpdb->get_var( $total_query );
+			$total = (int) Epicformbuilder_Db::get_var( 'SELECT COUNT(*) FROM {epicforms_pending_values} WHERE {owner} AND submission_uid = %s', [ $token->uid ] );
 
 			if ( $total >= $max ) {
 				return false;
 			}
 		}
 
-		$sql = "
-			INSERT INTO {$table}
-				(submission_uid, form_uid, field_id, item_key, item_key_hash, value, meta, created_utc, expires_utc)
-			VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-			ON DUPLICATE KEY UPDATE value = VALUES(value), meta = VALUES(meta)
-		";
+		$sql = '
+			INSERT INTO {epicforms_pending_values}
+				({owner_col}submission_uid, form_uid, field_id, item_key, item_key_hash, value, meta, created_utc, expires_utc)
+			VALUES ({owner_value}%s, %s, %s, %s, %s, %s, %s, %s, %s)
+			ON DUPLICATE KEY UPDATE {set value}, {set meta}
+		';
 
-		$query = $wpdb->prepare(
-			$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$token->uid,
-			$token->form_uid,
-			$field_id,
-			$item_key,
-			$item_key_hash,
-			wp_json_encode( $value ),
-			wp_json_encode( $meta ),
-			gmdate( 'Y-m-d H:i:s' ),
-			$token->expires_utc()
+		$written = Epicformbuilder_Db::query(
+			$sql,
+			[
+				$token->uid,
+				$token->form_uid,
+				$field_id,
+				$item_key,
+				$item_key_hash,
+				wp_json_encode( $value ),
+				wp_json_encode( $meta ),
+				gmdate( 'Y-m-d H:i:s' ),
+				$token->expires_utc(),
+			]
 		);
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		return false !== $wpdb->query( $query );
+		if ( false === $written ) {
+			return false;
+		}
+
+		// Nothing changed: the same value again, or another owner's row holds
+		// the item. Only the first is a success.
+		return 0 !== $written || 0 !== (int) Epicformbuilder_Db::get_var( $exists_sql, [ $token->uid, $field_id, $item_key_hash ] );
 	}
 
 	/**
@@ -137,15 +137,7 @@ class Epicformbuilder_Services_Pending_Values {
 	 * @return array field_id => item_key => [ 'value' => array, 'meta' => array ]
 	 */
 	public static function get( string $submission_uid ): array {
-		global $wpdb;
-
-		$table = $wpdb->prefix . Epicformbuilder_Tables::PENDING_VALUES;
-
-		$sql = "SELECT field_id, item_key, value, meta FROM {$table} WHERE submission_uid = %s";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $submission_uid );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $query, ARRAY_A );
+		$rows = Epicformbuilder_Db::get_results( 'SELECT field_id, item_key, value, meta FROM {epicforms_pending_values} WHERE {owner} AND submission_uid = %s', [ $submission_uid ] );
 
 		$out = [];
 
@@ -196,17 +188,9 @@ class Epicformbuilder_Services_Pending_Values {
 	 * @return array Same shape as get().
 	 */
 	public static function consume( string $submission_uid ): array {
-		global $wpdb;
-
 		$values = self::get( $submission_uid );
 
-		$table = $wpdb->prefix . Epicformbuilder_Tables::PENDING_VALUES;
-
-		$sql = "DELETE FROM {$table} WHERE submission_uid = %s";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, $submission_uid );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$wpdb->query( $query );
+		Epicformbuilder_Db::delete( Epicformbuilder_Tables::PENDING_VALUES, [ 'submission_uid' => $submission_uid ] );
 
 		return $values;
 	}
@@ -240,33 +224,22 @@ class Epicformbuilder_Services_Pending_Values {
 	 * @return bool Whether a row was actually removed.
 	 */
 	public static function release( string $submission_uid, string $field_id, string $item_key ): bool {
-		global $wpdb;
+		$where = [
+			'submission_uid' => $submission_uid,
+			'field_id'       => $field_id,
+			'item_key_hash'  => hash( 'sha256', $item_key ),
+		];
 
-		$table = $wpdb->prefix . Epicformbuilder_Tables::PENDING_VALUES;
-
-		$item_key_hash = hash( 'sha256', $item_key );
-
-		$select_sql = "
-			SELECT value, meta FROM {$table}
-			WHERE submission_uid = %s AND field_id = %s AND item_key_hash = %s
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$select_query = $wpdb->prepare( $select_sql, $submission_uid, $field_id, $item_key_hash );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$row = $wpdb->get_row( $select_query, ARRAY_A );
+		$row = Epicformbuilder_Db::get_row(
+			'SELECT value, meta FROM {epicforms_pending_values} WHERE {owner} AND submission_uid = %s AND field_id = %s AND item_key_hash = %s',
+			array_values( $where )
+		);
 
 		if ( null === $row ) {
 			return false;
 		}
 
-		$delete_sql = "
-			DELETE FROM {$table}
-			WHERE submission_uid = %s AND field_id = %s AND item_key_hash = %s
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$delete_query = $wpdb->prepare( $delete_sql, $submission_uid, $field_id, $item_key_hash );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$deleted = $wpdb->query( $delete_query );
+		$deleted = Epicformbuilder_Db::delete( Epicformbuilder_Tables::PENDING_VALUES, $where );
 
 		if ( empty( $deleted ) ) {
 			// Lost a race with another caller releasing the same row between
@@ -294,50 +267,87 @@ class Epicformbuilder_Services_Pending_Values {
 	}
 
 	/**
-	 * Deletes rows past their expiry.
+	 * Deletes rows past their expiry, of every owner, and tells add-ons to
+	 * release what they stood for (an S3 object, an uncaptured order).
 	 *
-	 * Returns what it removed so the caller can tell addons to release the
-	 * underlying resources — an S3 object, an uncaptured order.
+	 * The rows are read and deleted across owners (one batch of at most
+	 * $limit rows per call). Then `epicforms_pending_values_released` fires
+	 * once per owner and submission, as that owner (since 1.6.0; before, the
+	 * cron fired it), so listeners act for the right owner. The rows are
+	 * already gone when they are told: a fatal in a listener can't make the
+	 * purge loop forever on the same rows.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param int $limit Maximum rows to remove in one pass.
 	 *
-	 * @return array Deleted rows, each with decoded value and meta.
+	 * @return array Deleted rows, each with decoded value and meta, and its owner.
 	 */
 	public static function purge_expired( int $limit = 200 ): array {
-		global $wpdb;
+		$rows = (array) Epicformbuilder_Owner::across_owners(
+			static function () use ( $limit ) {
+				$sql = '
+					SELECT id, submission_uid, form_uid, field_id, item_key, value, meta, {owner_select} AS row_owner
+					FROM {epicforms_pending_values}
+					WHERE {owner} AND expires_utc < %s
+					ORDER BY id ASC
+					LIMIT %d
+				';
 
-		$table = $wpdb->prefix . Epicformbuilder_Tables::PENDING_VALUES;
+				$rows = Epicformbuilder_Db::get_results( $sql, [ gmdate( 'Y-m-d H:i:s' ), $limit ] );
 
-		$sql = "
-			SELECT id, submission_uid, form_uid, field_id, item_key, value, meta
-			FROM {$table}
-			WHERE expires_utc < %s
-			ORDER BY id ASC
-			LIMIT %d
-		";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$query = $wpdb->prepare( $sql, gmdate( 'Y-m-d H:i:s' ), $limit );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $query, ARRAY_A );
+				if ( empty( $rows ) ) {
+					return [];
+				}
 
-		if ( empty( $rows ) ) {
-			return [];
-		}
+				$ids          = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
+				$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 
-		$ids          = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+				Epicformbuilder_Db::query( "DELETE FROM {epicforms_pending_values} WHERE {owner} AND id IN ({$placeholders})", $ids );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one %d per id, built above.
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE id IN ({$placeholders})", $ids ) );
+				return $rows;
+			}
+		);
 
-		$decoded = [];
+		$decoded  = [];
+		$released = [];
 
 		foreach ( $rows as $row ) {
+			$owner = (string) $row['row_owner'];
+			unset( $row['row_owner'] );
+			$row['owner'] = $owner;
 			$row['value'] = self::decode( $row['value'] );
 			$row['meta']  = self::decode( $row['meta'] );
 			$decoded[]    = $row;
+
+			$released[ $owner ][ (string) $row['submission_uid'] ][] = [
+				'field_id' => $row['field_id'],
+				'item_key' => $row['item_key'],
+				'value'    => $row['value'],
+				'meta'     => $row['meta'],
+			];
+		}
+
+		foreach ( $released as $owner => $submissions ) {
+			// One owner's failing listener (or a malformed stored owner, which
+			// run_as() refuses) must not skip the releases of the others: the
+			// rows are already deleted, so nothing would announce them again.
+			try {
+				Epicformbuilder_Owner::run_as(
+					(string) $owner,
+					static function () use ( $submissions ) {
+						foreach ( $submissions as $submission_uid => $items ) {
+							/** This action is documented in includes/handlers/class-epicformbuilder-handlers-rest-api-form-submission-create.php */
+							do_action( 'epicforms_pending_values_released', $items, (string) $submission_uid );
+						}
+					}
+				);
+			} catch ( Throwable $e ) {
+				Epicformbuilder_Services_Logger::log(
+					sprintf( 'epicforms_pending_values_released failed for owner "%1$s": %2$s in %3$s:%4$d', $owner, $e->getMessage(), $e->getFile(), $e->getLine() ),
+					Epicformbuilder_Services_Logger::LEVEL_ERROR
+				);
+			}
 		}
 
 		return $decoded;

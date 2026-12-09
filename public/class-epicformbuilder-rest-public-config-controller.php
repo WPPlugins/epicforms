@@ -21,6 +21,12 @@ require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-res
  */
 class Epicformbuilder_REST_Public_Config_Controller extends Epicformbuilder_REST_Public_Controller {
 
+	/**
+	 * Registers the public config route.
+	 *
+	 * @since 1.0.0
+	 * @since 1.6.0 Owner-optional, with an optional `form` query argument.
+	 */
 	public function register_routes() {
 		/* adding route into routes config to pass to the frontend application */
 		add_filter(
@@ -43,6 +49,15 @@ class Epicformbuilder_REST_Public_Config_Controller extends Epicformbuilder_REST
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Public_Config::class, 'schema' ],
 					// Public: returns only route names and flags needed to render published forms.
 					'permission_callback' => '__return_true',
+					// Since 1.6.0: answers an unknown owner with the install-wide parts.
+					'epicforms_owner'     => 'optional',
+					'args'                => [
+						// Since 1.6.0: the form the page shows, so an owner provider can tell whose page it is.
+						'form' => [
+							'type'     => 'string',
+							'required' => false,
+						],
+					],
 				],
 			],
 		);

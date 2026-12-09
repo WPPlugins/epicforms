@@ -1,4 +1,3 @@
-import { verifyCaptcha } from '../../../services/api'
 import type { SpamCheck } from './controller'
 
 export { coreSpamCheck } from './providers'
@@ -9,9 +8,14 @@ export type { SpamCheck } from './controller'
  * Core's Spam check, right before a protected form submits: run the service
  * hidden and report its token, or "unsure", under this form load's
  * submission token. Nothing is sent when the check couldn't run. Never
- * throws: the form always submits, and the server decides.
+ * throws: the form always submits, and the server decides. `verify` sends
+ * the result (the form's verifyCaptcha call, bound to its uid).
  */
-export async function runCaptcha ( spamCheck: SpamCheck | null, submissionToken: string, verify = verifyCaptcha ): Promise<void> {
+export async function runCaptcha (
+  spamCheck: SpamCheck | null,
+  submissionToken: string,
+  verify: ( result: { token: string } | { unsure: true }, submission: string, siteKey: string ) => Promise<void>,
+): Promise<void> {
   if ( ! spamCheck || ! submissionToken ) return
 
   let result = null

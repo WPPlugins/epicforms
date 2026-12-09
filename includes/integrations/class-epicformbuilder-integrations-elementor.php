@@ -994,6 +994,13 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 	 * @return array An array of published forms with 'value' and 'label' keys.
 	 */
 	private function get_forms(): array {
+		$pick = [ '' => __( 'Pick a form', 'epicforms' ) ];
+
+		// No forms to list for an owner nobody can tell (since 1.6.0).
+		if ( ! Epicformbuilder_Owner::known() ) {
+			return $pick;
+		}
+
 		$form_factory     = new Epicformbuilder_Factories_Form();
 		$forms_repository = new Epicformbuilder_Repositories_Forms( $form_factory );
 
@@ -1005,9 +1012,7 @@ class Epicformbuilder_Integrations_Elementor extends Widget_Base {
 				$acc[ $form->uid ] = isset( $form->json->title ) && '' !== $form->json->title ? $form->json->title : $form->uid;
 				return $acc;
 			},
-			[
-				'' => __( 'Pick a form', 'epicforms' ),
-			]
+			$pick
 		);
 	}
 }

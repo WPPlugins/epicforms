@@ -11,11 +11,16 @@ import * as API from '@epicformbuilder/public/services/api'
 class ConfigurationLoader {
   private loaded = false
 
-  async load( application: "public" | "admin" ): Promise<void> {
+  /**
+   * @param formUid  For the public application, the form the page shows
+   *                 (since 1.6.0): /config is asked with it. The first form
+   *                 on the page names it, as the configuration loads once.
+   */
+  async load( application: "public" | "admin", formUid?: string ): Promise<void> {
     if ( this.loaded ) return Promise.resolve()
 
     "public" === application ?
-        await this.setGlobalPublicConfiguration() :
+        await this.setGlobalPublicConfiguration( formUid ) :
         await this.setGlobalAdminConfiguration()
 
     this.loaded  = true
@@ -43,8 +48,8 @@ class ConfigurationLoader {
     } )
   }
 
-  async setGlobalPublicConfiguration(): Promise<void> {
-    const data = await fetchPublicConfiguration()
+  async setGlobalPublicConfiguration( formUid?: string ): Promise<void> {
+    const data = await fetchPublicConfiguration( formUid )
 
     window.__EPICFORMBUILDER__ = Object.freeze( {
       ...window.__EPICFORMBUILDER__,

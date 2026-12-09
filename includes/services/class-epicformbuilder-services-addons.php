@@ -48,16 +48,21 @@ class Epicformbuilder_Services_Addons {
 			}
 
 			$name = explode( '/', $plugin_file )[0];
-			$url  = plugins_url( '/dist/main.js', WP_PLUGIN_DIR . '/' . $plugin_file );
 
 			// dist/main.js is the one add-on file without a content hash in its
 			// name, so version it by mtime: otherwise browsers keep running the
 			// old entry (and its old chunk references) after an add-on update.
 			$mtime = @filemtime( WP_PLUGIN_DIR . '/' . $name . '/dist/main.js' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing build is not an error here.
 
+			// A server-side-only add-on ships no bundle: listing it would make
+			// the browser import a 404 on every page.
+			if ( false === $mtime ) {
+				continue;
+			}
+
 			$addons[ $name ] = [
 				'name' => $name,
-				'url'  => false !== $mtime ? add_query_arg( 'ver', $mtime, $url ) : $url,
+				'url'  => add_query_arg( 'ver', $mtime, plugins_url( '/dist/main.js', WP_PLUGIN_DIR . '/' . $plugin_file ) ),
 			];
 		}
 

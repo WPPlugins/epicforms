@@ -21,7 +21,7 @@ class Epicformbuilder_Handlers_REST_API_Settings_Get implements Epicformbuilder_
 	 */
 	public static function callback( WP_REST_Request $request ) {
 		try {
-			$settings = get_option( 'epicforms_settings', [] );
+			$settings = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
 			$settings = is_array( $settings ) ? $settings : [];
 
 			// The spam check secret has its own option and is never sent; the

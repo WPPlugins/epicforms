@@ -108,6 +108,11 @@ class Epicformbuilder_Handlers_File_Download {
 	 * @return array|WP_Error `[ 'redirect' => url ]` or `[ 'path', 'name', 'type' ]`.
 	 */
 	public static function resolve( string $entry_uid, string $field_id, string $item_id ) {
+		// Entries belong to an owner: none to download for one nobody can tell (since 1.6.0).
+		if ( ! Epicformbuilder_Owner::known() ) {
+			return Epicformbuilder_Owner_REST::error();
+		}
+
 		$missing = new WP_Error( 'epicforms_file_not_found', __( 'This file is not available for download.', 'epicforms' ) );
 
 		if ( '' === $entry_uid || '' === $field_id || '' === $item_id ) {

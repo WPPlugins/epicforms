@@ -52,44 +52,23 @@ class Epicformbuilder_Cron {
 	 * Deletes expired rows, then announces each batch.
 	 *
 	 * An expired row can represent a real uploaded object or a real payment, so
-	 * addons are told about every batch, and the rows are already gone when
-	 * they are told — deleting first means a fatal in a listener cannot make
-	 * the purge loop forever on the same rows.
+	 * addons are told about every batch: purge_expired() fires
+	 * `epicforms_pending_values_released` once per submission, as the
+	 * submission's owner, after the rows are gone.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return int Number of rows removed.
 	 */
 	public static function purge(): int {
-		$rows = Epicformbuilder_Services_Pending_Values::purge_expired();
-
-		if ( empty( $rows ) ) {
-			return 0;
-		}
-
-		$by_submission = [];
-
-		foreach ( $rows as $row ) {
-			$by_submission[ $row['submission_uid'] ][] = [
-				'field_id' => $row['field_id'],
-				'item_key' => $row['item_key'],
-				'value'    => $row['value'],
-				'meta'     => $row['meta'],
-			];
-		}
-
-		foreach ( $by_submission as $submission_uid => $items ) {
-			/** This action is documented in includes/handlers/class-epicformbuilder-handlers-rest-api-form-submission-create.php */
-			do_action( 'epicforms_pending_values_released', $items, (string) $submission_uid );
-		}
-
-		return count( $rows );
+		return count( Epicformbuilder_Services_Pending_Values::purge_expired() );
 	}
 
 	/**
 	 * Removes spam entries past their retention period, one batch per pass.
 	 *
-	 * Runs on the same hourly event as purge(), after it.
+	 * Runs on the same hourly event as purge(), after it. Purges as each owner
+	 * that has spam (see Epicformbuilder_Services_Spam_Folder::purge_owners()).
 	 *
 	 * @since 1.2.0
 	 *
@@ -99,6 +78,6 @@ class Epicformbuilder_Cron {
 	public static function purge_spam(): int {
 		require_once __DIR__ . '/services/class-epicformbuilder-services-spam-folder.php';
 
-		return Epicformbuilder_Services_Spam_Folder::purge();
+		return Epicformbuilder_Services_Spam_Folder::purge_owners();
 	}
 }

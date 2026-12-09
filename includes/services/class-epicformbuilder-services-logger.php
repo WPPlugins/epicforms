@@ -14,18 +14,14 @@ class Epicformbuilder_Services_Logger {
 	public const LEVEL_ERROR = 'error';
 
 	/**
-	 * Path to the log file (including file name).
+	 * Log folders already resolved (and created) this request, by owner.
 	 *
-	 * @var string The path to the log file.
-	 */
-	private static $log_file;
-
-	/**
-	 * Directory where log files are stored.
+	 * The key is the owner, or '' for the install folder, which also serves
+	 * a request whose owner can't be told.
 	 *
-	 * @var string The directory path for log files.
+	 * @var array<string, string>
 	 */
-	public static $log_dir;
+	private static $directories = [];
 
 	/**
 	 * Holds the singleton instance of the logger.
@@ -50,29 +46,10 @@ class Epicformbuilder_Services_Logger {
 	private function __clone() {}
 
 	/**
-	 * Initializes the logger by setting up the log file path.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return void
-	 */
-	private static function init(): void {
-		if ( null === self::$instance ) {
-			self::$instance = new self();
-		}
-
-		$time       = wp_date( 'Y-m-d' );
-		$upload_dir = wp_upload_dir();
-		$log_dir    = $upload_dir['basedir'] . '/epicforms/logs/';
-		if ( ! file_exists( $log_dir ) ) {
-			wp_mkdir_p( $log_dir );
-		}
-		self::$log_dir  = $log_dir;
-		self::$log_file = $log_dir . "/{$time}.log";
-	}
-
-	/**
 	 * Retrieves the singleton instance of the logger.
+	 *
+	 * Touches no folder: where a message goes depends on the owner at the time
+	 * it is logged, so the folder is resolved on first use, in directory().
 	 *
 	 * @since 1.0.0
 	 *
@@ -80,27 +57,96 @@ class Epicformbuilder_Services_Logger {
 	 */
 	public static function get_instance(): Epicformbuilder_Services_Logger {
 		if ( null === self::$instance ) {
-			self::init();
+			self::$instance = new self();
 		}
 
 		return self::$instance;
 	}
 
 	/**
-	 * Forgets the resolved log directory and file.
+	 * The folder the current owner's log files are kept in, with a trailing
+	 * slash. It is created on first use.
 	 *
-	 * Both are static and point inside the uploads directory of whichever site
-	 * was current when the logger first ran, so on multisite they have to be
-	 * dropped whenever the current site changes.
+	 * An owner other than '' has a folder of its own; the owner '' has
+	 * wp-content/uploads/epicforms/logs/, as always. When the owner can't be
+	 * told (or inside across_owners()) the install folder is used, so a
+	 * message is never lost and never lands in some owner's files.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @return string Absolute path.
+	 */
+	public static function directory(): string {
+		try {
+			$owner = Epicformbuilder_Owner::current();
+			$base  = Epicformbuilder_Services_Uploads::base_dir();
+		} catch ( Epicformbuilder_Owner_Unknown $e ) {
+			$owner = '';
+			$base  = Epicformbuilder_Services_Uploads::install_dir();
+		}
+
+		if ( isset( self::$directories[ $owner ] ) ) {
+			return self::$directories[ $owner ];
+		}
+
+		$dir = $base . 'logs/';
+
+		if ( ! file_exists( $dir ) ) {
+			// An owner's folder starts out with the same protection files as the install folder.
+			if ( '' !== $owner ) {
+				Epicformbuilder_Services_Uploads::ensure_protected();
+			}
+			wp_mkdir_p( $dir );
+		}
+
+		self::$directories[ $owner ] = $dir;
+
+		return $dir;
+	}
+
+	/**
+	 * Whether logging is switched on for whoever is logging.
+	 *
+	 * With a current owner that is the owner's own setting. With none (the
+	 * owner can't be told, or inside across_owners(), where maintenance jobs
+	 * run) it is the setting of the site itself, owner '', which is also where
+	 * directory() writes: the install folder. On an ordinary site that is the
+	 * setting it always was.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @return bool
+	 */
+	private static function enabled(): bool {
+		$read = static function () {
+			return (bool) Epicformbuilder_Services_Settings::get_instance()->get(
+				Epicformbuilder_Services_Settings::SETTING_ENABLE_LOGGING,
+				false
+			);
+		};
+
+		if ( Epicformbuilder_Owner::known() ) {
+			return $read();
+		}
+
+		return (bool) Epicformbuilder_Owner::run_as( '', $read );
+	}
+
+	/**
+	 * Forgets the resolved log folders.
+	 *
+	 * They are static and point inside the uploads directory of whichever
+	 * site was current when they were resolved, so on multisite they have to
+	 * be dropped whenever the current site changes. Epicformbuilder_Owner::reset()
+	 * calls this too.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
 	public static function reset(): void {
-		self::$instance = null;
-		self::$log_dir  = null;
-		self::$log_file = null;
+		self::$instance    = null;
+		self::$directories = [];
 	}
 
 	/**
@@ -114,30 +160,28 @@ class Epicformbuilder_Services_Logger {
 	 * @return void
 	 */
 	public static function log( string $message, string $level = self::LEVEL_INFO ): void {
-		$is_logging_enabled = Epicformbuilder_Services_Settings::get_instance()->get(
-			Epicformbuilder_Services_Settings::SETTING_ENABLE_LOGGING,
-			false
-		);
+		try {
+			if ( ! self::enabled() ) {
+				return;
+			}
 
-		if ( ! $is_logging_enabled ) {
+			$time  = wp_date( 'Y-m-d H:i:s P' );
+			$entry = sprintf(
+				"[ %s ] [ %s ] [ %s ]: %s\n",
+				$time,
+				strtoupper( $level ),
+				'WP:' . get_bloginfo( 'version' ) . ' PHP:' . phpversion() . ' EFB:' . EPICFORMS_VERSION,
+				$message
+			);
+
+			// The folder is resolved on first use, per owner: it is dropped
+			// whenever the current site changes, and nothing else re-creates
+			// it. Doing this after the check above also keeps a disabled
+			// logger off the filesystem entirely.
+			error_log( $entry, 3, self::directory() . '/' . wp_date( 'Y-m-d' ) . '.log' );
+		} catch ( Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Logging must never be the thing that fails.
 			return;
 		}
-
-		// Resolve the log file lazily: it is dropped whenever the current site
-		// changes, and nothing else re-creates it. Doing this after the check
-		// above also keeps a disabled logger off the filesystem entirely.
-		self::get_instance();
-
-		$time  = wp_date( 'Y-m-d H:i:s P' );
-		$entry = sprintf(
-			"[ %s ] [ %s ] [ %s ]: %s\n",
-			$time,
-			strtoupper( $level ),
-			'WP:' . get_bloginfo( 'version' ) . ' PHP:' . phpversion() . ' EFB:' . EPICFORMS_VERSION,
-			$message
-		);
-
-		error_log( $entry, 3, self::$log_file );
 	}
 
 	/**

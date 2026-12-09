@@ -49,9 +49,15 @@ class Epicformbuilder_Privacy_Exporter {
 	 * @param string $email Data subject's address.
 	 * @param int    $page  1-based page number.
 	 *
-	 * @return array [ 'data' => array, 'done' => bool ]
+	 * @since 1.6.0 WP_Error when the owner is unknown.
+	 *
+	 * @return array|WP_Error [ 'data' => array, 'done' => bool ]
 	 */
-	public static function export( string $email, int $page = 1 ): array {
+	public static function export( string $email, int $page = 1 ) {
+		if ( ! Epicformbuilder_Owner::known() ) {
+			return Epicformbuilder_Privacy::owner_unknown();
+		}
+
 		$page   = max( 1, $page );
 		$offset = ( $page - 1 ) * self::PAGE_SIZE;
 

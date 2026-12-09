@@ -29,8 +29,18 @@ class Epicformbuilder_Handlers_REST_API_Form_Draft_Publish implements Epicformbu
 			$form_repository       = new Epicformbuilder_Repositories_Forms( $form_factory );
 			$form_draft_repository = new Epicformbuilder_Repositories_Form_Drafts( $form_factory );
 
-			$form  = $form_repository->get( $uid );
+			// The caller's own draft, or nothing is published: a forms row is
+			// only ever written for a uid whose draft the owner holds.
 			$draft = $form_draft_repository->get( $uid );
+			if ( $draft instanceof Epicformbuilder_Models_No_Form ) {
+				return new WP_Error(
+					'epicforms_rest_api_failure',
+					'Form not found',
+					[ 'status' => 404 ]
+				);
+			}
+
+			$form = $form_repository->get( $uid );
 
 			$today          = ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d H:i:s' );
 			$published_form = $form_factory->form(
