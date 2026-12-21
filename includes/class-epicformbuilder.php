@@ -41,6 +41,11 @@ require_once __DIR__ . '/actions/class-epicformbuilder-actions-send-alerts.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-settings.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-spam-check-keys.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-logger.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-log-retention.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-log-reader.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-log-problems.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-http.php';
+require_once __DIR__ . '/services/class-epicformbuilder-services-log-masker.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-uploads.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-addons.php';
 require_once __DIR__ . '/services/class-epicformbuilder-services-captcha.php';
@@ -172,6 +177,18 @@ class Epicformbuilder {
 			'log_wp_error',
 			10,
 			4
+		);
+
+		// A stored option or transient may be a secret the masker keeps.
+		Epicformbuilder_Services_Log_Masker::hooks();
+
+		// Lets add-ons (Pro) write a problem to the log (since 1.7.0).
+		$this->loader->add_action(
+			'epicforms_log_problem',
+			Epicformbuilder_Services_Logger::get_instance(),
+			'log_problem',
+			10,
+			3
 		);
 
 		$privacy = new Epicformbuilder_Privacy();

@@ -334,9 +334,10 @@ class Epicformbuilder_Services_Files {
 			$locator = $meta['locator'];
 
 			if ( null === $backend || true !== self::safe_call( static fn() => $backend->delete( $locator ), false ) ) {
-				Epicformbuilder_Services_Logger::log(
+				Epicformbuilder_Services_Logger::error(
+					'epicforms_file_storage_failed',
 					sprintf( 'An uploaded file of a removed or abandoned upload could not be deleted (storage: %s).', $meta['storage'] ),
-					Epicformbuilder_Services_Logger::LEVEL_ERROR
+					[ 'storage' => $meta['storage'] ]
 				);
 			}
 		}
@@ -372,9 +373,10 @@ class Epicformbuilder_Services_Files {
 		try {
 			return $call();
 		} catch ( Throwable $e ) {
-			Epicformbuilder_Services_Logger::log(
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_file_storage_failed',
 				sprintf( 'A file storage backend failed: %s', get_class( $e ) ),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
+				[ 'exception' => get_class( $e ) ]
 			);
 
 			return $fallback;

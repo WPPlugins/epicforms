@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from 'react'
+import { __, _n, sprintf } from '@wordpress/i18n'
 
 import { AddonEntryFolder, addonEntryFolders, addonFolderCount } from '../../../../../components/AddonSlots'
+import { Tabs, Button, Empty } from '../../../../../components/Kit'
 import Section from '../Section'
 import Preloader from '../../../../../components/preloaders/Pulse2'
 import usePopup from '../../../../../hooks/Popup'
 import { deleteAllSpam, fetchSpam, fetchSpamCount, notSpam } from '../../../../../services/api'
 import {
-  SPAM_RETENTION_NOTE,
   confirmDeleteSpam,
   countGrouped,
   mergeGrouped,
+  spamRetentionNote,
   updateEntry,
   withoutEntry,
 } from './spam'
+import { formatNumber } from '../../../../../services/locale'
+import './list.scss'
 
 export const INBOX = 'inbox'
 export const SPAM = 'spam'
@@ -28,47 +32,20 @@ export function folderFromHash ( hash = window.location.hash, addonIds = [] ) {
   return SPAM === wanted || addonIds.includes( wanted ) ? wanted : INBOX
 }
 
-const tabStyle = active => ( {
-  background: active ? '#1e293b' : 'transparent',
-  color: active ? '#fff' : '#334155',
-  border: '1px solid ' + ( active ? '#1e293b' : '#cbd5e1' ),
-  borderRadius: 6,
-  padding: '6px 14px',
-  fontSize: 14,
-  cursor: 'pointer',
-} )
-
-export const smallButton = {
-  background: '#fff',
-  color: '#334155',
-  border: '1px solid #cbd5e1',
-  borderRadius: 6,
-  padding: '4px 12px',
-  fontSize: 13,
-  cursor: 'pointer',
-}
-
-const noticeStyle = {
-  background: '#f1f5f9',
-  border: '1px solid #e2e8f0',
-  borderRadius: 6,
-  padding: '8px 12px',
-  margin: '8px 0',
-  fontSize: 14,
-  color: '#334155',
-}
-
 const emptyPage = { preloader: true, submissions: {}, start: 0, more: false }
 
 /**
- * A responses list with an Inbox / Spam (N) switch: one form's (`form`), or
- * every form's (no `form`).
+ * A responses list under Inbox, add-on folders and Spam tabs: one form's
+ * (`form`), or every form's (no `form`).
  *
- * @param form        Form uid, or null for every form.
- * @param fetchInbox  ( start, limit ) => Promise of a day-grouped inbox page.
- * @param emptyInbox  What to show when the inbox is empty.
+ * @param form         Form uid, or null for every form.
+ * @param fetchInbox   ( start, limit ) => Promise of a day-grouped inbox page.
+ * @param emptyInbox   What to show when the inbox is empty.
+ * @param showFormName Whether rows name their form (the all-forms list does).
+ * @param unread       The Inbox tab's count, or null for none.
+ * @param open         `{ folder, at }`: switches to that folder whenever it changes (a link elsewhere on the page).
  */
-export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbox } ) {
+export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbox, showFormName = null === form, unread = null, open = null } ) {
   const { openPopup } = usePopup()
 
   const [ folder, setFolder ] = useState( INBOX )
@@ -77,8 +54,9 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
   const [ notice, setNotice ] = useState( '' )
   const [ addonCounts, setAddonCounts ] = useState( {} )
 
-  /* Add-ons' folders belong to one form's entries; the all-forms list has none. */
-  const addonFolders = form ? addonEntryFolders() : []
+  /* One form's list has every add-on folder; the all-forms list only those
+     that declare `allForms`. */
+  const addonFolders = addonEntryFolders( form ? 'form' : 'all' )
   const addonFolder = addonFolders.find( f => f.id === folder )
 
   const fetchPage = ( which, start, limit ) => SPAM === which
@@ -122,13 +100,18 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
     refreshAddonCounts()
   }, [ form ] )
 
-  const switchTo = which => e => {
-    e.preventDefault()
+  const switchTo = which => {
     if ( which === folder ) return
     setFolder( which )
     setNotice( '' )
     if ( ! addonFolders.some( f => f.id === which ) ) load( which )
   }
+
+  useEffect( () => {
+    if ( open && ( SPAM === open.folder || INBOX === open.folder || addonFolders.some( f => f.id === open.folder ) ) ) {
+      switchTo( open.folder )
+    }
+  }, [ open ] )
 
   const loadMore = () => {
     const page = pages[ folder ]
@@ -156,10 +139,10 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
       .then( body => {
         dropFromSpam( uid )
         setNotice( body?.message || ( body?.notified
-          ? 'Moved to the inbox. Its notifications and integrations have run now.'
-          : 'Moved to the inbox.' ) )
+          ? __( 'Moved to the inbox. Its notifications and integrations have run now.', 'epicforms' )
+          : __( 'Moved to the inbox.', 'epicforms' ) ) )
       } )
-      .catch( error => setNotice( error?.message || 'The entry could not be moved to the inbox.' ) )
+      .catch( error => setNotice( error?.message || __( 'The entry could not be moved to the inbox.', 'epicforms' ) ) )
   }
 
   const handleDelete = uid => e => {
@@ -167,7 +150,7 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
     confirmDeleteSpam(
       openPopup,
       uid,
-      () => { dropFromSpam( uid ); setNotice( 'The spam entry was deleted.' ) },
+      () => { dropFromSpam( uid ); setNotice( __( 'The spam entry was deleted.', 'epicforms' ) ) },
       () => setPages( p => ( { ...p, [ SPAM ]: { ...p[ SPAM ], submissions: updateEntry( p[ SPAM ].submissions, uid, { spam: { ...( findEntry( p[ SPAM ].submissions, uid )?.spam || {} ), filesKept: true } } ) } } ) ),
     )
   }
@@ -176,14 +159,25 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
     e.preventDefault()
     openPopup( {
       type: 'confirm',
-      title: 'Delete all spam',
-      description: `Delete ${ 1 === spamCount ? 'the spam entry' : `all ${ spamCount } spam entries` } and their uploaded files for good? This can't be undone.`,
-      confirmLabel: 'Yes, delete all',
+      title: __( 'Delete all spam', 'epicforms' ),
+      description: 1 === spamCount
+        ? __( 'Delete the spam entry and its uploaded files for good? This can\'t be undone.', 'epicforms' )
+        : sprintf(
+          // Both forms carry the number: in some languages the first form also covers 21, 31 and so on.
+          /* translators: %s: number of spam entries */
+          _n( 'Delete %s spam entry and its uploaded files for good? This can\'t be undone.', 'Delete all %s spam entries and their uploaded files for good? This can\'t be undone.', spamCount, 'epicforms' ),
+          formatNumber( spamCount )
+        ),
+      confirmLabel: __( 'Yes, delete all', 'epicforms' ),
       onConfirm: async () => {
         const { removed, kept } = await deleteAllSpam( form )
         setNotice(
-          `Deleted ${ removed } spam ${ 1 === removed ? 'entry' : 'entries' }.`
-          + ( kept ? ` ${ kept } ${ 1 === kept ? 'was' : 'were' } kept because ${ 1 === kept ? 'its' : 'their' } uploaded files couldn't be removed.` : '' )
+          /* translators: %s: number of spam entries deleted */
+          sprintf( _n( 'Deleted %s spam entry.', 'Deleted %s spam entries.', removed, 'epicforms' ), formatNumber( removed ) )
+          + ( kept
+            /* translators: %s: number of spam entries kept */
+            ? ' ' + sprintf( _n( '%s was kept because its uploaded files couldn\'t be removed.', '%s were kept because their uploaded files couldn\'t be removed.', kept, 'epicforms' ), formatNumber( kept ) )
+            : '' )
         )
         load( SPAM )
         refreshCount()
@@ -193,67 +187,57 @@ export default function SubmissionsFolder ( { form = null, fetchInbox, emptyInbo
 
   const spamActions = submission => (
     <>
-      <button type="button" style={ smallButton } onClick={ handleNotSpam( submission.uid ) }>Not spam</button>
-      <button type="button" style={ smallButton } onClick={ handleDelete( submission.uid ) }>Delete</button>
+      <Button size="sm" onClick={ handleNotSpam( submission.uid ) }>{ __( 'Not spam', 'epicforms' ) }</Button>
+      <Button size="sm" variant="danger" onClick={ handleDelete( submission.uid ) }>{ __( 'Delete', 'epicforms' ) }</Button>
     </>
   )
 
   const page = pages[ folder ] || emptyPage
   const days = Object.keys( page.submissions )
 
-  return (
-    <section className="ac-container">
-      <div className="submissions-folder__switch" role="tablist" aria-label="Folder" style={ { display: 'flex', gap: 8, alignItems: 'center', margin: '8px 0 12px', flexWrap: 'wrap' } }>
-        <button type="button" role="tab" aria-selected={ INBOX === folder } style={ tabStyle( INBOX === folder ) } onClick={ switchTo( INBOX ) }>
-          Inbox
-        </button>
-        <button type="button" role="tab" aria-selected={ SPAM === folder } style={ tabStyle( SPAM === folder ) } onClick={ switchTo( SPAM ) }>
-          Spam ({ spamCount })
-        </button>
-        { addonFolders.map( f => (
-          <button key={ f.id } type="button" role="tab" aria-selected={ f.id === folder } style={ tabStyle( f.id === folder ) } onClick={ switchTo( f.id ) }>
-            { f.label }{ f.id in addonCounts ? ` (${ addonCounts[ f.id ] })` : '' }
-          </button>
-        ) ) }
-        { SPAM === folder &&
-          <>
-            <span style={ { fontSize: 13, color: '#64748b', marginLeft: 8 } }>{ SPAM_RETENTION_NOTE }</span>
-            <button type="button" style={ { ...smallButton, marginLeft: 'auto' } } onClick={ handleDeleteAll } disabled={ 0 === spamCount }>
-              Delete all spam
-            </button>
-          </> }
-      </div>
+  const tabs = [
+    { id: INBOX, label: __( 'Inbox', 'epicforms' ), count: unread, tone: 'grey' },
+    ...addonFolders.map( f => ( { id: f.id, label: f.label, count: addonCounts[ f.id ] ?? null, tone: 'grey' } ) ),
+    { id: SPAM, label: __( 'Spam', 'epicforms' ), count: spamCount, tone: 'red' },
+  ]
 
-      { notice && <div role="status" style={ noticeStyle }>{ notice }</div> }
+  const spamExtra = SPAM === folder
+    ? <>
+        <span>{ spamRetentionNote() }</span>
+        <Button size="sm" variant="danger" onClick={ handleDeleteAll } disabled={ 0 === spamCount }>
+          { __( 'Delete all spam', 'epicforms' ) }
+        </Button>
+      </>
+    : null
+
+  return (
+    <section className="ef-panel ef-entries">
+      <Tabs tabs={ tabs } active={ folder } onChange={ switchTo } extra={ spamExtra } />
+
+      { notice && <div role="status" className="ef-notice">{ notice }</div> }
 
       { addonFolder
         ? <AddonEntryFolder folder={ addonFolder } formId={ form } refreshCount={ () => { refreshAddonCount( addonFolder ) } } />
         : <>
-          <div className="tabs">
+          <div className="ef-entries__list">
             {
               page.preloader
                 ? <Preloader/>
                 : 0 < days.length
-                  ? days.map( ( date, index ) => (
-                      <Section key={ `${ folder }${ index }` } index={ index } title={ date } actions={ SPAM === folder ? spamActions : undefined }>
+                  ? days.map( date => (
+                      <Section key={ `${ folder }-${ date }` } title={ date } showFormName={ showFormName } actions={ SPAM === folder ? spamActions : undefined }>
                         { page.submissions[ date ] }
                       </Section>
                     ) )
                   : SPAM === folder
-                    ? <div style={ { textAlign: 'center', padding: '3rem 1rem', color: '#64748b' } }>
-                        <p style={ { fontSize: 16, margin: 0 } }>No spam. Suspected spam is kept here for you to check, never thrown away.</p>
-                      </div>
+                    ? <Empty>{ __( 'No spam. Suspected spam is kept here for you to check, never thrown away.', 'epicforms' ) }</Empty>
                     : emptyInbox
             }
           </div>
           {
-            ! page.preloader && 0 < days.length &&
-            <div className="load-more">
-              {
-                page.more
-                  ? <button onClick={ loadMore }>Load More</button>
-                  : <span>The End</span>
-              }
+            ! page.preloader && 0 < days.length && page.more &&
+            <div className="ef-entries__more">
+              <Button onClick={ loadMore }>{ __( 'Load more', 'epicforms' ) }</Button>
             </div>
           }
       </> }

@@ -7,6 +7,7 @@ import { updateLayoutHeight } from '@epicformbuilder/admin/data';
 import useStep from '@epicformbuilder/admin/hooks/Step'
 import { getFormSelector } from '@epicformbuilder/admin/data';
 import { AddonFieldBadges } from '../../../../components/AddonSlots'
+import { rowsFor } from './rows'
 
 export default function Item( { id, component, children, className } ) {
 
@@ -24,18 +25,16 @@ export default function Item( { id, component, children, className } ) {
       {}
   )
 
-  function handleComponentHeightChange ( id, height ) {
+  /* The field's content, in grid rows, is its minimum height (the store keeps a
+     field at its minimum hugging its content: data/form/reducer.js). */
+  useEffect( () => {
+    const rows = rowsFor( height )
     const layout = layoutMap[ id ]
-    /* 4 is for margin values on an Item for react-grid-layout */
-    const points = Math.ceil( height / 5 ) + 4
-    if ( layout.minH !== points ) {
-      dispatch( updateLayoutHeight( id, points ) )
-    }
-  }
 
-  useEffect(() => {
-    handleComponentHeightChange( id, height - 18 )
-  }, [height]);
+    if ( null !== rows && layout && layout.minH !== rows ) {
+      dispatch( updateLayoutHeight( id, rows ) )
+    }
+  }, [ height ] )
 
   return (
     <div

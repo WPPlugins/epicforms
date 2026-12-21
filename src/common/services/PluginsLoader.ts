@@ -1,4 +1,4 @@
-import type { AdminPage, AdminParts, EditorPart, FileStoragePart, PublicPart, RegisteredAddon } from '../types/addon'
+import type { AdminPage, AdminParts, EditorPart, FormTemplateTile, FileStoragePart, PublicPart, RegisteredAddon } from '../types/addon'
 
 interface AddonModule {
   register( cb: ( addon: RegisteredAddon ) => void ): void
@@ -88,6 +88,11 @@ export class PluginsLoader {
       if ( storage.id === id ) return storage
     }
     return null
+  }
+
+  /** Tiles add-ons add to the Templates screen, in registration order. Core 1.7.0+. */
+  formTemplates(): FormTemplateTile[] {
+    return this.admin.flatMap( part => part.formTemplates ?? [] )
   }
 
   adminPages(): AdminPage[] {

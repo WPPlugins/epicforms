@@ -104,12 +104,19 @@ class Epicformbuilder_Handlers_REST_API_Captcha_Verify implements Epicformbuilde
 			return new WP_REST_Response( [ 'recorded' => true ] );
 		} catch ( Throwable $e ) {
 			// Nothing recorded: the verdict sees no record, as for a blocked script.
-			Epicformbuilder_Services_Logger::log(
-				sprintf( 'Captcha verification failed for submission %1$s: %2$s', $token->uid, $e->getMessage() ),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_captcha_verify_failed',
+				$e->getMessage(),
+				[
+					'submission' => $token->uid,
+					'form'       => $token->form_uid,
+					'exception'  => get_class( $e ),
+					'file'       => $e->getFile(),
+					'line'       => $e->getLine(),
+				]
 			);
 
-			return new WP_Error( 'epicforms_rest_api_failure', __( 'The spam protection check could not be recorded.', 'epicforms' ), [ 'status' => 500 ] );
+			return Epicformbuilder_Services_Logger::quiet_error( 'epicforms_rest_api_failure', __( 'The spam protection check could not be recorded.', 'epicforms' ), [ 'status' => 500 ] );
 		}
 	}
 

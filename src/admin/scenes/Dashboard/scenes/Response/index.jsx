@@ -5,9 +5,10 @@ import { fetchSubmission } from '../../../../services/api'
 import Header from './components/Header'
 import Body from './components/Body'
 import ActionLog from './components/ActionLog'
-import Breadcrumbs from './components/Breadcrumbs'
 import Preloader from '../../../../components/preloaders/Pulse2'
 import useBackLocation from '@epicformbuilder/admin/hooks/BackLocation'
+import { Panel, PanelHead } from '../../../../components/Kit'
+import './response.scss'
 
 export default function Response () {
 
@@ -64,20 +65,14 @@ export default function Response () {
   return data.preloader
     ? <Preloader/>
     : (
-      <>
+      <div className="epicforms-kit admin-page ef-entry response">
         {data.redirect ? <Navigate to={ from }/> : null}
-        <Breadcrumbs
-          uid={ uid }
-          name={ data.form.title }
-          spam={ data.spam }
-        />
-        <div className="wrapper-content">
-          <section className="response">
-            <Header response={ data } onSpamChange={ handleSpamChange }/>
-            <Body blurred={ data.blurred } fields={ data.fields } response={data}/>
-            <ActionLog uid={ uid } log={ data.actionLog } onChange={ handleActionLogChange }/>
-          </section>
-        </div>
-      </>
+        <Header response={ data } onSpamChange={ handleSpamChange }/>
+        <Panel>
+          <PanelHead title="Answers"/>
+          <Body blurred={ data.blurred } fields={ data.fields } response={data}/>
+        </Panel>
+        <ActionLog uid={ uid } log={ data.actionLog } onChange={ handleActionLogChange }/>
+      </div>
     )
 }

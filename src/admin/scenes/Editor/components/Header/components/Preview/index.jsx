@@ -24,9 +24,15 @@ export default function Preview( { uid } ) {
 
   const neverPublished = ! form.published
 
+  // Since 1.7.0 a site can switch Preview off (filter `epicforms_preview_url` returning '').
+  const base = window.__EPICFORMBUILDER__?.__USER__?.preview_url
+
+  if ( 'string' !== typeof base || '' === base ) {
+    return null
+  }
+
   function handlePreview( e ) {
     // Redirect to preview page.
-    const base = window.__EPICFORMBUILDER__.__USER__.preview_url
     window.open( `${ base }&id=${ encodeURIComponent( uid ) }`, '_blank', 'noopener' )
   }
 

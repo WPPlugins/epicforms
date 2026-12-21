@@ -14,6 +14,7 @@ import {
   UPDATE_COMPONENT_PROPERTIES,
   UPDATE_ALL_COMPONENTS_PROPERTY,
   UPDATE_LAYOUT_HEIGHT,
+  SETTLE_FORM_LAYOUT,
   UPDATE_FORM_TITLE,
   UPDATE_FORM_DESCRIPTION,
   UPDATE_FORM_TRACKING,
@@ -149,6 +150,7 @@ export const reducer = (state = initialState, action) =>
           })
 
         case SAVE_FORM_LAYOUT:
+        case SETTLE_FORM_LAYOUT:
           return Object.assign({}, state, {
             steps: state.steps.map((step, index) => {
               return index === action.step
@@ -208,12 +210,21 @@ export const reducer = (state = initialState, action) =>
           return Object.assign({}, state, {
             steps: state.steps.map(step => {
               return Object.assign({}, step, {
+                /*
+                 * The field's content, in rows, is its minimum: it can never be
+                 * resized smaller than what it shows. A field at its minimum
+                 * ("hugging", or saved without one) follows its content both ways;
+                 * one the owner dragged taller keeps that height until its content
+                 * outgrows it. The live form reads it the same way: h === minH is
+                 * the natural height, a taller h a set minimum height.
+                 */
                 layout: step.layout.map(layout => {
-                  const points = action.height
-                  const h = layout.h < points ? points : layout.h
-                  return layout.i === action.id
-                    ? { ...layout, h }
-                    : layout
+                  if (layout.i !== action.id) {
+                    return layout
+                  }
+                  const rows = action.height
+                  const hugging = undefined === layout.minH || layout.h <= layout.minH
+                  return { ...layout, minH: rows, h: hugging ? rows : Math.max(layout.h, rows) }
                 })
               })
             })

@@ -1,60 +1,76 @@
-import React from 'react'
-import { NavLink, useResolvedPath } from 'react-router'
+import React, { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { __, sprintf } from '@wordpress/i18n'
 
-import ExportSVG from '../../../../../../images/export.svg?react'
-/*import QrSVG from '../../../../../../images/qr.svg?react'*/
-import ResponsesSVG from '../../../../../../images/responses.svg?react'
-import StatisticsSVG from '../../../../../../images/statistics.svg?react'
-import useBackLocation from '@epicformbuilder/admin/hooks/BackLocation'
+import usePopup from '../../../../../../hooks/Popup'
+import { formatMoment } from '../../../../../../services/locale'
+import { Button } from '../../../../../../components/Kit'
 
-export default function Header({ uid, title, description }) {
-  const { from } = useBackLocation()
-  const { pathname } = useResolvedPath( '' )
+/* A link without its scheme, as people say it: "example.com/contact-form". */
+const bare = link => String( link ).replace( /^https?:\/\//, '' )
+
+/**
+ * The form page's header: the way back, the form's name, what we know about
+ * where it is, and its actions as labelled buttons.
+ *
+ * @since 1.7.0 Replaces the grey bar and white box that repeated the title.
+ */
+export default function Header ( { form, from } ) {
+  const navigate = useNavigate()
+  const { openPopup } = usePopup()
+  const [ copied, setCopied ] = useState( false )
+  const timer = useRef( null )
+
+  useEffect( () => () => clearTimeout( timer.current ), [] )
+
+  const published = !! form.publishedUTC
+  const date = published
+    ? formatMoment( new Date( form.publishedUTC * 1000 ), { day: 'numeric', month: 'short', year: 'numeric' } )
+    : ''
+
+  const copyLink = () => {
+    if ( ! navigator.clipboard ) {
+      return
+    }
+    navigator.clipboard.writeText( form.pageLink ).then( () => {
+      setCopied( true )
+      clearTimeout( timer.current )
+      timer.current = setTimeout( () => setCopied( false ), 2000 )
+    } ).catch( () => {} )
+  }
 
   return (
-    <div className="block block_no-b-p">
-      <div className="title-page__section">
-        <div className="title-page__item">
-          <div className="top-title">
-            { title }
-          </div>
-          <div className="top-title__subtitle">
-            { description }
+    <>
+      <Link className="ef-back" to={ from }>{ '← ' + __( 'Back', 'epicforms' ) }</Link>
+      <div className="ef-form-head">
+        <div className="ef-form-head__text">
+          <h2>{ form.title || __( 'Untitled form', 'epicforms' ) }</h2>
+          <div className="ef-form-head__line">
+            { published ? sprintf( __( 'Published %s', 'epicforms' ), date ) : __( 'Not published yet', 'epicforms' ) }
+            { form.pageLink && (
+              <>
+                { ' · ' + __( 'Own page:', 'epicforms' ) + ' ' }
+                <a href={ form.pageLink } target="_blank" rel="noopener noreferrer">{ bare( form.pageLink ) }</a>
+              </>
+            ) }
           </div>
         </div>
-        {/*<div className="title-page__item">
-          <a
-            href="#qr"
-            className="btn btn__block-link btn__block-link_qr"
-            onClick={ e => window.alert('QR Code is not yet implemented') }
-          >
-            <QrSVG/>
-          </a>
-        </div>*/}
+        <div className="ef-push">
+          <Button variant="primary" onClick={ () => navigate( `/editor/${ form.uid }/fields` ) }>{ __( 'Edit form', 'epicforms' ) }</Button>
+          <Button onClick={ () => openPopup( { type: 'embed-form', uid: form.uid, published } ) }>{ __( 'Embed', 'epicforms' ) }</Button>
+          { form.pageLink && <Button onClick={ copyLink }>{ copied ? __( 'Copied', 'epicforms' ) : __( 'Copy link', 'epicforms' ) }</Button> }
+          <Button onClick={ () => openPopup( {
+            type: 'copy-form',
+            uid: form.uid,
+            title: form.title,
+            description: form.description,
+            onSuccess: copy => copy?.uid && navigate( `/form/${ copy.uid }/responses?from=${ encodeURIComponent( from ) }` ),
+          } ) }>{ __( 'Duplicate', 'epicforms' ) }</Button>
+          <Button variant="danger" onClick={ () => openPopup( { type: 'delete-form', uid: form.uid, onSuccess: () => navigate( from ) } ) }>
+            { __( 'Delete', 'epicforms' ) }
+          </Button>
+        </div>
       </div>
-
-      <div className="menu-small">
-        <ul className="menu-small__list">
-          <li className="menu-small__item">
-            <NavLink to={`${ pathname }/responses?from=${from}`} className={ ({ isActive }) => 'menu-small__link' + (isActive ? ' active' : '') }>
-              <ResponsesSVG/>
-              <span>Submissions</span>
-            </NavLink>
-          </li>
-          <li className="menu-small__item">
-            <NavLink to={`${ pathname }/statistics?from=${from}`} className={ ({ isActive }) => 'menu-small__link' + (isActive ? ' active' : '') }>
-              <StatisticsSVG/>
-              <span>Statistics</span>
-            </NavLink>
-          </li>
-          <li className="menu-small__item">
-            <NavLink to={`${ pathname }/export?from=${from}`} className={ ({ isActive }) => 'menu-small__link' + (isActive ? ' active' : '') }>
-              <ExportSVG/>
-              <span>Export</span>
-            </NavLink>
-          </li>
-        </ul>
-      </div>
-    </div>
+    </>
   )
 }

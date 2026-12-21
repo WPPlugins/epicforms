@@ -100,6 +100,13 @@ class Epicformbuilder_Services_Captcha {
 	private const UNCHECKED_QUOTA = '_quota';
 
 	/**
+	 * Added to the service in an inbox entry's "couldn't be checked" note
+	 * when the visitor's page was opened before the keys changed: the
+	 * service was never asked, so "couldn't be reached" would be wrong.
+	 */
+	private const UNCHECKED_SETTINGS = '_settings';
+
+	/**
 	 * Longest site key accepted from the browser.
 	 *
 	 * @var int
@@ -270,18 +277,35 @@ class Epicformbuilder_Services_Captcha {
 	 * An inbox entry's "couldn't be checked" note, as the admin shows it.
 	 *
 	 * @param string $stored The note: the service, plus `_quota` when Google's
-	 *                       free quota was the reason.
+	 *                       free quota was the reason, or `_settings` when the
+	 *                       page was opened before the keys changed.
 	 *
-	 * @return array{provider: string, name: string, reason: string}
+	 * @return array{provider: string, name: string, reason: string} `reason`
+	 *         is 'quota', 'settings_changed', or '' (the service couldn't be
+	 *         reached or reported a problem with the keys).
 	 */
 	public static function unchecked_note( string $stored ): array {
-		$quota    = strlen( $stored ) > strlen( self::UNCHECKED_QUOTA ) && substr( $stored, -strlen( self::UNCHECKED_QUOTA ) ) === self::UNCHECKED_QUOTA;
-		$provider = $quota ? substr( $stored, 0, -strlen( self::UNCHECKED_QUOTA ) ) : $stored;
+		$reasons = [
+			self::UNCHECKED_QUOTA    => 'quota',
+			self::UNCHECKED_SETTINGS => 'settings_changed',
+		];
+
+		foreach ( $reasons as $suffix => $reason ) {
+			if ( strlen( $stored ) > strlen( $suffix ) && substr( $stored, -strlen( $suffix ) ) === $suffix ) {
+				$provider = substr( $stored, 0, -strlen( $suffix ) );
+
+				return [
+					'provider' => $provider,
+					'name'     => self::name( $provider ),
+					'reason'   => $reason,
+				];
+			}
+		}
 
 		return [
-			'provider' => $provider,
-			'name'     => self::name( $provider ),
-			'reason'   => $quota ? 'quota' : '',
+			'provider' => $stored,
+			'name'     => self::name( $stored ),
+			'reason'   => '',
 		];
 	}
 
@@ -454,10 +478,12 @@ class Epicformbuilder_Services_Captcha {
 
 		return wp_safe_remote_post(
 			self::PROVIDERS[ $provider ]['url'],
-			[
-				'timeout' => self::TIMEOUT,
-				'body'    => $body,
-			]
+			Epicformbuilder_Services_Http::args(
+				[
+					'timeout' => self::TIMEOUT,
+					'body'    => $body,
+				]
+			)
 		);
 	}
 
@@ -665,19 +691,27 @@ class Epicformbuilder_Services_Captcha {
 		}
 
 		if ( self::RESULT_UNAVAILABLE === $record['result'] ) {
-			// The entry goes to the inbox, saying it couldn't be checked.
-			$submission->captcha_unchecked = self::CODE_OVER_QUOTA === $record['code'] ? $provider . self::UNCHECKED_QUOTA : $provider;
-
-			// The page was open across a change of keys: nothing to fix.
+			// The page was open across a change of keys: the entry goes to the
+			// inbox saying so, with nothing to fix.
 			if ( self::CODE_SETTINGS_CHANGED === $record['code'] ) {
+				$submission->captcha_unchecked = $provider . self::UNCHECKED_SETTINGS;
+
 				return null;
 			}
 
+			// The entry goes to the inbox, saying it couldn't be checked.
+			$submission->captcha_unchecked = self::CODE_OVER_QUOTA === $record['code'] ? $provider . self::UNCHECKED_QUOTA : $provider;
+
 			Epicformbuilder_Services_Captcha_Alert::record( $form, Epicformbuilder_Services_Captcha_Alert::OUTCOME_UNAVAILABLE, $provider, $record['code'] );
 
-			Epicformbuilder_Services_Logger::log(
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_spam_check_unavailable',
 				sprintf( '%1$s could not check submission %2$s (%3$s); it went to the inbox.', self::name( $provider ), $submission->uid, $record['code'] ),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
+				[
+					'provider'   => self::name( $provider ),
+					'submission' => $submission->uid,
+					'reason'     => $record['code'],
+				]
 			);
 
 			return null;

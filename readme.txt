@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,16 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.7.0 =
+* A simpler admin: the dashboard, forms list, form page, entries, statistics, templates, settings and submission pages share one plain layout.
+* Entries show as one-line rows under Inbox and Spam tabs, with unread and today counts on the dashboard and forms list.
+* The Logs page explains problems in plain words. Errors are always logged, debug lines sit behind a 7-day switch, secrets are masked, and log files are deleted after 30 days.
+* Exports and statistics count whole days in the site's time zone, and old exports can be deleted from a form's Export tab.
+* Add-ons can supply form templates and Templates tiles, re-run the editor's Publish checks, learn when a form is renamed, and hide the editor's Preview button.
+* Form editor: canvas fields fit their content, add-on field badges sit on the field's left border, and dropdowns in forms are as tall as the text boxes beside them.
+* Dates, day and month names show in the admin's language, and the spam folder's messages are translatable.
+* Many smaller fixes across the admin pages, logs and exports.
 
 = 1.6.0 =
 * Added: new sites start with a ready Contact Form

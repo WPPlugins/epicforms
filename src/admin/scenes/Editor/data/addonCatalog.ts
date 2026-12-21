@@ -54,7 +54,7 @@ export const addonCatalog: CatalogEntry[] = [
   // Fields — payment gateways
   { component: 'PayPal', label: 'PayPal', addon: 'epicforms-paypal', addonName: 'PayPal', url: `${ base }paypal`, category: 'fields', section: 'payment gateways', twinSize: true },
   { component: 'Stripe', label: 'Stripe', addon: 'epicforms-stripe', addonName: 'Stripe', url: `${ base }stripe`, category: 'fields', section: 'payment gateways', twinSize: true },
-  { component: 'AuthorizeNet', label: 'Authorize.Net', addon: 'epicforms-authorizenet', addonName: 'Authorize.Net', url: `${ base }authorize-net`, category: 'fields', section: 'payment gateways', twinSize: true },
+  { component: 'AuthorizeNet', label: 'Authorize.net', addon: 'epicforms-authorizenet', addonName: 'Authorize.net', url: `${ base }authorize-net`, category: 'fields', section: 'payment gateways', twinSize: true },
 
   // Actions — integrations
   { component: 'Mailchimp', label: 'Mailchimp', addon: 'epicforms-mailchimp', addonName: 'Mailchimp', url: `${ base }mailchimp`, category: 'actions', section: 'integrations' },

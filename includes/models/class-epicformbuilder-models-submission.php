@@ -117,7 +117,9 @@ class Epicformbuilder_Models_Submission implements Epicformbuilder_Model {
 	/**
 	 * For an inbox entry whose captcha couldn't be checked (the provider
 	 * couldn't be reached, or reported a key problem), that provider's slug
-	 * (`recaptcha`, `turnstile`, `hcaptcha`); otherwise null. Stored in the
+	 * (`recaptcha`, `turnstile`, `hcaptcha`), with `_quota` when Google's free
+	 * quota was used up or `_settings` when the visitor's page was opened
+	 * before the keys changed; otherwise null. Stored in the
 	 * `spam_reason` column as `unchecked_<provider>` while `spam_utc` is
 	 * null, so it needs no column of its own.
 	 *

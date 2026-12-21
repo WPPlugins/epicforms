@@ -13,6 +13,7 @@ export default function Responses () {
     <SubmissionsFolder
       key={ uid }
       form={ uid }
+      showFormName={ false }
       fetchInbox={ ( start, limit ) => fetchSubmissions( uid, start, limit ) }
       emptyInbox={ <ExampleSubmission form={ form } /> }
     />

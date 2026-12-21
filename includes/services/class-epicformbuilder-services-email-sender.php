@@ -145,9 +145,13 @@ class Epicformbuilder_Services_Email_Sender {
 	private static function failed( $action, Epicformbuilder_Models_Submission $submission, string $reason ): void {
 		Epicformbuilder_Services_Action_Log::record( $submission, $action, Epicformbuilder_Services_Action_Log::STATUS_FAILED, $reason );
 
-		Epicformbuilder_Services_Logger::log(
+		Epicformbuilder_Services_Logger::error(
+			'epicforms_email_not_sent',
 			sprintf( 'Email "%1$s" for submission %2$s not sent: %3$s', (string) ( $action->id ?? '' ), $submission->uid, Epicformbuilder_Services_Action_Log::scrub( $reason ) ),
-			Epicformbuilder_Services_Logger::LEVEL_ERROR
+			[
+				'action'     => (string) ( $action->id ?? '' ),
+				'submission' => $submission->uid,
+			]
 		);
 	}
 

@@ -25,7 +25,7 @@ export default function Body ({ blurred, fields, response }) {
   }
 
   return (
-    <div className="block">
+    <div className="ef-entry__answers">
       {
         Object.keys(fields).map(f => {
           const field = fields[f]

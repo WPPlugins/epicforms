@@ -139,6 +139,8 @@ trait Epicformbuilder_Views_Json_Response_Trait {
 					'form'       => [
 						'title'       => $form->json->title,
 						'description' => $form->json->description,
+						// Since 1.7.0: the list says "Deleted form" for an entry whose form is gone.
+						'deleted'     => ! empty( $form->is_deleted ),
 					],
 					'fields'     => $fields,
 					'blurred'    => $locked,

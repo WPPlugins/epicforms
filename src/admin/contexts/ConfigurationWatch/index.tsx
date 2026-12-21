@@ -11,6 +11,7 @@ import validateConfirmationEmail from '@epicformbuilder/admin/editor/components/
 import validateRedirect from '@epicformbuilder/admin/editor/components/Redirect/validate'
 import validateSpamCheck from '@epicformbuilder/admin/editor/components/SpamCheck/validate'
 import { getSpamCheck, subscribeSpamCheck, watchSpamCheckOnFocus } from '@epicformbuilder/admin/data/spamCheck'
+import { getAddonRecheck, subscribeAddonRecheck } from '@epicformbuilder/admin/data/addonRecheck'
 import validateAlert from '@epicformbuilder/admin/editor/components/Alert/validate'
 import validateFile from '@epicformbuilder/admin/editor/components/File/validate'
 import validateTracking from '../../scenes/Editor/scenes/General/validateTracking'
@@ -108,10 +109,12 @@ const ConfigurationWatchContextProvider = ({ children }: ConfigurationWatchConte
     const hasWrongNotificationEmails = useSelector( getFormHasWrongNotificationEmailsSelector )
     // The Spam check's Publish block depends on the site's keys, not only the form.
     const spamCheck                  = useSyncExternalStore( subscribeSpamCheck, getSpamCheck )
-    const addonErrors                = useMemo( () => getAddonErrors( form ), [ form, spamCheck ] )
+    // An add-on whose checks read data that arrives later asks for a re-run (editor API `data.recheckAddons()`).
+    const addonRecheck               = useSyncExternalStore( subscribeAddonRecheck, getAddonRecheck )
+    const addonErrors                = useMemo( () => getAddonErrors( form ), [ form, spamCheck, addonRecheck ] )
 
     useEffect( () => watchSpamCheckOnFocus(), [] )
-    const addonWarnings              = useMemo( () => getAddonWarnings( form ), [ form ] )
+    const addonWarnings              = useMemo( () => getAddonWarnings( form ), [ form, addonRecheck ] )
 
     return (
         <ConfigurationWatchContext.Provider value={{

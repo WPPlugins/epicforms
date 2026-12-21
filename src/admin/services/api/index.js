@@ -70,6 +70,41 @@ export function realtimeExportSubmissions(form, type, start, end) {
   )
 }
 
+/**
+ * Deletes one of a form's exports, its file and its record.
+ *
+ * @since 1.7.0
+ * @returns {Promise<void>} Rejects when it couldn't be deleted.
+ */
+export function deleteExport (form, exportUid) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.form.export.delete', { form, export: exportUid }, {}),
+    tunnelMethod('DELETE', fetchInit())
+  )
+    .then(jsonOrReject)
+    .then(() => undefined)
+}
+
+/**
+ * How many submissions an export of these days would hold (spam isn't exported).
+ *
+ * @since 1.7.0
+ * @returns {Promise<{count: number}>}
+ */
+export function fetchExportCount (form, start, end) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.form.count', { form, start, end }, {}),
+    fetchInit()
+  )
+    .then(jsonOrReject)
+}
+
 export function fetchExports(uid, start, limit) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
@@ -148,13 +183,15 @@ export function fetchSubmissions (uid, start, limit) {
     .then(data => data.json())
 }
 
-export function fetchForms (start, limit) {
+export function fetchForms (start, limit, search) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const term = 'string' === typeof search ? search.trim() : ''
   const queryParameters = Object.assign(
     {},
     start && { start },
-    limit && { limit }
+    limit && { limit },
+    term && { search: term }
   )
 
   return window.fetch(
@@ -199,6 +236,10 @@ export function fetchFormDraft (uid) {
     .then(data => data.json())
 }
 
+/**
+ * A form's statistics for those days. Rejects with the server's error, so
+ * the page shows it rather than zeros.
+ */
 export function fetchFormStatistics (uid, start, end) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
@@ -211,7 +252,7 @@ export function fetchFormStatistics (uid, start, end) {
     ),
     fetchInit()
   )
-    .then(data => data.json())
+    .then(jsonOrReject)
 }
 
 /* A refused create (an add-on's cap, say) answers with a WP_Error: reject
@@ -463,6 +504,23 @@ export function fetchSpamCount (form) {
     .then(jsonOrReject)
 }
 
+/**
+ * The Dashboard's status line: unread, today's and spam entries across all forms.
+ *
+ * @since 1.7.0
+ * @returns {Promise<{unread: number, today: number, spam: number}>}
+ */
+export function fetchSubmissionsSummary () {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+
+  return window.fetch(
+    router.urlFor(wpApi.root, 'api.admin.submissions.summary', {}, {}),
+    fetchInit()
+  )
+    .then(jsonOrReject)
+}
+
 /** Moves an inbox entry to the spam folder. */
 export function markSpam (uid) {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
@@ -686,33 +744,59 @@ export async function saveSpamCheck( body ) {
   return data
 }
 
-export function fetchLogFiles() {
+/**
+ * The problems found in the last 7 days, explained in plain words.
+ * Resolves `{ problems, quiet, debugUntil, since }`.
+ */
+export function fetchLogProblems() {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
 
   return window.fetch(
-      router.urlFor(
-          wpApi.root,
-          'api.admin.log.files',
-          {},
-          {}
-      ),
+      router.urlFor( wpApi.root, 'api.admin.log.problems', {}, {} ),
       fetchInit()
   )
-  .then( data => data.json() )
+  .then( response => {
+    if ( ! response.ok ) {
+      throw new Error( 'The problems could not be loaded.' )
+    }
+    return response.json()
+  } )
 }
 
-export async function fetchLogFileContent( file, offset ) {
+/**
+ * Marks a problem as sorted; it comes back only if it happens again later.
+ */
+export async function markLogSorted( key, last ) {
+  const router = window.__EPICFORMBUILDER__.__ROUTER__
+  const wpApi = window.__EPICFORMBUILDER__.__WP_API__
+  const init = fetchInit()
+
+  const response = await window.fetch(
+    router.urlFor( wpApi.root, 'api.admin.log.sorted', {}, {} ),
+    {
+      ...init,
+      method: 'POST',
+      headers: { ...init.headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify( { key, last } ),
+    }
+  )
+
+  if ( ! response.ok ) {
+    throw new Error( 'The problem could not be marked as sorted.' )
+  }
+}
+
+/**
+ * The log files kept for this site, newest day first.
+ * Resolves `[ { day, name, size, download } ]`.
+ */
+export function fetchLogDays() {
   const router = window.__EPICFORMBUILDER__.__ROUTER__
   const wpApi = window.__EPICFORMBUILDER__.__WP_API__
 
   return window.fetch(
-      router.urlFor(
-          wpApi.root,
-          'api.admin.log.file.chunk',
-          {},
-          { file, offset }
-      ),
+      router.urlFor( wpApi.root, 'api.admin.log.days', {}, {} ),
       fetchInit()
   )
   .then( data => data.json() )

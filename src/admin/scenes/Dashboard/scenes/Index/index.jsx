@@ -1,151 +1,97 @@
 import React, { useEffect, useState } from 'react'
-import ReactApexChart from 'react-apexcharts'
+import { Link } from 'react-router'
+import { __, _n, sprintf } from '@wordpress/i18n'
 
 import {
   fetchForms,
-  fetchRecentStatistics,
   fetchRecentSubmissions,
+  fetchSubmissionsSummary,
 } from '../../../../services/api'
 import SubmissionsFolder from '../components/SubmissionsFolder'
 import ExampleSubmission from '../components/ExampleSubmission'
-import CreateForm from '../../components/CreateForm'
 import WelcomePage from '../../../../components/WelcomePage'
+import { TitleRow } from '../../../../components/Kit'
+import { formatNumber } from '../../../../services/locale'
+
+const NO_SUMMARY = { unread: 0, today: 0, spam: 0 }
+
+/* The status line: "2 unread · 3 today · 4 in spam", each part left out at 0;
+   null when every part is. */
+function statusLine ( summary, onSpam ) {
+  const parts = []
+
+  if ( 0 < summary.unread ) {
+    /* translators: %s: number of unread entries */
+    parts.push( <b key="unread">{ sprintf( _n( '%s unread', '%s unread', summary.unread, 'epicforms' ), formatNumber( summary.unread ) ) }</b> )
+  }
+  if ( 0 < summary.today ) {
+    /* translators: %s: number of entries that came in today */
+    parts.push( <span key="today">{ sprintf( _n( '%s today', '%s today', summary.today, 'epicforms' ), formatNumber( summary.today ) ) }</span> )
+  }
+  if ( 0 < summary.spam ) {
+    /* translators: %s: number of entries in the spam folder */
+    parts.push( <Link key="spam" className="ef-link" to="/?folder=spam" onClick={ onSpam }>{ sprintf( _n( '%s in spam', '%s in spam', summary.spam, 'epicforms' ), formatNumber( summary.spam ) ) }</Link> )
+  }
+
+  return parts.length
+    ? parts.map( ( part, i ) => <React.Fragment key={ i }>{ 0 < i && ' · ' }{ part }</React.Fragment> )
+    : null
+}
 
 export default function Index () {
 
-  const [forms, setForms] = useState([]);
-  const [formsLoading, setFormsLoading] = useState(true);
+  const [ forms, setForms ] = useState( [] )
+  const [ formsLoading, setFormsLoading ] = useState( true )
+  const [ summary, setSummary ] = useState( null )
+  const [ fresh, setFresh ] = useState( false )
+  const [ open, setOpen ] = useState( null )
 
-  const [state, setState] = useState({
-    statistics: [
-      { name: 'Today', data: [] },
-      { name: 'Yesterday', data: [] },
-      { name: 'Two days ago', data: [] }
-    ],
-  })
+  useEffect( () => {
+    setFormsLoading( true )
+    fetchForms( 0, 1 ).then( list => {
+      setForms( list )
+      setFormsLoading( false )
+    } ).catch( () => setFormsLoading( false ) )
 
-  const options = {
-    grid: {
-      show: false
-    },
-    chart: {
-      sparkline: {
-        enabled: true
-      },
-    },
-    stroke: {
-      curve: 'straight'
-    },
-    tooltip: {
-      enabled: false
-    },
-    fill: {
-      opacity: 0.3,
-    },
-    yaxis: {
-      min: 0
-    },
-    colors: ['#DCE6EC'],
+    fetchSubmissionsSummary()
+      .then( body => {
+        const next = {
+          unread: Number( body?.unread ) || 0,
+          today: Number( body?.today ) || 0,
+          spam: Number( body?.spam ) || 0,
+        }
+        setSummary( next )
+
+        // Nothing new: is there anything at all? Only then is it a fresh install.
+        if ( 0 === next.unread + next.today + next.spam ) {
+          fetchRecentSubmissions( 0, 1 )
+            .then( page => setFresh( 0 === Object.keys( page || {} ).length ) )
+            .catch( () => {} )
+        }
+      } )
+      .catch( () => setSummary( NO_SUMMARY ) )
+  }, [] )
+
+  if ( formsLoading ) {
+    return null
+  }
+  if ( ! Array.isArray( forms ) || 0 === forms.length ) {
+    return <WelcomePage />
   }
 
-  useEffect(() => {
-
-    // load forms
-    setFormsLoading(true);
-    fetchForms(0, 1).then(forms => {
-      setForms(forms);
-      setFormsLoading(false);
-    });
-
-    // load recent statistics
-    fetchRecentStatistics()
-      .then(statistics => {
-        setState({
-          ...state,
-          statistics: Object.values(statistics).reduce(
-            (acc, s) => {
-              acc.push({
-                name: '',
-                data: s
-              })
-              return acc
-            },
-            []
-          ).reverse(),
-        })
-      })
-  }, [])
-
-  if (formsLoading) {
-    return null;
-  }
-  if (forms.length === 0) {
-    return <WelcomePage />;
-  }
+  const counts = summary || NO_SUMMARY
+  const sub = fresh
+    ? __( 'New entries from all your forms will show up here.', 'epicforms' )
+    : statusLine( counts, () => setOpen( { folder: 'spam', at: Date.now() } ) )
 
   return (
-    <div className="wrapper-content">
-      <section>
-        <div className="top-title">
-          Welcome!
-        </div>
-        <div className="top-title__subtitle">
-          Recent submissions
-        </div>
-      </section>
-
-      <section className="short-statistics">
-        <div className="short-statistics__row">
-          <div className="short-statistics__item">
-            <div className="block">
-              <div className="short-statistics__title">
-                two days ago
-              </div>
-              <div className="short-statistics__info">
-                <div className="short-statistics__chart">
-                  <ReactApexChart type='area' width={ 99 } height={ 42 } options={ options } series={ [state.statistics[2]] }/>
-                </div>
-                <div className="short-statistics__number">
-                  { state.statistics[2]['data'].reduce((a, b) => a + b, 0) } <span>rsp.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="short-statistics__item">
-            <div className="block">
-              <div className="short-statistics__title">
-                yesterday
-              </div>
-              <div className="short-statistics__info">
-                <div className="short-statistics__chart">
-                  <ReactApexChart type='area' width={ 99 } height={ 42 } options={ options } series={ [state.statistics[1]] }/>
-                </div>
-                <div className="short-statistics__number">
-                  { state.statistics[1]['data'].reduce((a, b) => a + b, 0) } <span>rsp.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="short-statistics__item">
-            <div className="block">
-              <div className="short-statistics__title">
-                today
-              </div>
-              <div className="short-statistics__info">
-                <div className="short-statistics__chart">
-                  <ReactApexChart type='area' width={ 99 } height={ 42 } options={ options } series={ [state.statistics[0]] }/>
-                </div>
-                <div className="short-statistics__number short-statistics__number_red">
-                  { state.statistics[0]['data'].reduce((a, b) => a + b, 0) } <span>rsp.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="epicforms-kit admin-page">
+      <TitleRow title={ __( 'Welcome!', 'epicforms' ) } sub={ sub } />
       <SubmissionsFolder
         fetchInbox={ fetchRecentSubmissions }
         emptyInbox={ <ExampleSubmission/> }
+        unread={ counts.unread }
+        open={ open }
       />
     </div>
   )

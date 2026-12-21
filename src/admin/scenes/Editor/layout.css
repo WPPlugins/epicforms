@@ -94,21 +94,6 @@
     line-height: 1.5;
 }
 
-#epicforms .components-panel__crumb {
-    color: #8d93a8;
-    font-size: 12px;
-    margin-top: 4px;
-}
-
-#epicforms .components-panel__crumb-link {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: #f0473c;
-    cursor: pointer;
-    font: inherit;
-}
-
 #epicforms .switch__container_panel {
     display: flex;
     align-items: center;
@@ -333,7 +318,7 @@
     height: 18px;
 }
 
-/* Full-row tiles carry wordmarks (PayPal, Stripe, Authorize.Net): sized by
+/* Full-row tiles carry wordmarks (PayPal, Stripe, Authorize.net): sized by
    height, not squeezed into the 18px square of a glyph */
 #epicforms .editor-list .components-panel__item_half .components-panel__item-icon,
 #epicforms .editor-list .components-panel__item_half .components-panel__item-icon svg {

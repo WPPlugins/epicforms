@@ -1,18 +1,19 @@
 import { configureStore } from '@reduxjs/toolkit'
 import watch from 'redux-watch'
 import { reducer, SAVE } from './reducer'
-import { save, RESPONSE_LOAD_SUCCESS, UPDATE_LAYOUT_HEIGHT } from './form/actions'
+import { save, RESPONSE_LOAD_SUCCESS, UPDATE_LAYOUT_HEIGHT, SETTLE_FORM_LAYOUT } from './form/actions'
 import { markFormChanged } from './actions'
 
 const rootReducer = {
   Editor: reducer,
 }
 
-/* Loading a form replaces the edited form, and the canvas measuring a field
-   grows its stored height, but neither is an edit: the watcher below runs
-   inside the dispatch, while this flag is up. A measured height is saved with
-   the next real edit (the live form only uses one that grew past minH). */
-const NOT_AN_EDIT = [ RESPONSE_LOAD_SUCCESS, UPDATE_LAYOUT_HEIGHT ]
+/* Loading a form replaces the edited form, the canvas measuring a field sets
+   its height to its content, and the grid settling the fields around it moves
+   them, but none is an edit: the watcher below runs inside the dispatch, while
+   this flag is up. They are saved with the next real edit (the live form only
+   uses a height that is taller than the field's minimum). */
+const NOT_AN_EDIT = [ RESPONSE_LOAD_SUCCESS, UPDATE_LAYOUT_HEIGHT, SETTLE_FORM_LAYOUT ]
 let quiet = false
 const notAnEdit = () => next => action => {
   if ( ! NOT_AN_EDIT.includes( action?.type ) ) {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { userTime } from '../../../../../../services/time'
 import { resendAction } from '../../../../../../services/api'
-import { smallButton } from '../../../components/SubmissionsFolder'
+import { Button, Panel, PanelHead } from '../../../../../../components/Kit'
 import { heading, resendNotice, statusColor, statusLabel } from './status'
 
 const when = timestamp => userTime({
@@ -23,8 +23,7 @@ export default function ActionLog ({ uid, log, onChange = () => {} }) {
     return null
   }
 
-  const resend = actionId => e => {
-    e.preventDefault()
+  const resend = actionId => () => {
     if ( busy ) return
     setBusy( actionId )
     resendAction( uid, actionId )
@@ -39,37 +38,38 @@ export default function ActionLog ({ uid, log, onChange = () => {} }) {
   }
 
   return (
-    <div className="block response__actions" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div className="top-title" style={{ fontSize: 16 }}>{ heading( log.rows ) }</div>
-      { log.blocked &&
-        <div className="response__actions-blocked" style={{ fontSize: 13, color: '#64748b' }}>{ log.blocked }</div> }
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        { log.rows.map( row => (
-          <li key={ row.actionId } className="response__action" data-status={ row.status }
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 13 }}>
-              <div>
-                <strong>{ row.name }</strong>
-                { row.detail ? <span style={{ color: '#64748b' }}> { row.detail }</span> : null }
-                { ! row.removed && ! row.active ? <span style={{ color: '#64748b' }}> (switched off in the form)</span> : null }
+    <Panel className="response__actions">
+      <PanelHead title={ heading( log.rows ) }/>
+      <div className="ef-entry__actions">
+        { log.blocked &&
+          <p className="response__actions-blocked ef-entry__muted">{ log.blocked }</p> }
+        <ul className="ef-entry__action-list">
+          { log.rows.map( row => (
+            <li key={ row.actionId } className="response__action" data-status={ row.status }>
+              <div className="ef-entry__action-text">
+                <div>
+                  <strong>{ row.name }</strong>
+                  { row.detail ? <span className="ef-entry__muted"> { row.detail }</span> : null }
+                  { ! row.removed && ! row.active ? <span className="ef-entry__muted"> (switched off in the form)</span> : null }
+                </div>
+                <div>
+                  <span className="response__action-status" style={{ color: statusColor( row.status ) }}>{ statusLabel( row ) }</span>
+                  <span className="ef-entry__muted"> · { when( row.utc ) }</span>
+                  { row.attempts > 1 ? <span className="ef-entry__muted"> · { row.attempts } attempts</span> : null }
+                </div>
+                { row.reason &&
+                  <div className="response__action-reason">{ row.reason }</div> }
+                { notices[ row.actionId ] &&
+                  <div role="status">{ notices[ row.actionId ] }</div> }
               </div>
-              <div>
-                <span className="response__action-status" style={{ color: statusColor( row.status ), fontWeight: 600 }}>{ statusLabel( row ) }</span>
-                <span style={{ color: '#64748b' }}> · { when( row.utc ) }</span>
-                { row.attempts > 1 ? <span style={{ color: '#64748b' }}> · { row.attempts } attempts</span> : null }
-              </div>
-              { row.reason &&
-                <div className="response__action-reason" style={{ color: '#334155', maxWidth: 560 }}>{ row.reason }</div> }
-              { notices[ row.actionId ] &&
-                <div role="status" style={{ color: '#334155' }}>{ notices[ row.actionId ] }</div> }
-            </div>
-            { row.canResend &&
-              <button type="button" style={ smallButton } disabled={ null !== busy } onClick={ resend( row.actionId ) }>
-                { busy === row.actionId ? 'Sending…' : 'Resend' }
-              </button> }
-          </li>
-        ) ) }
-      </ul>
-    </div>
+              { row.canResend &&
+                <Button size="sm" disabled={ null !== busy } onClick={ resend( row.actionId ) }>
+                  { busy === row.actionId ? 'Sending…' : 'Resend' }
+                </Button> }
+            </li>
+          ) ) }
+        </ul>
+      </div>
+    </Panel>
   )
 }

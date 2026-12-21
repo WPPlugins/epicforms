@@ -1,17 +1,20 @@
+import { __, sprintf } from '@wordpress/i18n'
+
 import { deleteSubmission } from '../../../../../services/api'
 
 /* Plain-language labels for why an entry is in the spam folder. An add-on's
-   own reason is shown as it is. */
-const REASONS = {
-  honeypot: 'Filled in the hidden spam-trap field',
-  too_fast: 'Sent too soon after the form loaded',
-  manual: 'Marked as spam by you',
-  turnstile: 'Cloudflare Turnstile didn\'t pass it',
-  hcaptcha: 'hCaptcha didn\'t pass it',
-  recaptcha: 'reCAPTCHA didn\'t pass it',
-  captcha_missing: 'Sent without the spam check running',
-  captcha_unsure: 'The spam check wasn\'t sure about the sender',
-}
+   own reason is shown as it is. Built when asked, after translations load. */
+const reasons = () => ( {
+  honeypot: __( 'Filled in the hidden spam-trap field', 'epicforms' ),
+  too_fast: __( 'Sent too soon after the form loaded', 'epicforms' ),
+  manual: __( 'Marked as spam by you', 'epicforms' ),
+  /* translators: Cloudflare Turnstile is a spam check service */
+  turnstile: __( 'Cloudflare Turnstile didn\'t pass it', 'epicforms' ),
+  hcaptcha: __( 'hCaptcha didn\'t pass it', 'epicforms' ),
+  recaptcha: __( 'reCAPTCHA didn\'t pass it', 'epicforms' ),
+  captcha_missing: __( 'Sent without the spam check running', 'epicforms' ),
+  captcha_unsure: __( 'The spam check wasn\'t sure about the sender', 'epicforms' ),
+} )
 
 /* The provider a captcha-caught entry names, for the "couldn't be checked"
    note on an inbox entry. */
@@ -25,17 +28,23 @@ const CHECKS = {
 export function uncheckedLabel ( unchecked ) {
   if ( ! unchecked ) return ''
   if ( 'quota' === unchecked.reason ) {
-    return 'Not checked for spam, so this entry was kept in your inbox. Google’s free monthly limit is used up: turn on billing in Google Cloud, or switch to Turnstile or hCaptcha in Settings → Spam protection.'
+    return __( 'Not checked for spam, so this entry was kept in your inbox. Google’s free monthly limit is used up: turn on billing in Google Cloud, or switch to Turnstile or hCaptcha in Settings → Spam protection.', 'epicforms' )
   }
-  const name = unchecked.name || CHECKS[ unchecked.provider ] || 'The spam protection check'
-  return `Not checked for spam: ${ name } couldn't be reached or reported a problem with your keys, so this entry was kept in your inbox.`
+  if ( 'settings_changed' === unchecked.reason ) {
+    return __( 'Not checked for spam, so this entry was kept in your inbox: the visitor opened the form before you changed your spam protection keys.', 'epicforms' )
+  }
+  const name = unchecked.name || CHECKS[ unchecked.provider ] || __( 'The spam protection check', 'epicforms' )
+  /* translators: %s: the spam check service, such as hCaptcha */
+  return sprintf( __( 'Not checked for spam: %s couldn\'t be reached or reported a problem with your keys, so this entry was kept in your inbox.', 'epicforms' ), name )
 }
 
 export function spamReasonLabel ( reason ) {
-  return REASONS[ reason ] || `Flagged as spam (${ reason })`
+  /* translators: %s: an add-on's own reason code */
+  return reasons()[ reason ] || sprintf( __( 'Flagged as spam (%s)', 'epicforms' ), reason )
 }
 
-export const SPAM_RETENTION_NOTE = 'Spam is deleted for good after 30 days.'
+/* The note beside the spam folder's tabs. */
+export const spamRetentionNote = () => __( 'Spam is deleted for good after 30 days.', 'epicforms' )
 
 /* Total entries in a day-grouped list, as the inbox endpoints return it. */
 export function countGrouped ( grouped ) {
@@ -79,9 +88,9 @@ export function updateEntry ( grouped, uid, change ) {
 export function confirmDeleteSpam ( openPopup, uid, onDeleted, onFilesKept = () => {} ) {
   openPopup( {
     type: 'confirm',
-    title: 'Delete spam entry',
-    description: 'Delete this entry and its uploaded files for good? This can\'t be undone.',
-    confirmLabel: 'Yes, delete',
+    title: __( 'Delete spam entry', 'epicforms' ),
+    description: __( 'Delete this entry and its uploaded files for good? This can\'t be undone.', 'epicforms' ),
+    confirmLabel: __( 'Yes, delete', 'epicforms' ),
     onConfirm: async () => {
       const response = await deleteSubmission( uid )
 
@@ -97,7 +106,7 @@ export function confirmDeleteSpam ( openPopup, uid, onDeleted, onFilesKept = () 
         return
       }
 
-      throw new Error( response?.message || 'The entry could not be deleted.' )
+      throw new Error( response?.message || __( 'The entry could not be deleted.', 'epicforms' ) )
     },
   } )
 }
@@ -105,16 +114,16 @@ export function confirmDeleteSpam ( openPopup, uid, onDeleted, onFilesKept = () 
 function confirmDeleteAnyway ( openPopup, uid, files, onDeleted ) {
   openPopup( {
     type: 'confirm',
-    title: 'Files couldn\'t be removed',
-    description: `These uploaded files couldn't be removed from storage: ${ files.join( ', ' ) }. `
-      + 'Delete the entry anyway? The files will be left in storage, and this entry is the only record of where they are.',
-    confirmLabel: 'Delete anyway',
-    cancelLabel: 'Keep the entry',
+    title: __( 'Files couldn\'t be removed', 'epicforms' ),
+    /* translators: %s: the names of the files, separated by commas */
+    description: sprintf( __( 'These uploaded files couldn\'t be removed from storage: %s. Delete the entry anyway? The files will be left in storage, and this entry is the only record of where they are.', 'epicforms' ), files.join( ', ' ) ),
+    confirmLabel: __( 'Delete anyway', 'epicforms' ),
+    cancelLabel: __( 'Keep the entry', 'epicforms' ),
     onConfirm: async () => {
       const response = await deleteSubmission( uid, true )
 
       if ( ! response?.result ) {
-        throw new Error( response?.message || 'The entry could not be deleted.' )
+        throw new Error( response?.message || __( 'The entry could not be deleted.', 'epicforms' ) )
       }
 
       onDeleted( uid )

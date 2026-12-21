@@ -16,6 +16,36 @@ require_once __DIR__ . '/../services/class-epicformbuilder-services-file-storage
 class Epicformbuilder_Handlers_REST_API_Admin_Config implements Epicformbuilder_REST_API_Handler {
 
 	/**
+	 * The link the editor's Preview button opens a form at; '' hides the button.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return string
+	 */
+	private static function preview_url(): string {
+		$url = add_query_arg(
+			[
+				'epicforms_preview' => '1',
+				'_wpnonce'          => wp_create_nonce( 'epicforms_preview' ),
+			],
+			home_url( '/' )
+		);
+
+		/**
+		 * Filters the link the form editor's Preview button opens (the form's
+		 * id is appended as `&id=`). Return '' to hide the Preview button, for
+		 * a site whose front end can't show the preview page.
+		 *
+		 * @since 1.7.0
+		 *
+		 * @param string $url The preview link on the site's front end.
+		 */
+		$filtered = apply_filters( 'epicforms_preview_url', $url );
+
+		return is_string( $filtered ) ? $filtered : '';
+	}
+
+	/**
 	 * Callback function
 	 *
 	 * @param WP_REST_Request $request REST API request object.
@@ -32,15 +62,11 @@ class Epicformbuilder_Handlers_REST_API_Admin_Config implements Epicformbuilder_
 				'__USER__'          => [
 					'settings'     => array(
 						'timezone' => wp_timezone()->getName(),
+						// Since 1.7.0: the user's language (WordPress locale), for dates and numbers.
+						'locale'   => get_user_locale(),
 					),
 					'show_made_by' => (bool) Epicformbuilder_Owner_Settings::get( 'epicforms_show_made_by', false ),
-					'preview_url'  => add_query_arg(
-						[
-							'epicforms_preview' => '1',
-							'_wpnonce'          => wp_create_nonce( 'epicforms_preview' ),
-						],
-						home_url( '/' )
-					),
+					'preview_url'  => self::preview_url(),
 				],
 				'__WP_SETTINGS__'   => [
 					'permalink_structure' => get_option( 'permalink_structure' ),

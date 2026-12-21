@@ -66,7 +66,7 @@ export default defineConfig(() => {
             // Dev-server only: react must be prebundled here (CJS); the
             // wp.element externalization applies to production builds via
             // rollupOptions.external/globals below.
-            include: [ 'react', 'react-dom', 'react-resizable', 'react-grid-layout', 'react-apexcharts', 'react-date-range', '@uppy/core', '@uppy/react' ],
+            include: [ 'react', 'react-dom', 'react-resizable', 'react-grid-layout', 'react-date-range', '@uppy/core', '@uppy/react' ],
         },
         build: {
             outDir: 'dist',
@@ -152,10 +152,6 @@ export default defineConfig(() => {
                 {
                     find: "react-grid-layout",
                     replacement: path.resolve(__dirname, 'node_modules/react-grid-layout/index.ts'),
-                },
-                {
-                    find: "react-apexcharts",
-                    replacement: path.resolve(__dirname, 'node_modules/react-apexcharts/src/react-apexcharts.jsx'),
                 },
                 {
                     find: /^react-date-range$/,

@@ -1,17 +1,21 @@
 import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { __ } from '@wordpress/i18n'
 import { userTime } from '../../../../../../services/time'
 import { markSpam, notSpam } from '../../../../../../services/api'
-import { spamReasonLabel, uncheckedLabel } from '../../../components/SubmissionsFolder/spam'
-import { smallButton } from '../../../components/SubmissionsFolder'
+import { confirmDeleteSpam, spamReasonLabel, uncheckedLabel } from '../../../components/SubmissionsFolder/spam'
 import { AddonEntryActions } from '../../../../../../components/AddonSlots'
+import { Button, TitleRow } from '../../../../../../components/Kit'
+import usePopup from '../../../../../../hooks/Popup'
+import useBackLocation from '@epicformbuilder/admin/hooks/BackLocation'
 
-/* Mark as spam (an inbox entry with no payment) or Not spam (a spam entry). */
-export function SpamControls ({ uid, spam, unchecked = null, canMarkSpam, onSpamChange }) {
+/* Mark as spam (an inbox entry with no payment) or Not spam (a spam entry):
+   the button, for the title row, and what it says once done. */
+function useSpamControl ({ uid, spam, canMarkSpam, onSpamChange }) {
   const [ busy, setBusy ] = useState( false )
   const [ notice, setNotice ] = useState( '' )
 
-  const run = ( request, change, message ) => e => {
-    e.preventDefault()
+  const run = ( request, change, message ) => () => {
     if ( busy ) return
     setBusy( true )
     request( uid )
@@ -23,94 +27,81 @@ export function SpamControls ({ uid, spam, unchecked = null, canMarkSpam, onSpam
       .finally( () => setBusy( false ) )
   }
 
-  return (
-    <div className="response__spam" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-      { spam &&
-        <div style={{ fontSize: 13, color: '#b45309' }}>
-          In spam: { spamReasonLabel( spam.reason ) }
-          { spam.filesKept ? '. Its uploaded files couldn\'t be removed.' : '' }
-        </div> }
-      { ! spam && unchecked &&
-        <div style={{ fontSize: 13, color: '#b45309', maxWidth: 360, textAlign: 'right' }}>{ uncheckedLabel( unchecked ) }</div> }
-      { spam
-        ? <button type="button" style={ smallButton } disabled={ busy } onClick={ run(
-            notSpam,
-            { spam: null, canMarkSpam: true },
-            body => body?.message || ( body?.notified
-              ? 'Moved to the inbox. Its notifications and integrations have run now.'
-              : 'Moved to the inbox.' )
-          ) }>Not spam</button>
-        : canMarkSpam &&
-          <button type="button" style={ smallButton } disabled={ busy } onClick={ run(
-            markSpam,
-            { spam: { reason: 'manual', filesKept: false }, canMarkSpam: false, unchecked: null },
-            () => 'Moved to spam. Anything already sent for this entry stays sent.'
-          ) }>Mark as spam</button> }
-      { notice && <div role="status" style={{ fontSize: 13, color: '#334155', maxWidth: 360, textAlign: 'right' }}>{ notice }</div> }
-    </div>
-  )
+  const button = spam
+    ? <Button disabled={ busy } onClick={ run(
+        notSpam,
+        { spam: null, canMarkSpam: true },
+        body => body?.message || ( body?.notified
+          ? 'Moved to the inbox. Its notifications and integrations have run now.'
+          : 'Moved to the inbox.' )
+      ) }>Not spam</Button>
+    : canMarkSpam
+      ? <Button disabled={ busy } onClick={ run(
+          markSpam,
+          { spam: { reason: 'manual', filesKept: false }, canMarkSpam: false, unchecked: null },
+          () => 'Moved to spam. Anything already sent for this entry stays sent.'
+        ) }>Mark as spam</Button>
+      : null
+
+  return { button, notice }
 }
 
+/**
+ * The entry page's head, like the form page's: the way back, the form's name
+ * with when the entry came, its actions, and notes about the entry (spam,
+ * over the limit) under them.
+ */
 export default function Header ({ response, onSpamChange = () => {} }) {
+  const { from } = useBackLocation()
+  const navigate = useNavigate()
+  const { openPopup } = usePopup()
+  const spamControl = useSpamControl({ ...response, onSpamChange })
 
-  const field = Object.values(response.fields).find(field => 'FullName' === field.component)
-  const name = field ? field.value : ''
+  const timezone = window.__EPICFORMBUILDER__?.__USER__?.settings?.timezone
+  const when = userTime({ timestamp: response.createdUTC, timezone, format: 'dd MMM, yyyy HH:mm' })
 
-  const date = userTime({
-    timestamp: response.createdUTC,
-    timezone: window.__EPICFORMBUILDER__.__USER__.settings.timezone,
-    format: 'dd MMM, yyyy'
-  })
+  const remove = () => {
+    if ( response.spam ) {
+      // A spam entry is deleted for good, with its uploaded files.
+      confirmDeleteSpam( openPopup, response.uid, () => navigate( from ) )
+      return
+    }
+    openPopup({ type: 'delete-submission', uid: response.uid, onSuccess: () => navigate( from ) })
+  }
 
-  const time = userTime({
-    timestamp: response.createdUTC,
-    timezone: window.__EPICFORMBUILDER__.__USER__.settings.timezone,
-    format: 'HH:mm'
-  })
+  const notes = [
+    response.spam && `In spam: ${ spamReasonLabel( response.spam.reason ) }${ response.spam.filesKept ? '. Its uploaded files couldn\'t be removed.' : '' }`,
+    ! response.spam && response.unchecked && uncheckedLabel( response.unchecked ),
+    response.overLimit && ( response.overLimitPaid ? 'Accepted over the limit (paid)' : 'Accepted over the limit' ),
+  ].filter( Boolean )
 
   return (
-    <div className="block">
-      <div className="title-page__section">
-        <div className="title-page__item">
-          <div className="top-title">
-            { name }
-          </div>
-          <div className="response__contact-info">
-            <span>Submission from { date }</span>
-            <span>{ time }</span>
-          </div>
-          { response.submittedBy &&
-            <div className="response__contact-info response__submitted-by">
-              <span>
-                Submitted by { response.submittedBy.url
-                  ? <a href={ response.submittedBy.url }>{ response.submittedBy.name }</a>
-                  : response.submittedBy.name }
-              </span>
-            </div> }
-        </div>
-        <div className="title-page__item" style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-          <div className="btn btn__green">{/*show*/}
-            free
-          </div>
-          <AddonEntryActions
-            uid={ response.uid }
-            form={ { title: response.form?.title ?? '' } }
-            createdUTC={ response.createdUTC ?? null }
-            spam={ response.spam ?? null }
-          />
-          { response.overLimit &&
-            <div className="response__over-limit" style={{ fontSize: 13, color: '#b45309', border: '1px solid #b45309', borderRadius: 4, padding: '2px 8px' }}>
-              { response.overLimitPaid ? 'Accepted over the limit (paid)' : 'Accepted over the limit' }
-            </div> }
-          <SpamControls
-            uid={ response.uid }
-            spam={ response.spam }
-            unchecked={ response.unchecked }
-            canMarkSpam={ response.canMarkSpam }
-            onSpamChange={ onSpamChange }
-          />
-        </div>
-      </div>
-    </div>
+    <>
+      <Link className="ef-back" to={ from }>{ '← ' + __( 'Back', 'epicforms' ) }</Link>
+      <TitleRow
+        title={ response.form?.title ?? '' }
+        sub={ <>
+          { when }
+          { response.submittedBy && <>
+            { ' · Submitted by ' }
+            { response.submittedBy.url
+              ? <a className="ef-link" href={ response.submittedBy.url }>{ response.submittedBy.name }</a>
+              : response.submittedBy.name }
+          </> }
+        </> }
+      >
+        <AddonEntryActions
+          uid={ response.uid }
+          form={ { title: response.form?.title ?? '' } }
+          createdUTC={ response.createdUTC ?? null }
+          spam={ response.spam ?? null }
+        />
+        <Button onClick={ () => window.print() }>Print</Button>
+        { spamControl.button }
+        <Button variant="danger" onClick={ remove }>Delete</Button>
+      </TitleRow>
+      { notes.map( note => <p key={ note } className="ef-entry__note">{ note }</p> ) }
+      { spamControl.notice && <p role="status" className="ef-entry__notice">{ spamControl.notice }</p> }
+    </>
   )
 }

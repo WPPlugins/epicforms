@@ -173,10 +173,14 @@ class Epicformbuilder_Services_Spam_Check_Keys {
 
 		$response = wp_safe_remote_post(
 			$url,
-			[
-				'timeout' => Epicformbuilder_Services_Captcha::TIMEOUT,
-				'body'    => $body,
-			]
+			Epicformbuilder_Services_Http::args(
+				[
+					'timeout' => Epicformbuilder_Services_Captcha::TIMEOUT,
+					'body'    => $body,
+				],
+				// Not saved yet, so not among the site's secrets: hide it in this request's log lines.
+				[ $secret ]
+			)
 		);
 
 		if ( is_wp_error( $response ) ) {
@@ -232,10 +236,14 @@ class Epicformbuilder_Services_Spam_Check_Keys {
 
 		$response = wp_safe_remote_post(
 			$url,
-			[
-				'timeout' => Epicformbuilder_Services_Captcha::TIMEOUT,
-				'body'    => $body,
-			]
+			Epicformbuilder_Services_Http::args(
+				[
+					'timeout' => Epicformbuilder_Services_Captcha::TIMEOUT,
+					'body'    => $body,
+				],
+				// Not saved yet, so not among the site's secrets: hide it in this request's log lines.
+				[ $secret ]
+			)
 		);
 
 		if ( is_wp_error( $response ) ) {

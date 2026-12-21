@@ -31125,6 +31125,10 @@ Uppy plugins must have unique \`id\` options.`;
         if (n.id === t) return n;
       return null;
     }
+    /** Tiles add-ons add to the Templates screen, in registration order. Core 1.7.0+. */
+    formTemplates() {
+      return this.admin.flatMap((t) => t.formTemplates ?? []);
+    }
     adminPages() {
       if (this.adminPagesCache) return this.adminPagesCache;
       const t = /* @__PURE__ */ new Map();

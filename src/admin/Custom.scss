@@ -90,17 +90,14 @@
     box-shadow: 0px 13px 30px 0px rgba(0, 0, 0, 0.55);
   }
 
+  // No hover rule for what's inside an option: a descendant `:hover` here
+  // painted a light box behind any element in a rich option (a product row,
+  // a field type tag). react-select's focused state already marks the row.
   .select__option {
     padding: 15px;
     background-color: #fff;
     font-size: 14px;
     cursor: pointer;
-
-    :hover {
-      background-color: #f3f4f8;
-      color: #50525e;
-      border-radius: 5px;
-    }
   }
 
   .select__option--is-selected {

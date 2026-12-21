@@ -1,0 +1,29 @@
+/* One form's page (since 1.7.0). */
+.epicforms-kit.ef-form-page {
+  .ef-form-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: -8px;
+
+    h2 { font: 700 26px var(--ef-display); margin: 4px 0 0; color: var(--ef-ink); }
+  }
+
+  .ef-form-head__line {
+    color: var(--ef-muted);
+    font-size: 14px;
+    margin-top: 4px;
+
+    a { color: var(--ef-ink); }
+  }
+
+  .ef-form-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--ef-line-strong);
+    flex-wrap: wrap;
+
+    .ef-tab { font-size: 15px; padding: 12px 12px 11px; }
+  }
+}

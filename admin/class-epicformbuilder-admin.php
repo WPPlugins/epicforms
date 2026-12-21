@@ -43,7 +43,7 @@ class Epicformbuilder_Admin {
 			'epicforms-admin-css',
 			'dist/admin.js',
 			'dist/admin.css',
-			[ 'wp-api', 'wp-element' ]
+			[ 'wp-api', 'wp-element', 'wp-i18n' ]
 		);
 	}
 

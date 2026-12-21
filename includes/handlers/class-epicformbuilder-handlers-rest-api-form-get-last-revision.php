@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/../class-epicformbuilder-rest-api-handler.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-form-pages.php';
 /* Repositories. */
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-form-drafts.php';
@@ -43,7 +44,9 @@ class Epicformbuilder_Handlers_REST_API_Form_Get_Last_Revision implements Epicfo
 
 			$form = $form_repository->get( $uid );
 
-			return new WP_REST_Response( new Epicformbuilder_Views_Json_Form_Of_Last_Revision( $form, $draft ) );
+			$links = Epicformbuilder_Services_Form_Pages::links_for( [ $uid ] );
+
+			return new WP_REST_Response( new Epicformbuilder_Views_Json_Form_Of_Last_Revision( $form, $draft, (string) ( $links[ $uid ] ?? '' ) ) );
 		} catch ( Exception $e ) {
 			return new WP_Error(
 				'epicforms_rest_api_failure',

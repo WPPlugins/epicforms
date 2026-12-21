@@ -230,12 +230,12 @@ class Epicformbuilder_Abilities {
 			],
 			'epicforms/start-export'         => [
 				'label'            => __( 'Export entries to CSV', 'epicforms' ),
-				'description'      => __( 'Exports a form’s inbox entries between two dates (inclusive, UTC) to a CSV file, as the dashboard’s Export does, and waits until it is ready. The file stays private on the site: the administrator downloads it from the form’s Export page (downloadPage). With no entries in the range, nothing is kept and status is "empty".', 'epicforms' ) . ' ' . $personal,
+				'description'      => __( 'Exports a form’s inbox entries between two dates (inclusive, days in the site’s time zone) to a CSV file, as the dashboard’s Export does, and waits until it is ready. The file stays private on the site: the administrator downloads it from the form’s Export page (downloadPage). With no entries in the range, nothing is kept and status is "empty".', 'epicforms' ) . ' ' . $personal,
 				'input_schema'     => self::object(
 					[
 						'form_id' => self::uid( __( 'The form’s id.', 'epicforms' ) ),
-						'from'    => self::date( __( 'First day, YYYY-MM-DD (UTC).', 'epicforms' ) ),
-						'to'      => self::date( __( 'Last day, YYYY-MM-DD (UTC).', 'epicforms' ) ),
+						'from'    => self::date( __( 'First day, YYYY-MM-DD, in the site’s time zone.', 'epicforms' ) ),
+						'to'      => self::date( __( 'Last day, YYYY-MM-DD, in the site’s time zone.', 'epicforms' ) ),
 					],
 					[ 'form_id', 'from', 'to' ]
 				),
@@ -253,12 +253,12 @@ class Epicformbuilder_Abilities {
 			],
 			'epicforms/get-form-statistics'  => [
 				'label'            => __( 'Get form statistics', 'epicforms' ),
-				'description'      => __( 'Returns a form’s statistics for a period (default: the last 30 days, UTC), as its Statistics page shows them: entries per day and in total, and how often each choice of its choice fields was picked.', 'epicforms' ),
+				'description'      => __( 'Returns a form’s statistics for a period (default: the last 30 days), as its Statistics page shows them, in days of the site’s time zone: entries per day and in total, and how often each choice of its choice fields was picked.', 'epicforms' ),
 				'input_schema'     => self::object(
 					[
 						'form_id' => self::uid( __( 'The form’s id.', 'epicforms' ) ),
-						'from'    => self::date( __( 'First day, YYYY-MM-DD (UTC); default 29 days before "to".', 'epicforms' ) ),
-						'to'      => self::date( __( 'Last day, YYYY-MM-DD (UTC); default today.', 'epicforms' ) ),
+						'from'    => self::date( __( 'First day, YYYY-MM-DD, in the site’s time zone; default 29 days before "to".', 'epicforms' ) ),
+						'to'      => self::date( __( 'Last day, YYYY-MM-DD, in the site’s time zone; default today.', 'epicforms' ) ),
 					],
 					[ 'form_id' ]
 				),

@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 require_once __DIR__ . '/../class-epicformbuilder-rest-api-handler.php';
+require_once __DIR__ . '/../services/class-epicformbuilder-services-logger.php';
 
 /* Repositories. */
 require_once __DIR__ . '/../repositories/class-epicformbuilder-repositories-forms.php';
@@ -41,15 +42,28 @@ class Epicformbuilder_Handlers_REST_API_Form_Change_Name implements Epicformbuil
 				);
 			}
 
+			$is_published = Epicformbuilder_Models_Form::class === get_class( $form );
+			// The title site visitors and add-ons' caches know: the published one, else the draft's.
+			$old_title = (string) ( ( $is_published ? $form->json->title : $draft_form->json->title ) ?? '' );
+			$titles    = [ (string) ( $draft_form->json->title ?? '' ) ];
+			if ( $is_published ) {
+				$titles[] = (string) ( $form->json->title ?? '' );
+			}
+			$renamed = is_string( $name ) && [] !== array_diff( $titles, [ $name ] );
+
 			$draft_form->json->title       = $name;
 			$draft_form->json->description = $description;
 			$draft_saved                   = $form_draft_repository->upsert( $draft_form );
 
 			$form_saved = true;
-			if ( Epicformbuilder_Models_Form::class === get_class( $form ) ) {
+			if ( $is_published ) {
 				$form->json->title       = $name;
 				$form->json->description = $description;
 				$form_saved              = $form_repository->upsert( $form );
+			}
+
+			if ( $renamed && $draft_saved && $form_saved ) {
+				self::announce( $uid, $name, $old_title );
 			}
 
 			return new WP_REST_Response( [ 'result' => $draft_saved && $form_saved ] );
@@ -59,6 +73,37 @@ class Epicformbuilder_Handlers_REST_API_Form_Change_Name implements Epicformbuil
 				$e->getMessage(),
 				[ 'status' => 500 ]
 			);
+		}
+	}
+
+	/**
+	 * Tells add-ons the form's title changed; a listener's error is logged,
+	 * never undoing the rename.
+	 *
+	 * @param string $uid       The form's UID.
+	 * @param string $new_title The title it has now.
+	 * @param string $old_title The title it had (the published one, else the draft's).
+	 *
+	 * @return void
+	 */
+	private static function announce( string $uid, string $new_title, string $old_title ): void {
+		try {
+			/**
+			 * Fires after a form is renamed from the dashboard (its draft and,
+			 * when published, its published version). Publishing a changed
+			 * title fires `epicforms_form_published` instead.
+			 *
+			 * Refresh what you cached about the form's title here.
+			 *
+			 * @since 1.7.0
+			 *
+			 * @param string $uid       The form's UID.
+			 * @param string $new_title The title it has now.
+			 * @param string $old_title The title it had: the published one, else the draft's.
+			 */
+			do_action( 'epicforms_form_renamed', $uid, $new_title, $old_title );
+		} catch ( Throwable $e ) {
+			Epicformbuilder_Services_Logger::log( 'An add-on failed after a form was renamed: ' . $e->getMessage(), Epicformbuilder_Services_Logger::LEVEL_ERROR );
 		}
 	}
 

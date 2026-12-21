@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Epic Forms
  * Plugin URI:        https://epicformbuilder.com
  * Description:       EpicForms is a powerful and easy-to-use form builder for WordPress. Create beautiful, flexible, and conversion-ready forms without writing any code.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Epic Solutions Limited
@@ -172,7 +172,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 /**
  * Current plugin version.
  */
-define( 'EPICFORMS_VERSION', '1.6.0' );
+define( 'EPICFORMS_VERSION', '1.7.0' );
 define( 'EPICFORMS_URL', plugin_dir_url( __FILE__ ) );
 define( 'EPICFORMS_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -284,6 +284,7 @@ add_action(
 add_action( 'plugins_loaded', [ 'Epicformbuilder_Cron', 'schedule' ] );
 add_action( Epicformbuilder_Cron::HOOK, [ 'Epicformbuilder_Cron', 'purge' ] );
 add_action( Epicformbuilder_Cron::HOOK, [ 'Epicformbuilder_Cron', 'purge_spam' ], 20 );
+add_action( Epicformbuilder_Cron::HOOK, [ 'Epicformbuilder_Services_Log_Retention', 'purge' ], 30 );
 
 // A public form submission must never be the request that pays for a schema
 // change, and two concurrent anonymous requests must never race one. These

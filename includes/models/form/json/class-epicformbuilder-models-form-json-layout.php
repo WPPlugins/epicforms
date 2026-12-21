@@ -79,13 +79,18 @@ class Epicformbuilder_Models_Form_Json_Layout implements Epicformbuilder_Models_
 	 * @return array
 	 */
 	public function jsonSerialize(): array {
+		// An item saved without every grid number (older or hand-made forms)
+		// still serialises: full width at the top, one row high, and a
+		// minimum height equal to its height.
+		$h = isset( $this->h ) ? $this->h : 1;
+
 		return [
-			'i'    => $this->i,
-			'x'    => $this->x,
-			'y'    => $this->y,
-			'w'    => $this->w,
-			'h'    => $this->h,
-			'minH' => $this->min_h,
+			'i'    => isset( $this->i ) ? $this->i : '',
+			'x'    => isset( $this->x ) ? $this->x : 0,
+			'y'    => isset( $this->y ) ? $this->y : 0,
+			'w'    => isset( $this->w ) ? $this->w : 12,
+			'h'    => $h,
+			'minH' => isset( $this->min_h ) ? $this->min_h : $h,
 		];
 	}
 }

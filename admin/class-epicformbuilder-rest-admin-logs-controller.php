@@ -12,8 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 require_once __DIR__ . '/../includes/class-epicformbuilder-rest-admin-controller.php';
-require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-log-files.php';
-require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-log-file-chunk.php';
+require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-log-problems.php';
+require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-log-sorted.php';
+require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-log-days.php';
 
 /**
  * Epicformbuilder_REST_Admin_Logs_Controller class
@@ -34,40 +35,52 @@ class Epicformbuilder_REST_Admin_Logs_Controller extends Epicformbuilder_REST_Ad
 		add_filter(
 			'epicforms_routes',
 			function ( $routes ) {
-				// GET epicforms/v1.0.0/admin/log/files.
-				$routes['api.admin.log.files'] = $this->namespace . '/log/files';
-				// GET epicforms/v1.0.0/admin/log/file/chunk.
-				$routes['api.admin.log.file.chunk'] = $this->namespace . '/log/file/chunk';
+				// GET epicforms/v1.0.0/admin/log/problems.
+				$routes['api.admin.log.problems'] = $this->namespace . '/log/problems';
+				// POST epicforms/v1.0.0/admin/log/sorted.
+				$routes['api.admin.log.sorted'] = $this->namespace . '/log/sorted';
+				// GET epicforms/v1.0.0/admin/log/days.
+				$routes['api.admin.log.days'] = $this->namespace . '/log/days';
 				return $routes;
 			}
 		);
 
-		// api.admin.log.files: GET epicforms/v1.0.0/admin/log/files.
-		register_rest_route(
-			$this->namespace,
-			'/log/files',
-			[
-				[
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => [ Epicformbuilder_Handlers_REST_API_Log_Files::class, 'callback' ],
-					'schema'              => [ Epicformbuilder_Handlers_REST_API_Log_Files::class, 'schema' ],
-					'permission_callback' => [ self::class, 'can_manage' ],
-				],
-			]
-		);
+		$sorted_args = [
+			'key'  => [
+				'description' => esc_html__( 'The key of the problem to mark as sorted.', 'epicforms' ),
+				'type'        => 'string',
+				'required'    => true,
+				'minLength'   => 1,
+				'maxLength'   => Epicformbuilder_Services_Log_Problems::MAX_KEY_BYTES,
+			],
+			'last' => [
+				'description' => esc_html__( 'Unix time of the newest entry of the problem that was seen.', 'epicforms' ),
+				'type'        => 'integer',
+				'required'    => true,
+				'minimum'     => 1,
+			],
+		];
 
-		// api.admin.log.file.chunk: GET epicforms/v1.0.0/admin/log/file/chunk.
-		register_rest_route(
-			$this->namespace,
-			'/log/file/chunk',
-			[
+		$routes = [
+			'/log/problems' => [ WP_REST_Server::READABLE, Epicformbuilder_Handlers_REST_API_Log_Problems::class, [] ],
+			'/log/sorted'   => [ WP_REST_Server::CREATABLE, Epicformbuilder_Handlers_REST_API_Log_Sorted::class, $sorted_args ],
+			'/log/days'     => [ WP_REST_Server::READABLE, Epicformbuilder_Handlers_REST_API_Log_Days::class, [] ],
+		];
+
+		foreach ( $routes as $path => [ $methods, $handler, $args ] ) {
+			register_rest_route(
+				$this->namespace,
+				$path,
 				[
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => [ Epicformbuilder_Handlers_REST_API_Log_File_Chunk::class, 'callback' ],
-					'schema'              => [ Epicformbuilder_Handlers_REST_API_Log_File_Chunk::class, 'schema' ],
-					'permission_callback' => [ self::class, 'can_manage' ],
-				],
-			]
-		);
+					[
+						'methods'             => $methods,
+						'callback'            => [ $handler, 'callback' ],
+						'schema'              => [ $handler, 'schema' ],
+						'args'                => $args,
+						'permission_callback' => [ self::class, 'can_manage' ],
+					],
+				]
+			);
+		}
 	}
 }

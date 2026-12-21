@@ -137,6 +137,11 @@ class Epicformbuilder_Privacy {
 			'epicforms'
 		) . '</p>';
 
+		$content .= '<p>' . esc_html__(
+			'When something goes wrong, Epic Forms writes an error log on this site that can include what a visitor entered in the form. Error logs are deleted after 30 days.',
+			'epicforms'
+		) . '</p>';
+
 		wp_add_privacy_policy_content( __( 'Epic Forms', 'epicforms' ), wp_kses_post( $content ) );
 	}
 
@@ -199,7 +204,7 @@ class Epicformbuilder_Privacy {
 			'epicforms-zapier/epicforms-zapier.php'       => 'Zapier',
 			'epicforms-stripe/epicforms-stripe.php'       => 'Stripe',
 			'epicforms-paypal/epicforms-paypal.php'       => 'PayPal',
-			'epicforms-authorizenet/epicforms-authorizenet.php' => 'Authorize.Net',
+			'epicforms-authorizenet/epicforms-authorizenet.php' => 'Authorize.net',
 			'epicforms-awss3upload/epicforms-awss3upload.php' => 'Amazon S3',
 			'epicforms-cloudflarer2upload/epicforms-cloudflarer2upload.php' => 'Cloudflare R2',
 			'epicforms-googlecloudstorage/epicforms-googlecloudstorage.php' => 'Google Cloud Storage',

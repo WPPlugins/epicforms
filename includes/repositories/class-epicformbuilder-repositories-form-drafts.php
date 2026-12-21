@@ -78,12 +78,30 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 	/**
 	 * Get user's draft forms of the recent versions
 	 *
-	 * @param int $start
-	 * @param int $limit
+	 * @since 1.7.0 Takes `$search`.
+	 *
+	 * @param int    $start  Offset.
+	 * @param int    $limit  Page size.
+	 * @param string $search Only drafts whose title contains this text; '' for all.
 	 * @return Epicformbuilder_Models_Forms[]|Epicformbuilder_Models_Form_Draft[]
 	 * @throws Exception
 	 */
-	public function all( int $start = 0, int $limit = 5 ): array {
+	public function all( int $start = 0, int $limit = 5, string $search = '' ): array {
+		global $wpdb;
+
+		$filter = '';
+		$args   = [];
+
+		if ( '' !== $search ) {
+			// LOWER() on both sides: MySQL's JSON_UNQUOTE() result compares case-sensitively.
+			$filter = ' AND LOWER( JSON_UNQUOTE( JSON_EXTRACT( d.json, %s ) ) ) LIKE LOWER( %s )';
+			$args[] = '$.title';
+			$args[] = '%' . $wpdb->esc_like( $search ) . '%';
+		}
+
+		$args[] = $start;
+		$args[] = $limit;
+
 		$sql  = '
 			SELECT
 				d.uid,
@@ -95,11 +113,11 @@ class Epicformbuilder_Repositories_Form_Drafts implements Epicformbuilder_Reposi
 			FROM {epicforms_form_drafts d}
 			WHERE
 				{owner d}
-				AND d.is_deleted = 0
+				AND d.is_deleted = 0' . $filter . '
 			ORDER BY d.updated_utc DESC
 			LIMIT %d, %d
 		';
-		$rows = Epicformbuilder_Db::get_results( $sql, [ $start, $limit ] );
+		$rows = Epicformbuilder_Db::get_results( $sql, $args );
 
 		$form_factory = new Epicformbuilder_Factories_Form();
 		$forms        = [];

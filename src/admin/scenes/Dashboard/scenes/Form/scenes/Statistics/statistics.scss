@@ -1,0 +1,96 @@
+/* The Statistics tab (since 1.7.0). */
+.epicforms-kit {
+  .ef-statistics__error { padding: 14px 20px; }
+
+  .ef-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .ef-kpi {
+    padding: 18px 20px;
+    border-right: 1px solid var(--ef-line);
+
+    &:last-child { border-right: 0; }
+  }
+
+  .ef-kpi__label { font: 500 12px var(--ef-display); color: var(--ef-muted); }
+  .ef-kpi__value { font: 700 26px/1.15 var(--ef-display); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .ef-kpi__hint { font-size: 12px; color: var(--ef-muted); margin-top: 2px; min-height: 1em; }
+
+  .ef-chart { padding: 18px 20px 14px; border-top: 1px solid var(--ef-line); }
+
+  .ef-bars { display: flex; gap: 8px; }
+
+  .ef-bars__y {
+    position: relative;
+    width: 24px;
+    flex: none;
+
+    span {
+      position: absolute;
+      right: 0;
+      transform: translateY(50%);
+      font-size: 11px;
+      color: var(--ef-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .ef-bars__plot { position: relative; flex: 1; min-width: 0; }
+
+  .ef-bars__grid {
+    position: absolute;
+    inset: 0 0 auto 0;
+
+    span { position: absolute; left: 0; right: 0; border-top: 1px solid var(--ef-line); }
+  }
+
+  .ef-bars__plot svg { position: relative; display: block; overflow: visible; }
+
+  .ef-bar rect { fill: var(--ef-bar); }
+  .ef-bar:hover rect { fill: var(--ef-muted); }
+  .ef-bar--last rect { fill: var(--ef-accent); }
+
+  .ef-bars__x {
+    position: relative;
+    height: 24px;
+
+    span {
+      position: absolute;
+      top: 6px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--ef-muted);
+      white-space: nowrap;
+    }
+  }
+
+  .ef-choices-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+  .ef-choices {
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    h4 { font: 600 14px var(--ef-display); margin: 0 0 4px; }
+  }
+
+  .ef-choice {
+    display: grid;
+    grid-template-columns: minmax(90px, 140px) 1fr 70px;
+    gap: 12px;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .ef-choice__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ef-choice__track { height: 10px; background: #eef0f5; border-radius: 5px; overflow: hidden; }
+  .ef-choice__fill { display: block; height: 100%; background: var(--ef-accent); opacity: .75; border-radius: 5px; }
+  .ef-choice__value { text-align: right; font-variant-numeric: tabular-nums; color: var(--ef-muted); font-size: 13px; }
+
+  @media (max-width: 782px) {
+    .ef-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ef-kpi:nth-child(2) { border-right: 0; }
+    .ef-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--ef-line); }
+    .ef-choices-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}

@@ -1,0 +1,46 @@
+/* The Forms table (since 1.7.0). */
+.epicforms-kit.ef-forms {
+  .ef-search { width: 240px; max-width: 100%; }
+
+  .ef-form-name {
+    font: 600 15px var(--ef-display);
+    color: var(--ef-ink);
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  .ef-state {
+    font: 600 11px var(--ef-display);
+    border-radius: 10px;
+    padding: 2px 8px;
+    margin-left: 8px;
+    white-space: nowrap;
+    vertical-align: 2px;
+  }
+
+  .ef-state--published { background: var(--ef-ok-soft); color: var(--ef-ok); }
+  .ef-state--draft { background: var(--ef-line); color: var(--ef-ink); }
+  .ef-state--changes { background: var(--ef-warn-soft); color: var(--ef-warn); }
+
+  .ef-form-sub { font-size: 13px; color: var(--ef-muted); margin-top: 3px; }
+
+  .ef-last { color: var(--ef-muted); font-size: 13px; white-space: nowrap; }
+
+  .ef-actions { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+
+  .ef-table td:first-child { min-width: 260px; }
+}
+
+/* Beats the kit's reset of the dashboard's `#epicforms td`. */
+#epicforms .epicforms-kit.ef-forms .ef-table td:last-child,
+#epicforms .epicforms-kit.ef-forms .ef-table th:last-child { text-align: right; }
+
+.epicforms-kit.ef-forms {
+  .ef-actions__note { font-size: 13px; white-space: nowrap; }
+
+  .ef-forms__first { text-align: center; padding: 32px 20px; }
+
+  .ef-entries__more { text-align: center; padding: 14px; border-top: 1px solid var(--ef-line); }
+  .ef-entries__more .ef-error { margin-top: 8px; }
+}

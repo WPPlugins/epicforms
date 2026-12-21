@@ -1,0 +1,17 @@
+/* The Export tab (since 1.7.0). */
+.epicforms-kit {
+  .ef-export {
+    padding: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+
+    .ef-period { align-items: flex-start; }
+  }
+
+  .ef-export__hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--ef-muted); }
+  .ef-export__count-error { flex-basis: 100%; margin: 0; }
+  .ef-export__notice { padding: 12px 20px 0; }
+  .ef-entries__more { text-align: center; padding: 14px; border-top: 1px solid var(--ef-line); }
+}

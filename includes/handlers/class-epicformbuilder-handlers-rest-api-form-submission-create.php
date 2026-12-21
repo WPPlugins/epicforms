@@ -366,15 +366,17 @@ class Epicformbuilder_Handlers_REST_API_Form_Submission_Create implements Epicfo
 					// retry, because the replay guard above correctly refuses a token
 					// whose submission exists. One broken addon would strand every
 					// visitor on that form.
-					Epicformbuilder_Services_Logger::log(
-						sprintf(
-							'epicforms_submission_after_create failed for submission %1$s: %2$s in %3$s:%4$d',
-							$token->uid,
-							$e->getMessage(),
-							$e->getFile(),
-							$e->getLine()
-						),
-						Epicformbuilder_Services_Logger::LEVEL_ERROR
+					Epicformbuilder_Services_Logger::error(
+						'epicforms_submission_addon_failed',
+						$e->getMessage(),
+						[
+							'hook'       => 'epicforms_submission_after_create',
+							'submission' => $token->uid,
+							'form'       => $form_uid,
+							'exception'  => get_class( $e ),
+							'file'       => $e->getFile(),
+							'line'       => $e->getLine(),
+						]
 					);
 				}
 			}

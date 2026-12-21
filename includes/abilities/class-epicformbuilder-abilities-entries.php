@@ -155,8 +155,8 @@ class Epicformbuilder_Abilities_Entries {
 			'formId'       => $export->form_uid,
 			'status'       => $empty ? 'empty' : ( self::EXPORT_STATUSES[ $export->status ] ?? 'failed' ),
 			'entries'      => (int) $export->items,
-			'from'         => $export->from_utc->format( 'Y-m-d' ),
-			'to'           => $export->to_utc->format( 'Y-m-d' ),
+			'from'         => self::site_day( $export->from_utc ),
+			'to'           => self::site_day( $export->to_utc ),
 			'startedAt'    => self::time( $export->started_utc ),
 			'finishedAt'   => self::time( $export->finished_utc ?? null ),
 			'downloadPage' => self::export_page( $export->form_uid ),
@@ -184,8 +184,8 @@ class Epicformbuilder_Abilities_Entries {
 			'formId'       => (string) $row['form_uid'],
 			'status'       => self::EXPORT_STATUSES[ $status ] ?? 'failed',
 			'entries'      => (int) $row['items'],
-			'from'         => substr( (string) $row['from_utc'], 0, 10 ),
-			'to'           => substr( (string) $row['to_utc'], 0, 10 ),
+			'from'         => self::site_day( new DateTime( (string) $row['from_utc'], new DateTimeZone( 'UTC' ) ) ),
+			'to'           => self::site_day( new DateTime( (string) $row['to_utc'], new DateTimeZone( 'UTC' ) ) ),
 			'startedAt'    => self::stored_time( $row['started_utc'] ?? null ),
 			'finishedAt'   => self::stored_time( $row['finished_utc'] ?? null ),
 			'downloadPage' => self::export_page( (string) $row['form_uid'] ),
@@ -206,7 +206,8 @@ class Epicformbuilder_Abilities_Entries {
 			return $draft;
 		}
 
-		$to   = isset( $input['to'] ) ? self::day( (string) $input['to'] ) : new DateTime( 'today', new DateTimeZone( 'UTC' ) );
+		// Days on the site's clock, as the Statistics page counts them.
+		$to   = isset( $input['to'] ) ? self::day( (string) $input['to'] ) : self::day( ( new DateTime( 'now', wp_timezone() ) )->format( 'Y-m-d' ) );
 		$from = isset( $input['from'] ) ? self::day( (string) $input['from'] ) : ( null === $to ? null : ( clone $to )->modify( '-29 days' ) );
 
 		if ( null === $from || null === $to || $from > $to ) {
@@ -424,6 +425,18 @@ class Epicformbuilder_Abilities_Entries {
 		$day = DateTime::createFromFormat( '!Y-m-d', $value, new DateTimeZone( 'UTC' ) );
 
 		return false !== $day && $day->format( 'Y-m-d' ) === $value ? $day : null;
+	}
+
+	/**
+	 * The site's day (Settings > General time zone) a stored UTC moment of an
+	 * export's range falls on: the days the export was asked for.
+	 *
+	 * @param DateTimeInterface $utc Moment.
+	 *
+	 * @return string `Y-m-d`.
+	 */
+	private static function site_day( DateTimeInterface $utc ): string {
+		return wp_date( 'Y-m-d', $utc->getTimestamp() );
 	}
 
 	/**

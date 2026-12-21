@@ -96,13 +96,8 @@ export default function Settings() {
   return (
     <div key={ `settings-${ sidebar.settings.id }` } className="components-panel-content">
       <div className="components-panel__section components-panel__section_flex">
-        <div>
-          <div className="components-panel__title">
-            { getLabel( settings.component ) }
-          </div>
-          <button type="button" className="components-panel__crumb-link" onClick={ closeSidebar }>
-            { sidebar.settings.fields ? 'Form' : 'Actions' }
-          </button>
+        <div className="components-panel__title">
+          { getLabel( settings.component ) }
         </div>
         <button type="button" className="btn btn__close-panel btn__close-panel_settings" onClick={ closeSidebar } aria-label="Close settings">
           <CloseSVG/>

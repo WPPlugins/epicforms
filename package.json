@@ -1,6 +1,6 @@
 {
   "name": "com.epicforms",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -19,7 +19,6 @@
     "@uppy/status-bar": "^5.0.0",
     "@uppy/xhr-upload": "^5.0.0",
     "animate.css": "4.1.1",
-    "apexcharts": "4.5.0",
     "buffer": "6.0.3",
     "country-state-city": "3.2.1",
     "date-fns": "3.6.0",
@@ -30,7 +29,6 @@
     "qrcode": "1.5.4",
     "quill": "2.0.3",
     "quill-mention": "6.0.2",
-    "react-apexcharts": "git+ssh://git@github.com:Epic-Form-Builder/react-apexcharts#no-src-ignore",
     "react-color": "2.19.3",
     "react-date-range": "git+ssh://git@github.com:Epic-Form-Builder/react-date-range.git#jsx",
     "react-datepicker": "8.8.0",
@@ -62,6 +60,7 @@
     "@wordpress/blocks": "^15.5.0",
     "@wordpress/components": "^30.5.0",
     "@wordpress/element": "^6.32.0",
+    "@wordpress/i18n": "^6.5.0",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.28",
     "react": "18.3.1",

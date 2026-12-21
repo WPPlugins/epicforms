@@ -1,33 +1,28 @@
-import React, { useState } from 'react'
+import React from 'react'
 import Submission from '../Submission'
+import { dayHeading } from '../SubmissionsFolder/days'
 
-/* `actions( submission )` (optional) renders controls beside each row, e.g.
-   the spam folder's Not spam / Delete. */
-export default function Section ({ index, title, children, actions }) {
-
-  const [checked, setChecked] = useState((0 === index || 1 === index))
-
+/* One day of entries: its heading and one row per entry. `actions(
+   submission )` (optional) renders controls beside each row, e.g. the spam
+   folder's Not spam / Delete. */
+export default function Section ( { title, children, actions, showFormName = false } ) {
   return (
-    <div className="tab">
-      <input type="checkbox" id={ `chk${index}` } checked={ checked } onChange={ e => setChecked(!checked) }/>
-      <label className="tab-label" htmlFor={ `chk${index}` }>{ title }</label>
-      <div className="tab-content" style={{ display: checked ? 'block' : 'none' }}>
-        {
-          children.map((submission, idx) => {
-            return <Submission
-              key={ `sub${index}_${idx}` }
-              title={ submission.form.title }
-              uid={ submission.uid }
-              fields={ submission.fields }
-              blurred={ submission.blurred }
-              createdUTC={ submission.createdUTC }
-              viewedUTC={ submission.viewedUTC }
-              spam={ submission.spam || null }
-              actions={ actions ? actions( submission ) : null }
-            />
-          })
-        }
-      </div>
+    <div className="ef-day-group">
+      <div className="ef-day">{ dayHeading( title, children.length ) }</div>
+      { children.map( submission => (
+        <Submission
+          key={ submission.uid }
+          title={ submission.form?.deleted ? '' : submission.form?.title }
+          uid={ submission.uid }
+          fields={ submission.fields }
+          blurred={ submission.blurred }
+          createdUTC={ submission.createdUTC }
+          viewedUTC={ submission.viewedUTC }
+          spam={ submission.spam || null }
+          showFormName={ showFormName }
+          actions={ actions ? actions( submission ) : null }
+        />
+      ) ) }
     </div>
   )
 }

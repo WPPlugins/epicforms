@@ -283,11 +283,12 @@ export interface HeaderItemProps {
   pathname?: string
 }
 
-// What core hands an entries folder's Component: the form's uid, and
+// What core hands an entries folder's Component: the form's uid (null on the
+// all-forms list, for a folder with `allForms`; core 1.7.0+), and
 // `refreshCount()`, which re-reads the folder's count for its tab (call it
 // after deleting or moving entries). Core 1.3.0+.
 export interface EntryFolderProps {
-  formId: string
+  formId: string | null
   refreshCount: () => void
 }
 
@@ -298,11 +299,25 @@ export interface EntryFolderProps {
 // Selecting the tab (or opening `#/form/<id>/responses?folder=<id>`) draws
 // `Component` in place of the entries list. `id` must differ from 'inbox'
 // and 'spam'; a repeated id is ignored. Core 1.3.0+.
+// `allForms: true` (core 1.7.0+) also puts the folder on the Dashboard's
+// all-forms list, where `count` and `Component` get `formId: null`, meaning
+// all of the current owner's forms; its rows should then show each entry's
+// form name.
 export interface EntryFolder {
   id: string
   label: string
-  count?: ( formId: string ) => Promise<number>
+  count?: ( formId: string | null ) => Promise<number>
   Component: ComponentType<EntryFolderProps>
+  allForms?: boolean
+}
+
+/** A tile on the Templates screen; clicking it creates a form from the PHP filter `epicforms_form_template` with `id` as the alias. */
+export interface FormTemplateTile {
+  id: string
+  title: string
+  description: string
+  tags: string[]
+  icon?: string
 }
 
 export interface AdminParts {
@@ -318,6 +333,8 @@ export interface AdminParts {
   entryActions?: EntryAction[]
   formSettings?: FormSettingsSection[]
   entryFolders?: EntryFolder[]
+  /** Extra tiles on the Templates screen, after the built-in ones; built-in ids cannot be replaced. Core 1.7.0+. */
+  formTemplates?: FormTemplateTile[]
   /**
    * Called instead of opening the "available with the … add-on" note when
    * someone activates a locked add-on tile in the editor's palette (the first

@@ -31,13 +31,15 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * Returns generator since some spam accounts
 	 * have 10th thousands of forms created
 	 *
-	 * @param string   $form Form UID.
-	 * @param DateTime $from First day of the range.
-	 * @param DateTime $to   Last day of the range.
+	 * @since 1.7.0 Takes the first and last moment, not whole UTC days.
+	 *
+	 * @param string            $form Form UID.
+	 * @param DateTimeInterface $from First moment of the range (inclusive).
+	 * @param DateTimeInterface $to   Last moment of the range (inclusive).
 	 * @return Generator
 	 * @throws Exception
 	 */
-	public function get_form_revisions_by_submissions_in_range( string $form, DateTime $from, DateTime $to ): Generator {
+	public function get_form_revisions_by_submissions_in_range( string $form, DateTimeInterface $from, DateTimeInterface $to ): Generator {
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = '
 			SELECT
@@ -60,7 +62,7 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 
 		// One row per form revision that has submissions in range: a handful,
 		// so a single buffered read is fine.
-		$rows = Epicformbuilder_Db::get_results( $sql, [ $form, $from->format( 'Y-m-d 00:00:00' ), $to->format( 'Y-m-d 23:59:59' ) ] );
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $form, gmdate( 'Y-m-d H:i:s', $from->getTimestamp() ), gmdate( 'Y-m-d H:i:s', $to->getTimestamp() ) ] );
 
 		foreach ( $rows as $row ) {
 			$form = $this->form_factory->form(
@@ -202,6 +204,41 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 	 * @return array<string, string> Form uid => stored JSON.
 	 */
 	public function published_json( int $start = 0, int $limit = 100 ): array {
+		return $this->published_json_page( '', $start, $limit );
+	}
+
+	/**
+	 * Returns the raw JSON of published forms of the latest revision, in uid
+	 * order, starting after a uid. Paging with the last uid of each page
+	 * reads every form once even while forms are published or deleted
+	 * meanwhile (an offset would shift).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $after_uid Uid to start after; '' starts at the first form.
+	 * @param int    $limit     Number of forms to return.
+	 *
+	 * @return array<string, string> Form uid => stored JSON.
+	 */
+	public function published_json_after( string $after_uid = '', int $limit = 100 ): array {
+		return $this->published_json_page( $after_uid, 0, $limit );
+	}
+
+	/**
+	 * One page of published_json() / published_json_after(): the latest
+	 * revision of each of the owner's forms after a uid, not deleted, in uid
+	 * order. The LIMIT stays outside the join, so a form whose latest
+	 * revision is deleted never takes a place on the page. The MAX(revision)
+	 * subquery still groups every remaining uid of the owner on each page,
+	 * which is fine at current sizes.
+	 *
+	 * @param string $after_uid Uid to start after ('' for every form; uids are never empty).
+	 * @param int    $start     Offset to start from.
+	 * @param int    $limit     Number of forms to return.
+	 *
+	 * @return array<string, string> Form uid => stored JSON.
+	 */
+	private function published_json_page( string $after_uid, int $start, int $limit ): array {
 		$sql  = '
 			SELECT
 				ef.uid,
@@ -210,14 +247,14 @@ class Epicformbuilder_Repositories_Forms implements Epicformbuilder_Repository {
 			INNER JOIN (
 				SELECT uid, MAX(revision) AS max_revision
 				FROM {epicforms_forms}
-				WHERE {owner}
+				WHERE {owner} AND uid > %s
 				GROUP BY uid
 			) ef_recents ON ef_recents.uid = ef.uid AND ef_recents.max_revision = ef.revision AND ef.is_deleted = 0
-			WHERE {owner ef}
+			WHERE {owner ef} AND ef.uid > %s
 			ORDER BY ef.uid ASC
 			LIMIT %d, %d
 		';
-		$rows = Epicformbuilder_Db::get_results( $sql, [ $start, $limit ] );
+		$rows = Epicformbuilder_Db::get_results( $sql, [ $after_uid, $after_uid, $start, $limit ] );
 
 		return array_column( (array) $rows, 'json', 'uid' );
 	}

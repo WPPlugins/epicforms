@@ -74,6 +74,11 @@ export const publish = id => {
 export const SAVE_FORM_LAYOUT = 'scenes/Builder/data/form/SAVE_FORM_LAYOUT'
 export const saveFormLayout = ( step, layout ) => ({ type: SAVE_FORM_LAYOUT, step, layout })
 
+/* The grid settling on its own (fields below a re-measured one moving up or
+   down), not the owner moving anything: stored, but not an edit (store.js). */
+export const SETTLE_FORM_LAYOUT = 'scenes/Builder/data/form/SETTLE_FORM_LAYOUT'
+export const settleFormLayout = ( step, layout ) => ({ type: SETTLE_FORM_LAYOUT, step, layout })
+
 export const REMOVE_COMPONENT = 'scenes/Builder/data/form/REMOVE_COMPONENT'
 export const removeComponent = id => ({ type: REMOVE_COMPONENT, id })
 

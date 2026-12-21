@@ -20,6 +20,7 @@ require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-res
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-spam-count.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-spam-delete.php';
 require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-submission-action-resend.php';
+require_once __DIR__ . '/../includes/handlers/class-epicformbuilder-handlers-rest-api-submissions-summary.php';
 
 
 /**
@@ -38,6 +39,11 @@ class Epicformbuilder_REST_Admin_Submissions_Controller extends Epicformbuilder_
 				 * GET epicforms/v1.0.0/admin/submissions/recent?start=0&limit=10
 				 */
 				$routes['api.admin.submissions.recent.get'] = $this->namespace . '/submissions/recent';
+
+				/**
+				 * GET epicforms/v1.0.0/admin/submissions/summary (since 1.7.0)
+				 */
+				$routes['api.admin.submissions.summary'] = $this->namespace . '/submissions/summary';
 
 				/**
 				 * GET epicforms/v1.0.0/admin/submissions/<submission>
@@ -87,6 +93,22 @@ class Epicformbuilder_REST_Admin_Submissions_Controller extends Epicformbuilder_
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => [ Epicformbuilder_Handlers_REST_API_Submissions_Recent::class, 'callback' ],
 					'schema'              => [ Epicformbuilder_Handlers_REST_API_Submissions_Recent::class, 'schema' ],
+					'permission_callback' => [ self::class, 'can_manage' ],
+				],
+			],
+		);
+
+		/**
+		 * /wp-json/epicforms/v1.0.0/admin/submissions/summary (since 1.7.0)
+		 */
+		register_rest_route(
+			$this->namespace,
+			'/submissions/summary',
+			[
+				[
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => [ Epicformbuilder_Handlers_REST_API_Submissions_Summary::class, 'callback' ],
+					'schema'              => [ Epicformbuilder_Handlers_REST_API_Submissions_Summary::class, 'schema' ],
 					'permission_callback' => [ self::class, 'can_manage' ],
 				],
 			],

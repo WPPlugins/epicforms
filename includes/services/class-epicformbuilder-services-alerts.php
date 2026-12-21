@@ -359,13 +359,16 @@ class Epicformbuilder_Services_Alerts {
 		$request  = self::request( $action, $message );
 		$response = wp_safe_remote_post(
 			$request['url'],
-			[
-				'timeout'     => self::TIMEOUT,
-				'redirection' => 0,
-				'headers'     => [ 'Content-Type' => 'application/json; charset=utf-8' ],
-				'body'        => wp_json_encode( $request['payload'] ),
-				'data_format' => 'body',
-			]
+			Epicformbuilder_Services_Http::args(
+				[
+					'timeout'     => self::TIMEOUT,
+					'redirection' => 0,
+					'headers'     => [ 'Content-Type' => 'application/json; charset=utf-8' ],
+					'body'        => wp_json_encode( $request['payload'] ),
+					'data_format' => 'body',
+				],
+				[ $request['url'] ]
+			)
 		);
 
 		if ( self::accepted( $action, $response ) ) {

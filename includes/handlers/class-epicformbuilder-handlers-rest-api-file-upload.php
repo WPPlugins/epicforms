@@ -81,12 +81,17 @@ class Epicformbuilder_Handlers_REST_API_File_Upload implements Epicformbuilder_R
 		$backend = Epicformbuilder_Services_File_Storage::for_field( $ctx['field'] );
 
 		if ( null === $backend ) {
-			Epicformbuilder_Services_Logger::log(
-				sprintf( 'A File field uses the storage "%s", which is not available; the upload was refused.', Epicformbuilder_Services_File_Storage::field_storage( $ctx['field'] ) ),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_file_storage_failed',
+				'A File field uses a storage that is not available; the upload was refused.',
+				[
+					'storage' => Epicformbuilder_Services_File_Storage::field_storage( $ctx['field'] ),
+					'form'    => $ctx['form_uid'],
+					'field'   => $ctx['field_id'],
+				]
 			);
 
-			return new WP_Error(
+			return Epicformbuilder_Services_Logger::quiet_error(
 				'epicforms_file_storage_unavailable',
 				__( 'File uploads are not available on this form right now.', 'epicforms' ),
 				[ 'status' => 503 ]
@@ -128,16 +133,22 @@ class Epicformbuilder_Handlers_REST_API_File_Upload implements Epicformbuilder_R
 				$ctx['field']
 			);
 		} catch ( Throwable $e ) {
-			$locator = new WP_Error( 'epicforms_file_storage_failed', __( 'The file could not be uploaded. Please try again.', 'epicforms' ), [ 'status' => 500 ] );
+			$locator = Epicformbuilder_Services_Logger::quiet_error( 'epicforms_file_storage_failed', __( 'The file could not be uploaded. Please try again.', 'epicforms' ), [ 'status' => 500 ] );
 
-			Epicformbuilder_Services_Logger::log(
-				sprintf( 'Storing an upload failed (storage: %1$s, %2$s).', $backend->id(), get_class( $e ) ),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_file_storage_failed',
+				'Storing an upload failed.',
+				[
+					'storage'   => $backend->id(),
+					'exception' => get_class( $e ),
+					'form'      => $ctx['form_uid'],
+					'field'     => $ctx['field_id'],
+				]
 			);
 		}
 
 		if ( ! is_array( $locator ) ) {
-			return is_wp_error( $locator ) ? self::visitor_error( $locator ) : self::storage_failed();
+			return is_wp_error( $locator ) ? self::visitor_error( $locator, $backend->id() ) : self::storage_failed();
 		}
 
 		$value = [
@@ -199,15 +210,31 @@ class Epicformbuilder_Handlers_REST_API_File_Upload implements Epicformbuilder_R
 	 * A backend's error as the visitor sees it: its message, status 4xx/5xx
 	 * kept, never anything else.
 	 *
-	 * @param WP_Error $error Backend error.
+	 * Logged once: an `epicforms` error was logged when the backend made it,
+	 * any other one is logged here, with the storage it came from.
+	 *
+	 * @param WP_Error $error   Backend error.
+	 * @param string   $storage The backend's id.
 	 *
 	 * @return WP_Error
 	 */
-	private static function visitor_error( WP_Error $error ): WP_Error {
+	private static function visitor_error( WP_Error $error, string $storage ): WP_Error {
 		$data   = (array) $error->get_error_data();
 		$status = isset( $data['status'] ) && (int) $data['status'] >= 400 ? (int) $data['status'] : 500;
+		$code   = (string) $error->get_error_code();
 
-		return new WP_Error( 'epicforms_file_storage_failed', $error->get_error_message(), [ 'status' => $status ] );
+		if ( 0 !== strpos( $code, 'epicforms' ) ) {
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_file_storage_failed',
+				$error->get_error_message(),
+				[
+					'storage' => $storage,
+					'error'   => $code,
+				]
+			);
+		}
+
+		return Epicformbuilder_Services_Logger::quiet_error( 'epicforms_file_storage_failed', $error->get_error_message(), [ 'status' => $status ] );
 	}
 
 	/**

@@ -1,145 +1,165 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import * as dateFns from 'date-fns'
-import { toZonedTime } from 'date-fns-tz'
-import { DateRangePicker } from 'react-date-range'
+import { __, _n, sprintf } from '@wordpress/i18n'
 
-import Preloader from '../../../../../../components/preloaders/Pulse2'
-
-import 'react-date-range/src/styles.scss'
-import 'react-date-range/src/theme/default.scss'
+import usePopup from '@epicformbuilder/admin/hooks/Popup'
+import { deleteExport, fetchExportCount, fetchExports } from '../../../../../../services/api'
+import { Panel, PanelHead, PeriodSelect, periodRange, siteToday, DataTable, Button, Empty } from '../../../../../../components/Kit'
+import { formatDayRange, formatMoment, siteDay } from '../../../../../../services/locale'
 import Progress from './components/Progress'
-import { fetchExports, more } from '../../../../../../services/api'
 import Download from './components/Download'
+import './export.scss'
 
+const PER_REQUEST = 10
+
+/* A stored "Y-m-d H:i:s" UTC time as a Date. */
+const utcTime = utc => new Date( String( utc ).replace( ' ', 'T' ) + 'Z' )
+
+/* An export's days, "9 Nov – 8 Dec 2026": the site's days its stored UTC
+   range (first and last moment) covers. */
+const datesOf = ex => formatDayRange( siteDay( utcTime( ex.from ) ), siteDay( utcTime( ex.to ) ) )
 
 export default function Export () {
-
   const { uid } = useParams()
+  const { openPopup } = usePopup()
 
-  const [state, setState] = useState({
-    preloader: false,
-    start: 0,
-    more: true,
-    dates: [{
-      startDate: dateFns.sub(toZonedTime(new Date(), window.__EPICFORMBUILDER__.__USER__.settings.timezone), { days: 29 }),
-      endDate: toZonedTime(new Date(), window.__EPICFORMBUILDER__.__USER__.settings.timezone),
-      key: 'selection'
-    }],
-    exports: []
-  })
+  const [ period, setPeriod ] = useState( () => ( { preset: '30', ...periodRange( '30', siteToday() ) } ) )
+  const [ count, setCount ] = useState( null )
+  const [ countFailed, setCountFailed ] = useState( false )
+  const [ exports, setExports ] = useState( [] )
+  const [ more, setMore ] = useState( false )
+  const [ loaded, setLoaded ] = useState( false )
+  const [ notice, setNotice ] = useState( '' )
+  const [ invalid, setInvalid ] = useState( false )
 
-  const exportsPerRequest = 10
+  useEffect( () => {
+    let live = true
+    setCount( null )
+    setCountFailed( false )
+    fetchExportCount( uid, period.start, period.end )
+      .then( body => live && setCount( Number( body?.count ) || 0 ) )
+      .catch( () => live && setCountFailed( true ) )
+    return () => { live = false }
+  }, [ uid, period.start, period.end ] )
 
-  const handleTheLoadLastOne = (start, limit) => {
-    return more(fetchExports.bind(this, uid), start, limit)
-      .then(exports =>  {
-        setState({
-          ...state,
-          exports: exports.concat(state.exports),
-          start: state.exports.length + exports.length,
-          more: Object.values(exports).reduce((acc, s) => { acc += s.length; return acc; }, 0) === exportsPerRequest
-        })
-      })
-  }
+  useEffect( () => {
+    fetchExports( uid, 0, PER_REQUEST )
+      .then( list => {
+        const rows = Array.isArray( list ) ? list : []
+        setExports( rows )
+        setMore( PER_REQUEST === rows.length )
+        setLoaded( true )
+      } )
+      .catch( () => setLoaded( true ) )
+  }, [ uid ] )
 
-  useEffect(() => {
-      more( fetchExports.bind( this, uid ), state.start, exportsPerRequest )
-        .then( exports => {
-          setState({
-            ...state,
-            exports: state.exports.concat( exports ),
-            start: state.exports.length + exports.length,
-            more: Object.values(exports).reduce((acc, s) => { acc += s.length; return acc; }, 0) === exportsPerRequest
-          })
-        })
+  /* After an export finishes: put the newest one at the top. */
+  const addNewest = ( start, limit ) => fetchExports( uid, start, limit )
+    .then( list => setExports( prev => [ ...( list || [] ), ...prev.filter( e => ! ( list || [] ).some( n => n.uid === e.uid ) ) ] ) )
+    .catch( () => {} )
+
+  const loadMore = () => fetchExports( uid, exports.length, PER_REQUEST )
+    .then( list => {
+      const rows = Array.isArray( list ) ? list : []
+      setExports( prev => [ ...prev, ...rows.filter( r => ! prev.some( p => p.uid === r.uid ) ) ] )
+      setMore( PER_REQUEST === rows.length )
+    } )
+    .catch( () => {} )
+
+  const remove = ex => openPopup( {
+    type: 'confirm',
+    title: __( 'Delete this export', 'epicforms' ),
+    description: sprintf( __( 'Delete %s for good? This can’t be undone.', 'epicforms' ), ex.filename ),
+    confirmLabel: __( 'Yes, delete it', 'epicforms' ),
+    onConfirm: async () => {
+      try {
+        await deleteExport( uid, ex.uid )
+        setExports( prev => prev.filter( e => e.uid !== ex.uid ) )
+        setNotice( '' )
+      } catch ( error ) {
+        // Already gone (deleted in another tab, say): it leaves the list too.
+        if ( 404 === error?.data?.status ) {
+          setExports( prev => prev.filter( e => e.uid !== ex.uid ) )
+        }
+        setNotice( error?.message || __( 'The export couldn’t be deleted.', 'epicforms' ) )
+      }
     },
-    [uid]
+  } )
+
+  const n = count ?? 0
+  const columns = [
+    { key: 'file', label: __( 'File', 'epicforms' ) },
+    { key: 'dates', label: __( 'Dates', 'epicforms' ) },
+    { key: 'items', label: __( 'Submissions', 'epicforms' ), numeric: true },
+    { key: 'created', label: __( 'Created', 'epicforms' ) },
+    { key: 'actions', label: __( 'Actions', 'epicforms' ) },
+  ]
+  const rows = exports.map( ex => ( {
+    file: ex.filename,
+    dates: datesOf( ex ),
+    items: Number( ex.items ) || 0,
+    created: ex.started ? formatMoment( utcTime( ex.started ), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' } ) : '',
+    actions: (
+      <span className="ef-actions">
+        <Download exportData={ ex } />
+        <button type="button" className="ef-link ef-link--danger" onClick={ () => remove( ex ) }>{ __( 'Delete', 'epicforms' ) }</button>
+      </span>
+    ),
+  } ) )
+
+  return (
+    <>
+      <Panel>
+        <PanelHead title={ __( 'Export submissions', 'epicforms' ) } />
+        <div className="ef-export">
+          <div className="ef-field">
+            <span>{ __( 'Period', 'epicforms' ) }</span>
+            <PeriodSelect id="ef-export-period" value={ period } onChange={ setPeriod } onInvalid={ setInvalid } />
+          </div>
+          <label className="ef-field">
+            <span>{ __( 'Format', 'epicforms' ) }</span>
+            <select className="ef-select ef-export__format" defaultValue="csv">
+              <option value="csv">{ __( 'CSV (opens in Excel, Numbers, Google Sheets)', 'epicforms' ) }</option>
+            </select>
+          </label>
+          <Progress
+            uid={ uid }
+            type="csv"
+            from={ period.start }
+            to={ period.end }
+            className="ef-export__go"
+            disabled={ invalid || ( ! countFailed && ( null === count || 0 === n ) ) }
+            addExportedToList={ addNewest }
+          >
+            { countFailed
+              ? __( 'Export submissions', 'epicforms' )
+              : sprintf( _n( 'Export %d submission', 'Export %d submissions', n, 'epicforms' ), n ) }
+          </Progress>
+          { countFailed && (
+            <p className="ef-error ef-export__count-error" role="alert">
+              { __( 'The submissions couldn’t be counted. You can still export them.', 'epicforms' ) }
+            </p>
+          ) }
+          <p className="ef-export__hint">
+            { __( 'Spam isn’t included. The file appears in the list below when it’s ready.', 'epicforms' ) }
+          </p>
+        </div>
+      </Panel>
+
+      <Panel>
+        <PanelHead title={ __( 'Your exports', 'epicforms' ) }>
+          <span className="ef-muted">{ __( 'Files are kept until you delete them.', 'epicforms' ) }</span>
+        </PanelHead>
+        { notice && <p className="ef-error ef-export__notice" role="alert">{ notice }</p> }
+        { 0 < exports.length
+          ? <DataTable columns={ columns } rows={ rows } />
+          : loaded && <Empty>{ __( 'No exports yet. Pick the days above and export them.', 'epicforms' ) }</Empty> }
+        { more && (
+          <div className="ef-entries__more">
+            <Button onClick={ loadMore }>{ __( 'Load more', 'epicforms' ) }</Button>
+          </div>
+        ) }
+      </Panel>
+    </>
   )
-
-  function handleDatesChange (item) {
-    setState(Object.assign({}, state, { dates: [item.selection] }))
-  }
-
-  return state.preloader
-    ? <Preloader/>
-    : (
-      <section className="exported">
-
-        <div className="block">
-          <div>
-            <DateRangePicker
-              onChange={ handleDatesChange }
-              showSelectionPreview={ true }
-              moveRangeOnFirstSelection={ false }
-              rangeColors={ ['#FF6666'] }
-              months={ 2 }
-              ranges={ state.dates }
-              maxDate={ new Date() }
-              direction="horizontal"
-            />
-          </div>
-          <div className="exported__buttons">
-            <Progress
-              uid={ uid }
-              type={ 'csv' }
-              from={ state.dates[0].startDate }
-              to={ state.dates[0].endDate }
-              addExportedToList={ handleTheLoadLastOne }
-            >
-              <>Export .csv</>
-            </Progress>
-          </div>
-        </div>
-
-        <div className="exported__content" style={{ marginTop: '10px' }}>
-          {
-            state.exports.length === 0 ? (
-                <div className="block exported__block_no_files">
-                    <svg width="48" height="48" fill="none" viewBox="0 0 48 48" style={{ marginBottom: 16 }}>
-                        <rect width="48" height="48" rx="12" fill="#e3e8ee"/>
-                        <path d="M16 22h16M16 28h10" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round"/>
-                        <rect x="12" y="14" width="24" height="20" rx="4" stroke="#94a3b8" strokeWidth="2"/>
-                    </svg>
-                    <h3 className="title">No exports found</h3>
-                    <p>The files you export will appear here after you manually start an export. To generate a file, click the "Export .csv" button above.</p>
-                </div>
-            ) : (
-              state.exports.map( ( ex, index) => {
-                // Parse ex.started as UTC and convert to user's timezone
-                const utcDate = new Date(ex.started.replace(' ', 'T') + 'Z');
-                const tz = window.__EPICFORMBUILDER__.__USER__.settings.timezone;
-                const zonedDate = toZonedTime(utcDate, tz);
-                const date = dateFns.format(zonedDate, 'dd MMM, yyyy');
-                const time = dateFns.format(zonedDate, 'HH:mm');
-
-                return (
-                    <div key={ `export-${index}` } className="block exported__block">
-                      <div className="exported__item-block">
-                        <div className="exported__text-dark">
-                          { ex.filename }
-                        </div>
-                        <div className="exported__text-grey">
-                          <span className="exported__date">{ date }</span> <span className="exported__time">{ time }</span>
-                        </div>
-                      </div>
-                      <div className="exported__item-block">
-                        <div className="exported__text-dark">
-                          { ex.items }
-                        </div>
-                        <div className="exported__text-grey">
-                          submissions
-                        </div>
-                      </div>
-                      <div className="exported__item-block exported__item-block_right">
-                        <Download exportData={ ex } />
-                      </div>
-                    </div>
-                )
-              })
-            )
-          }
-        </div>
-      </section>
-    )
 }

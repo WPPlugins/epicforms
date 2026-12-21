@@ -24,6 +24,8 @@ class Epicformbuilder_Handlers_REST_API_Settings_Get implements Epicformbuilder_
 			$settings = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
 			$settings = is_array( $settings ) ? $settings : [];
 
+			$settings['debug_logging_until'] = (int) ( $settings['debug_logging_until'] ?? 0 );
+
 			// The spam check secret has its own option and is never sent; the
 			// dashboard learns only whether one is saved.
 			$settings['spam_check'] = Epicformbuilder_Services_Spam_Check_Keys::for_admin();
@@ -53,9 +55,9 @@ class Epicformbuilder_Handlers_REST_API_Settings_Get implements Epicformbuilder_
 					'type'        => 'object',
 					'description' => esc_html__( 'Returns true if settings were saved successfully.', 'epicforms' ),
 					'properties'  => [
-						'enable_logging'        => [
-							'description' => esc_html__( 'Enable or disable logging.', 'epicforms' ),
-							'type'        => 'boolean',
+						'debug_logging_until' => [
+							'description' => esc_html__( 'Unix time until which Debug logging is on.', 'epicforms' ),
+							'type'        => 'integer',
 							'readonly'    => true,
 						],
 					],

@@ -5,15 +5,7 @@ import { setSpamCheck } from '../../../../data/spamCheck'
 import { SPAM_CHECK_SERVICES, serviceName } from '../../../Editor/components/SpamCheck/services'
 import { spamCheckProblem, needsNoneConfirmation, noneConfirmation, savedMessage } from './spamCheckForm'
 import { tokenForKeys } from './confirmKeys'
-
-const label = { display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }
-const field = { width: '100%', maxWidth: 420, fontSize: 14, padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box' }
-const row = { marginTop: 12 }
-const note = { fontSize: 12, color: '#94a3b8', marginTop: 4 }
-const button = { fontSize: 13, padding: '6px 14px', borderRadius: 6, border: '1px solid #3b82f6', background: '#3b82f6', color: '#fff', cursor: 'pointer' }
-const quiet = { ...button, background: '#fff', color: '#3b82f6' }
-// The Settings page hides native selects (`#epicforms .settings select`, for an old custom select): show this one.
-const select = { ...field, display: 'block', appearance: 'auto', minHeight: 36 }
+import { Button } from '../../../../components/Kit'
 
 const EMPTY = { service: '', siteKey: '', threshold: 0.5, hasSecret: false, formsUsing: 0 }
 
@@ -100,16 +92,11 @@ export default function SpamCheckSettings ( { saved: initial } ) {
   }
 
   return (
-    <div style={{ marginTop: 20 }}>
-      <div className="settings__title" style={{ fontSize: 14, marginBottom: 4 }}>
-        Spam check
-      </div>
-
-      <div style={ row }>
-        <label style={ label } htmlFor="epicforms-spam-check-service">Spam check service</label>
+    <>
+      <label className="ef-field">
+        <span>Spam check service</span>
         <select
           id="epicforms-spam-check-service"
-          style={ select }
           value={ draft.service }
           disabled={ saving }
           onChange={ e => change( 'service', e.target.value ) }
@@ -117,81 +104,79 @@ export default function SpamCheckSettings ( { saved: initial } ) {
           <option value="">None</option>
           { SPAM_CHECK_SERVICES.map( s => <option key={ s.slug } value={ s.slug }>{ s.name }</option> ) }
         </select>
-      </div>
+      </label>
 
       { service && <>
-        <div style={ row }>
-          <label style={ label } htmlFor="epicforms-spam-check-site-key">Site key</label>
+        <label className="ef-field">
+          <span>Site key</span>
           <input
             id="epicforms-spam-check-site-key"
             type="text"
             autoComplete="off"
-            style={ field }
             value={ draft.siteKey }
             disabled={ saving }
             onChange={ e => change( 'siteKey', e.target.value ) }
           />
-        </div>
+        </label>
 
-        <div style={ row }>
-          <label style={ label } htmlFor="epicforms-spam-check-secret">Secret key</label>
+        <div className="ef-field">
+          <label htmlFor="epicforms-spam-check-secret">Secret key</label>
           { secretSaved && ! replacing
-            ? <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+            ? <div className="ef-settings__saved">
                 <span>Saved</span>
-                <button type="button" style={ quiet } disabled={ saving } onClick={ () => { setReplacing( true ); setResult( null ) } }>Replace</button>
+                <Button size="sm" disabled={ saving } onClick={ () => { setReplacing( true ); setResult( null ) } }>Replace</Button>
               </div>
             : <input
                 id="epicforms-spam-check-secret"
                 type="password"
                 autoComplete="new-password"
-                style={ field }
                 value={ draft.secret }
                 disabled={ saving }
                 onChange={ e => change( 'secret', e.target.value ) }
               /> }
-          <div style={ note }>Only your site uses it, to check each entry with { service.name }. It is never shown again.</div>
+          <p className="ef-settings__note">Only your site uses it, to check each entry with { service.name }. It is never shown again.</p>
         </div>
 
         { 'recaptcha' === draft.service &&
-          <div style={ row }>
-            <label style={ label } htmlFor="epicforms-spam-check-threshold">Score needed</label>
+          <label className="ef-field">
+            <span>Score needed</span>
             <input
               id="epicforms-spam-check-threshold"
+              className="ef-settings__score"
               type="number"
               min="0"
               max="1"
               step="0.1"
-              style={{ ...field, maxWidth: 100 }}
               value={ draft.threshold }
               disabled={ saving }
               onChange={ e => change( 'threshold', e.target.value ) }
             />
-            <div style={ note }>Google scores every visitor from 0.0 (very likely a bot) to 1.0 (very likely a person). Entries below this go to Spam. 0.5 suits most sites.</div>
-          </div> }
+            <p className="ef-settings__note">Google scores every visitor from 0.0 (very likely a bot) to 1.0 (very likely a person). Entries below this go to Spam. 0.5 suits most sites.</p>
+          </label> }
 
-        <div style={ note }>
+        <p className="ef-settings__note">
           { service.keysWhere }{ ' ' }
-          <a href={ service.keysUrl } target="_blank" rel="noopener noreferrer">Get your keys</a>
-        </div>
+          <a className="ef-link" href={ service.keysUrl } target="_blank" rel="noopener noreferrer">Get your keys</a>
+        </p>
       </> }
 
       { confirming
-        ? <div role="alert" style={{ ...row, padding: 12, border: '1px solid #fbbf24', background: '#fffbeb', borderRadius: 6, fontSize: 13, maxWidth: 520 }}>
+        ? <div role="alert" className="ef-settings__confirm">
             { noneConfirmation( saved.formsUsing ) }
-            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <button type="button" style={ button } onClick={ () => void send() }>Remove keys</button>
-              <button type="button" style={ quiet } onClick={ () => setConfirming( false ) }>Cancel</button>
+            <div className="ef-settings__buttons">
+              <Button variant="primary" onClick={ () => void send() }>Remove keys</Button>
+              <Button onClick={ () => setConfirming( false ) }>Cancel</Button>
             </div>
           </div>
-        : <div style={{ ...row, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button type="button" style={ button } disabled={ saving } onClick={ onSave }>{ 'checking' === saving ? 'Checking keys…' : saving ? 'Saving…' : 'Save' }</button>
+        : <div className="ef-settings__buttons">
+            <Button variant="primary" disabled={ saving } onClick={ onSave }>{ 'checking' === saving ? 'Checking keys…' : saving ? 'Saving…' : 'Save' }</Button>
             { result &&
-              <span role="status" style={{ fontSize: 13, color: result.ok ? '#16a34a' : '#ef4444' }}>{ result.text }</span> }
+              <span role="status" className={ result.ok ? 'ef-settings__ok' : 'ef-settings__error' }>{ result.text }</span> }
           </div> }
 
-      <div style={{ ...note, marginTop: 8 }}>
+      <p className="ef-settings__note">
         Forms use this only where you add the Spam check action. Entries the check doubts go to Spam; nobody is refused.
-      </div>
-    </div>
+      </p>
+    </>
   )
 }

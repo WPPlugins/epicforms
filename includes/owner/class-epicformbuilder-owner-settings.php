@@ -476,6 +476,19 @@ final class Epicformbuilder_Owner_Settings {
 	 */
 	private static function forget( string $owner, string $name ): void {
 		unset( self::$memo[ $owner ][ $name ] );
+		self::secrets_changed();
+	}
+
+	/**
+	 * Drops the log masker's kept secrets: a stored setting may be one.
+	 *
+	 * @return void
+	 */
+	private static function secrets_changed(): void {
+		// Loaded after this file, by the plugin's main class.
+		if ( class_exists( 'Epicformbuilder_Services_Log_Masker', false ) ) {
+			Epicformbuilder_Services_Log_Masker::reset();
+		}
 	}
 
 	/**
@@ -490,5 +503,6 @@ final class Epicformbuilder_Owner_Settings {
 		wp_cache_delete( $name, 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
+		self::secrets_changed();
 	}
 }

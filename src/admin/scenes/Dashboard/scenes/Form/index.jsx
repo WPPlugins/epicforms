@@ -1,63 +1,55 @@
 import React, { useEffect, useState } from 'react'
-import { Outlet, useParams } from 'react-router'
+import { NavLink, Outlet, useParams, useSearchParams } from 'react-router'
+import { __ } from '@wordpress/i18n'
 
 import { fetchForm } from '../../../../services/api'
 import Header from './components/Header'
-import Breadcrumbs from './components/Breadcrumbs'
 import Preloader from '../../../../components/preloaders/Pulse2'
+import './form.scss'
+
+/* Where the way back goes: the `from` the page was opened with, else the Forms list. */
+const backTo = from => ( from && from.startsWith( '/' ) ? from : '/forms-and-responses' )
 
 export default function Form () {
 
   const { uid } = useParams()
+  const [ params ] = useSearchParams()
+  const from = backTo( params.get( 'from' ) )
 
-  const [state, setState] = useState({
-    preloader: true,
-    form: {}
-  })
+  const [ state, setState ] = useState( { preloader: true, form: {} } )
 
-  useEffect(() => {
-    fetchForm(uid)
-      .then(form => setState({
-        preloader: false,
-        form: form
-      }))
-  }, [uid])
+  useEffect( () => {
+    setState( { preloader: true, form: {} } )
+    fetchForm( uid )
+      .then( form => setState( { preloader: false, form: form || {} } ) )
+      .catch( () => setState( { preloader: false, form: {} } ) )
+  }, [ uid ] )
 
-  /* EVENT HANDLERS */
-  function handleEdit(uid, data) {
-    setState({
-      ...state,
-      form: Object.assign(
-        {},
-        state.form,
-        {
-          title: data.title,
-          description: data.description
-        }
-      )
-    })
+  if ( state.preloader ) {
+    return <Preloader/>
   }
-  /* END EVENT HANDLERS */
 
-  return state.preloader
-    ? <Preloader/>
-    : (
-      <>
-        <Breadcrumbs
-          uid={ uid }
-          form={ state.form }
-          handleEdit={ handleEdit }
-        />
-        <div className="wrapper-content">
-          <Header
-            uid={ state.form.uid }
-            title={ state.form.title }
-            description={ state.form.description }
-          />
+  const tabs = [
+    [ 'responses', __( 'Submissions', 'epicforms' ) ],
+    [ 'statistics', __( 'Statistics', 'epicforms' ) ],
+    [ 'export', __( 'Export', 'epicforms' ) ],
+  ]
 
-          <Outlet context={ { form: state.form } } />
-
-        </div>
-      </>
-    )
+  return (
+    <div className="epicforms-kit admin-page ef-form-page">
+      <Header form={ { uid, ...state.form } } from={ from } />
+      <nav className="ef-form-tabs" aria-label={ __( 'Form sections', 'epicforms' ) }>
+        { tabs.map( ( [ path, label ] ) => (
+          <NavLink
+            key={ path }
+            to={ `/form/${ uid }/${ path }?from=${ encodeURIComponent( from ) }` }
+            className={ ( { isActive } ) => 'ef-tab' + ( isActive ? ' ef-tab--on' : '' ) }
+          >
+            { label }
+          </NavLink>
+        ) ) }
+      </nav>
+      <Outlet context={ { form: state.form } } />
+    </div>
+  )
 }

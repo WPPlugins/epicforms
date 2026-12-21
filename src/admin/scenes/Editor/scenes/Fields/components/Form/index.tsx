@@ -6,7 +6,7 @@ import './index.css'
 
 import { getComponent, Item } from '@epicformbuilder/admin/editor/components'
 
-import { getFormSelector, saveFormLayout, replaceForm } from '@epicformbuilder/admin/data'
+import { getFormSelector, saveFormLayout, settleFormLayout, replaceForm } from '@epicformbuilder/admin/data'
 import Toolbar from '../../../../components/Toolbar'
 import { FieldContextMenu } from '../../../../components/Item/components/ComponentActions'
 import { scrollWithin } from '../../../../hooks/scrollWithin'
@@ -58,9 +58,20 @@ export default function Form ({ cols }: { cols: number }) {
   }, [ selectedElement ] )
 
   /* LAYOUT ACTIONS */
+  /* Set when the owner ends a drag or a resize: the grid reports the layout
+     that produced right after (in the same call), and that is an edit. Any other
+     layout change is the grid settling on its own, around a field the canvas
+     re-measured, and is stored without being an edit. Cleared on the next tick,
+     so a drag that changed nothing can't make a later settle count. */
+  const byOwner = useRef( false )
+  const ownerMoved = () => {
+    byOwner.current = true
+    setTimeout( () => { byOwner.current = false }, 0 )
+  }
+
   const handleLayoutChange = useCallback(
     ( step: number, layout: Record<string, any>[] ) => {
-      dispatch( saveFormLayout( step, layout ) )
+      dispatch( byOwner.current ? saveFormLayout( step, layout ) : settleFormLayout( step, layout ) )
     },
     [dispatch]
   )
@@ -125,9 +136,12 @@ export default function Form ({ cols }: { cols: number }) {
       // this is a click event
       if ( ! drag.current ) {
         editField( newItem.i )
+      } else {
+        ownerMoved()
       }
       drag.current = false
-    }
+    },
+    onResizeStop: ownerMoved
   }
 
   const getGridItems = () => {

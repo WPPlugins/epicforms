@@ -69,11 +69,47 @@ class Epicformbuilder_Services_Export {
 	private static $progress;
 
 	/**
+	 * The UTC moments whole days on the site's clock (Settings > General
+	 * time zone, a named zone or a bare UTC offset) cover: the first day's
+	 * midnight and the last second before the day after the last one. A day
+	 * the clocks change is 23 or 25 hours long, which this follows, also
+	 * where the change skips midnight (the day then starts at 01:00).
+	 *
+	 * The export and the count on its button both read their days through
+	 * this, so the button's number is the file's.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $first First day, `Y-m-d`.
+	 * @param string $last  Last day, `Y-m-d`.
+	 *
+	 * @return DateTime[]|null [ first moment, last moment ], both in UTC, or
+	 *                         null when a day isn't a `Y-m-d` date.
+	 */
+	public static function site_days( string $first, string $last ): ?array {
+		$zone  = wp_timezone();
+		$start = DateTime::createFromFormat( '!Y-m-d', $first, $zone );
+		$end   = DateTime::createFromFormat( '!Y-m-d', $last, $zone );
+
+		if ( false === $start || false === $end || $start->format( 'Y-m-d' ) !== $first || $end->format( 'Y-m-d' ) !== $last ) {
+			return null;
+		}
+
+		$utc = new DateTimeZone( 'UTC' );
+
+		return [
+			$start->setTimezone( $utc ),
+			// Back to midnight: where midnight is skipped, '!Y-m-d' gave 01:00, which +1 day keeps.
+			$end->modify( '+1 day' )->setTime( 0, 0 )->setTimezone( $utc )->modify( '-1 second' ),
+		];
+	}
+
+	/**
 	 * Runs one export now.
 	 *
 	 * @param string        $form_uid Form UID.
-	 * @param DateTime      $start    First day (UTC).
-	 * @param DateTime      $end      Last day (UTC).
+	 * @param DateTime      $start    First day: its date as given, a day on the site's clock.
+	 * @param DateTime      $end      Last day: its date as given, a day on the site's clock.
 	 * @param callable|null $progress Told how it goes: ( string $export_uid, string $status, ?float $percent ).
 	 *
 	 * @return Epicformbuilder_Models_Export The job: finished, failed, or with no items (nothing to
@@ -90,12 +126,10 @@ class Epicformbuilder_Services_Export {
 		self::$submission_repository = new Epicformbuilder_Repositories_Submissions( $form_factory, $submission_factory );
 		self::$progress              = $progress ?? static function () {};
 
-		// The file holds whole days (the repositories read first-day 00:00:00
-		// to last-day 23:59:59), so the stored job must say the same: a
-		// privacy erasure finds the files to delete by this range. Callers
-		// may pass any time of day.
-		$start = ( clone $start )->setTime( 0, 0, 0 );
-		$end   = ( clone $end )->setTime( 23, 59, 59 );
+		// The file holds whole days on the site's clock, and the stored job
+		// keeps the UTC moments they span: a privacy erasure finds the files
+		// to delete by this range. Callers may pass any time of day.
+		[ $start, $end ] = self::site_days( $start->format( 'Y-m-d' ), $end->format( 'Y-m-d' ) );
 
 		$export = $export_factory->create(
 			Uuid::v4()->toRfc4122(),
@@ -135,8 +169,8 @@ class Epicformbuilder_Services_Export {
 	 * @since 1.0.0
 	 *
 	 * @param string   $form_uid Form UID.
-	 * @param DateTime $start Start date.
-	 * @param DateTime $end End date.
+	 * @param DateTime $start First moment (UTC).
+	 * @param DateTime $end   Last moment (UTC).
 	 * @return array Columns.
 	 */
 	private static function get_export_file_column_titles( string $form_uid, DateTime $start, DateTime $end ): array {
@@ -169,8 +203,8 @@ class Epicformbuilder_Services_Export {
 	 *
 	 * @param string   $export_uid Export UID.
 	 * @param string   $form_uid Form UID.
-	 * @param DateTime $start Start date.
-	 * @param DateTime $end End date.
+	 * @param DateTime $start First moment (UTC).
+	 * @param DateTime $end   Last moment (UTC).
 	 *
 	 * @return array [filename, number of rows]
 	 * @throws Exception Exception.

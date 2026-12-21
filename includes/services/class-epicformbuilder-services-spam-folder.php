@@ -205,15 +205,18 @@ class Epicformbuilder_Services_Spam_Folder {
 			do_action( 'epicforms_submission_after_create', $submission, $form );
 		} catch ( Throwable $e ) {
 			// Same as the create handler: the entry is restored either way.
-			Epicformbuilder_Services_Logger::log(
-				sprintf(
-					'epicforms_submission_after_create failed for restored submission %1$s: %2$s in %3$s:%4$d',
-					$uid,
-					$e->getMessage(),
-					$e->getFile(),
-					$e->getLine()
-				),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_submission_addon_failed',
+				$e->getMessage(),
+				[
+					'hook'       => 'epicforms_submission_after_create',
+					'submission' => $uid,
+					'form'       => $submission->form_uid,
+					'restored'   => true,
+					'exception'  => get_class( $e ),
+					'file'       => $e->getFile(),
+					'line'       => $e->getLine(),
+				]
 			);
 		}
 
@@ -497,16 +500,7 @@ class Epicformbuilder_Services_Spam_Folder {
 			 */
 			do_action( 'epicforms_submission_marked_spam', $submission, $form, $reason );
 		} catch ( Throwable $e ) {
-			Epicformbuilder_Services_Logger::log(
-				sprintf(
-					'epicforms_submission_marked_spam failed for submission %1$s: %2$s in %3$s:%4$d',
-					$submission->uid,
-					$e->getMessage(),
-					$e->getFile(),
-					$e->getLine()
-				),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
-			);
+			self::log_addon_failure( 'epicforms_submission_marked_spam', $submission, $e );
 		}
 	}
 
@@ -538,16 +532,7 @@ class Epicformbuilder_Services_Spam_Folder {
 			 */
 			do_action( 'epicforms_submission_marked_not_spam', $submission, $form, $previous_reason );
 		} catch ( Throwable $e ) {
-			Epicformbuilder_Services_Logger::log(
-				sprintf(
-					'epicforms_submission_marked_not_spam failed for submission %1$s: %2$s in %3$s:%4$d',
-					$submission->uid,
-					$e->getMessage(),
-					$e->getFile(),
-					$e->getLine()
-				),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
-			);
+			self::log_addon_failure( 'epicforms_submission_marked_not_spam', $submission, $e );
 		}
 	}
 
@@ -578,17 +563,34 @@ class Epicformbuilder_Services_Spam_Folder {
 			 */
 			do_action( 'epicforms_submission_deleted', $submission, $form );
 		} catch ( Throwable $e ) {
-			Epicformbuilder_Services_Logger::log(
-				sprintf(
-					'epicforms_submission_deleted failed for submission %1$s: %2$s in %3$s:%4$d',
-					$submission->uid,
-					$e->getMessage(),
-					$e->getFile(),
-					$e->getLine()
-				),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
-			);
+			self::log_addon_failure( 'epicforms_submission_deleted', $submission, $e );
 		}
+	}
+
+	/**
+	 * Logs an add-on's spam folder listener that threw, with one code for
+	 * every entry and hook, so the Logs page shows it as one problem.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string                            $hook       The action or filter.
+	 * @param Epicformbuilder_Models_Submission $submission The submission.
+	 * @param Throwable                         $e          What it threw.
+	 *
+	 * @return void
+	 */
+	private static function log_addon_failure( string $hook, $submission, Throwable $e ): void {
+		Epicformbuilder_Services_Logger::error(
+			'epicforms_spam_addon_failed',
+			$e->getMessage(),
+			[
+				'hook'       => $hook,
+				'submission' => $submission->uid,
+				'exception'  => get_class( $e ),
+				'file'       => $e->getFile(),
+				'line'       => $e->getLine(),
+			]
+		);
 	}
 
 	/**
@@ -633,10 +635,7 @@ class Epicformbuilder_Services_Spam_Folder {
 			 */
 			$kept = apply_filters( 'epicforms_submission_files_kept', $found, $submission, $form );
 		} catch ( Throwable $e ) {
-			Epicformbuilder_Services_Logger::log(
-				sprintf( 'epicforms_submission_files_kept failed for submission %1$s: %2$s', $submission->uid, $e->getMessage() ),
-				Epicformbuilder_Services_Logger::LEVEL_ERROR
-			);
+			self::log_addon_failure( 'epicforms_submission_files_kept', $submission, $e );
 
 			$kept = $found;
 		}

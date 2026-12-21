@@ -161,9 +161,11 @@ class Epicformbuilder_Repositories_Exports implements Epicformbuilder_Repository
 	public function invalidate_covering( string $form_uid, DateTimeInterface $submitted ): int {
 		$when = $submitted->format( 'Y-m-d H:i:s' );
 
-		// Whole days: a file covers every entry of its first and last day,
-		// and jobs stored before 1.4.1 carry the clock time the export
-		// started at instead of 00:00:00 / 23:59:59.
+		// Whole UTC days around the stored range: jobs stored before 1.4.1
+		// carry the clock time the export started at instead of the first
+		// and last moment, and since 1.7.0 a range is the site's days, whose
+		// moments rarely fall on UTC midnight. Widening may drop an export
+		// that didn't hold the entry, never keep one that did.
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 		$sql = /** @lang MySQL SQL */ '
 			SELECT uid, file

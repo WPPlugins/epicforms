@@ -1,0 +1,44 @@
+/* The entry page (index.jsx): the kit draws the frame, title row and panels;
+   this lays out the answers and the emails list inside them. The answer
+   rows' own rules in admin.scss carry #epicforms, hence its prefix here. */
+.epicforms-kit {
+  .ef-entry__note { margin: 0; color: var(--ef-warn); font-size: 14px; }
+  .ef-entry__notice { margin: 0; color: var(--ef-ink); font-size: 14px; }
+  .ef-entry__muted { color: var(--ef-muted); }
+
+  .ef-entry__actions { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 16px; }
+  .ef-entry__action-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+  .response__action {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--ef-line);
+    font-size: 13px;
+
+    &:first-child { border-top: 0; }
+  }
+
+  .ef-entry__action-text { display: flex; flex-direction: column; gap: 2px; }
+  .response__action-status { font-weight: 600; }
+  .response__action-reason { max-width: 560px; }
+}
+
+#epicforms .epicforms-kit.ef-entry {
+  .ef-entry__answers { padding: 0 20px; }
+
+  .response__row { padding: 14px 0; border-bottom: 1px solid var(--ef-line); }
+  .response__row:last-child { border-bottom: 0; }
+
+  .response__item-title {
+    width: 260px;
+    color: var(--ef-muted);
+    font: 600 11px var(--ef-display);
+    letter-spacing: .06em;
+  }
+
+  .response__item-text { color: var(--ef-ink); }
+}

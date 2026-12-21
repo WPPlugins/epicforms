@@ -413,13 +413,12 @@
 
     /* END SIGNATURE */
 
-    /* CHECKBOX, CONFIRM, PRICING and RADIO COMMON */
+    /* CHECKBOX, CONFIRM and RADIO COMMON */
 
     /* reset styling */
 
     .Checkbox input[type="checkbox"],
     .Confirm input[type="checkbox"],
-    .Pricing input[type="radio"],
     .Radio input[type="radio"] {
         appearance: none;
         -webkit-appearance: none;
@@ -440,7 +439,7 @@
         }
     }
 
-    /* END CHECKBOX, CONFIRM, PRICING and RADIO COMMON */
+    /* END CHECKBOX, CONFIRM and RADIO COMMON */
 
     /* CHECKBOX */
 
@@ -503,62 +502,6 @@
     }
 
     /* END RADIO */
-
-    /* PRICING */
-
-    .Pricing {
-        > div {
-            &.line {
-                @apply grid grid-cols-3 gap-4;
-            }
-
-            &.column {
-                @apply grid grid-cols-1 gap-1.5;
-            }
-
-            > div > label {
-                @apply block;
-
-                > div:first-child {
-                    @apply flex items-center gap-1.5;
-
-                    > input[type="radio"] {
-                        @apply shrink-0;
-                        border-radius: 50%;
-
-                        &:checked::after {
-                            content: "";
-                            position: absolute;
-                            top: 3px;
-                            left: 3px;
-                            width: 8px;
-                            height: 8px;
-                            border-radius: 50%;
-                        }
-                    }
-
-                    > span {
-                        @apply text-base font-semibold;
-                    }
-                }
-
-                > div:last-child {
-                    @apply mt-2;
-
-                    > span {
-                        @apply block text-sm font-semibold;
-                    }
-
-                    > p {
-                        @apply text-sm mt-2;
-                        margin-block: 0;
-                    }
-                }
-            }
-        }
-    }
-
-    /* END PRICING */
 
     /* DATE AND TIME */
 
@@ -1164,6 +1107,8 @@
         .Country {
             .tw-select {
                 .tw-select__control {
+                    /* The box's text (placeholder, chosen value, typing input) sets its height: the form's size, as a text box. */
+                    font-size: var(--font-size);
                     background-color: var(--input-background-color);
                     border-width: var(--input-border-width);
                     border-style: var(--input-border-style);
@@ -1241,8 +1186,7 @@
 
         .Checkbox input[type="checkbox"],
         .Confirm input[type="checkbox"],
-        .Radio input[type="radio"],
-        .Pricing input[type="radio"] {
+        .Radio input[type="radio"] {
             background-color: var(--input-background-color);
             border-style: solid;
             border-color: var(--input-border-color);
@@ -1300,36 +1244,6 @@
         }
 
         /* END CONFIRM */
-
-        /* PRICING */
-
-        .Pricing {
-            > div > div > label {
-                > div:first-of-type {
-                    > input[type="radio"]:checked::after {
-                        background: var(--input-text-color);
-                    }
-
-                    > span {
-                        font-size: var(--font-size);
-                        color: var(--label-text-color);
-                    }
-                }
-
-                > div:last-of-type {
-                    > span {
-                        color: var(--label-text-color);
-                    }
-
-                    > p {
-                        color: var(--text-color);
-                        font-size: var(--font-size);
-                    }
-                }
-            }
-        }
-
-        /* END PRICING */
 
         /* FILE */
 

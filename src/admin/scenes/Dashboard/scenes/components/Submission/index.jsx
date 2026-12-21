@@ -1,4 +1,5 @@
 import React from 'react'
+import { __ } from '@wordpress/i18n'
 import { Link, useResolvedPath } from 'react-router'
 
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
@@ -14,9 +15,12 @@ import File from './components/File'
 import { userTime } from '../../../../../services/time'
 import { spamReasonLabel } from '../SubmissionsFolder/spam'
 
-/* `spam` is the entry's spam state (null in the inbox): its reason is shown
-   on the row. `actions` are rendered beside the row, outside its link. */
-export default function Submission ({ title, uid, fields, blurred, createdUTC, viewedUTC, spam = null, actions = null }) {
+/* One entry on one line, the whole line a link to the entry. `spam` is the
+   entry's spam state (null in the inbox): its reason shows under the
+   summary. `actions` sit beside the row, outside its link. The row's classes
+   (`.ef-row`, `.ef-row__*`, `.ef-row--unread`) are a public contract, see
+   docs/hooks.md "allForms". */
+export default function Submission ({ title, uid, fields, blurred, createdUTC, viewedUTC, spam = null, actions = null, showFormName = false }) {
 
   const { pathname } = useResolvedPath('')
 
@@ -26,86 +30,66 @@ export default function Submission ({ title, uid, fields, blurred, createdUTC, v
     format: 'h:mm a'
   })
 
-  const seen = null === viewedUTC ? 'submission__message_new' : ''
-
-  const image = null // process.env.PUBLIC_URL + '/pic1.png'
+  const unread = null === viewedUTC
 
   const hasFile = Object.values(fields).find(f => ( 'File' === f.component || PluginsLoader.getEditorPart(f.component)?.Summary ) && Array.isArray(f.value) && 0 < f.value.length)
 
-  const row = (
-    <Link to={ `/response/${uid}?from=${ pathname }` } className="block__link">
-      <div className="block submission">
+  const parts = Object.keys(fields).map((id, idx) => {
+    if (!fields[id]?.value || isLayoutComponent(fields[id].component)) {
+      return null
+    }
+    switch (fields[id].component) {
+      case 'Paragraph':
+        return <Paragraph key={ `field${ idx }` } id={ id } field={ fields[id] } />
+      case 'Date':
+        return <Date key={ `field${ idx }` } id={ id } field={ fields[id] } />
+      case 'Time':
+        return <Time key={ `field${ idx }` } id={ id } field={ fields[id] } />
+      case 'File':
+        return <File key={ `field${ idx }` } id={ id } field={ fields[id] } />
+      default: {
+        const Summary = PluginsLoader.getEditorPart(fields[id].component)?.Summary
+        return Summary
+          ? <Summary key={ `field${ idx }` } id={ id } field={ fields[id] } />
+          : <Regular key={ `field${ idx }` } id={ id } field={ fields[id] } />
+      }
+    }
+  }).filter(Boolean)
 
-        <div className="block__item">
-          <div className="tab__item">
-            <div className={ `submission__message ${seen}` }/>
-            { hasFile ? <div className="submission__attach"/> : null }
-          </div>
-          <div className="tab__item tab__item_image">
-            <div className="submission__image">
-              <img src={ image } alt=""/>
-            </div>
-          </div>
-          <div className="tab__item tab__item_description" style={{ ...(blurred && { filter: 'blur(4px)' }) }}>
-            <div className="submission__title">
-              { title }
-            </div>
-            { spam &&
-              <div className="submission__spam-reason" style={{ fontSize: 12, color: '#b45309', margin: '2px 0' }}>
-                { spamReasonLabel( spam.reason ) }
-                { spam.filesKept ? ' · Files couldn\'t be removed' : '' }
-              </div> }
-            <div className="submission__contact-info">
-              {
-                Object.keys(fields).map((id, idx) => {
-                  if (fields[id]?.value && !isLayoutComponent(fields[id].component)) {
-                    switch (fields[id].component) {
-                      case 'Paragraph':
-                        return <Paragraph key={ `field${ idx }` } id={ id } field={ fields[id] } />
-                      case 'Date':
-                        return <Date key={ `field${ idx }` } id={ id } field={ fields[id] } />
-                      case 'Time':
-                        return <Time key={ `field${ idx }` } id={ id } field={ fields[id] } />
-                      case 'File':
-                        return <File key={ `field${ idx }` } id={ id } field={ fields[id] } />
-                      default: {
-                        const Summary = PluginsLoader.getEditorPart(fields[id].component)?.Summary
-                        return Summary
-                          ? <Summary key={ `field${ idx }` } id={ id } field={ fields[id] } />
-                          : <Regular key={ `field${ idx }` } id={ id } field={ fields[id] } />
-                      }
-                    }
-                  }
-                  return null
-                })
-              }
-            </div>
-          </div>
-        </div>
-
-        <div className="block__item">
-          <Badges fields={ fields } />
-          <div className="tab__item tab__item_right">
-            <div className="submission__time">
-              { time }
-            </div>
-            <div className="tab__arrow-next"/>
-          </div>
-        </div>
-      </div>
-    </Link>
-  )
-
-  if ( ! actions ) {
-    return row
-  }
+  const classes = [ 'ef-row' ]
+  if ( unread ) classes.push( 'ef-row--unread' )
+  if ( ! showFormName ) classes.push( 'ef-row--noform' )
+  if ( actions ) classes.push( 'ef-row--with-actions' )
 
   return (
-    <div className="submission__with-actions">
-      { row }
-      <div className="submission__actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, margin: '-4px 0 12px' }}>
-        { actions }
-      </div>
+    <div className={ classes.join( ' ' ) }>
+      <Link to={ `/response/${uid}?from=${ pathname }` } className="ef-row__link">
+        <span className="ef-row__dot" aria-hidden="true"/>
+        { unread && <span className="screen-reader-text">{ __( 'Unread', 'epicforms' ) }</span> }
+        { showFormName && <span className="ef-row__form">{ title || __( 'Deleted form', 'epicforms' ) }</span> }
+        <span className="ef-row__body">
+          <span className="ef-row__summary" style={{ ...(blurred && { filter: 'blur(4px)' }) }}>
+            { parts.map( ( part, i ) => (
+              <React.Fragment key={ i }>
+                { 0 < i && <span className="ef-row__sep"> · </span> }
+                { part }
+              </React.Fragment>
+            ) ) }
+          </span>
+          { spam &&
+            <span className="ef-row__reason">
+              { spamReasonLabel( spam.reason ) }
+              { spam.filesKept ? ' · ' + __( 'Files couldn\'t be removed', 'epicforms' ) : '' }
+            </span> }
+        </span>
+        <span className="ef-row__meta">
+          <Badges fields={ fields } />
+          { hasFile ? <span className="ef-row__clip" role="img" aria-label={ __( 'Has a file', 'epicforms' ) }/> : null }
+        </span>
+        <span className="ef-row__time">{ time }</span>
+        <span className="ef-row__arrow" aria-hidden="true"/>
+      </Link>
+      { actions && <div className="ef-row__actions">{ actions }</div> }
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { useLocation, useParams } from 'react-router'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 import type { ComponentSettingsProps, EditorPanelProps, EntryActionProps, EntryFolder, FieldActionProps, FieldBadgeProps } from '@epicformbuilder/common/types/addon'
 import ErrorBoundary from './ErrorBoundary'
+import { Panel, PanelHead } from '../Kit'
 import { addonFormSettings } from './formSettings'
 
 // Renders every add-on-contributed header item as a <li className="navbar__item">,
@@ -31,22 +32,20 @@ export function AddonHeaderItems(): JSX.Element {
 }
 
 // Renders every add-on-contributed settings section, appended after core's
-// own settings blocks, using the same block__item / settings__item markup.
+// own Settings panels: a kit panel headed by the section's title.
 export function AddonSettingsSections(): JSX.Element {
   return (
     <Fragment>
       { PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
         ( part.settingsSections ?? [] ).map( ( { id, title, Component } ) => (
-          <div className="block__item" key={ `${ partIndex }-${ id }` }>
-            <div className="settings__item">
-              <div className="settings__title" style={ { marginBottom: 12 } }>
-                { title }
-              </div>
+          <Panel key={ `${ partIndex }-${ id }` }>
+            <PanelHead title={ title } />
+            <div className="ef-settings__body">
               <ErrorBoundary>
                 <Component />
               </ErrorBoundary>
             </div>
-          </div>
+          </Panel>
         ) )
       ) }
     </Fragment>
@@ -54,7 +53,8 @@ export function AddonSettingsSections(): JSX.Element {
 }
 
 // Renders the add-on page registered for the current #/addon/:path route,
-// or a not-found note when no add-on claims that path.
+// or a not-found note when no add-on claims that path. The page draws its
+// own frame (the admin kit's `epicforms-kit admin-page`), like core's pages.
 export function AddonPage(): JSX.Element {
   const { path } = useParams()
   const page = path ? PluginsLoader.adminPage( path ) : null
@@ -65,19 +65,13 @@ export function AddonPage(): JSX.Element {
 
   const { Component } = page
 
+  // key={ path } remounts the boundary on navigation, so an error caught on
+  // one add-on page doesn't stick around once the route moves to a different
+  // (working) page.
   return (
-    <section className="settings">
-      <div className="block">
-        <div className="block__item">
-          { /* key={ path } remounts the boundary on navigation, so an error
-               caught on one add-on page doesn't stick around once the route
-               moves to a different (working) page. */ }
-          <ErrorBoundary key={ path }>
-            <Component />
-          </ErrorBoundary>
-        </div>
-      </div>
-    </section>
+    <ErrorBoundary key={ path }>
+      <Component />
+    </ErrorBoundary>
   )
 }
 
@@ -147,7 +141,7 @@ export function AddonComponentSettings( props: ComponentSettingsProps ): JSX.Ele
 }
 
 // Renders every add-on-contributed badge for one canvas field in a single
-// strip at its top-left corner. With no add-on badges it renders nothing, so
+// strip on its left border, near the top. With no add-on badges it renders nothing, so
 // the canvas is unchanged.
 export function AddonFieldBadges( props: FieldBadgeProps ): JSX.Element | null {
   const badges = PluginsLoader.adminParts().flatMap( ( part, partIndex ) =>
@@ -226,10 +220,13 @@ const RESERVED_FOLDER_IDS = [ 'inbox', 'spam' ]
 // that is malformed (no id, no Component, a label that isn't a non-empty
 // string), reuses a core folder's id or repeats an earlier add-on's id is
 // left out.
-export function addonEntryFolders(): EntryFolder[] {
+//
+// `scope` 'all' (since 1.7.0) keeps only folders that declare `allForms: true`,
+// for the all-forms list on the Dashboard.
+export function addonEntryFolders( scope: 'form' | 'all' = 'form' ): EntryFolder[] {
   const seen = new Set<string>( RESERVED_FOLDER_IDS )
 
-  return PluginsLoader.adminParts().flatMap( part => part.entryFolders ?? [] ).filter( folder => {
+  const valid = PluginsLoader.adminParts().flatMap( part => part.entryFolders ?? [] ).filter( folder => {
     if ( ! folder || 'string' !== typeof folder.id || ! folder.id || ! folder.Component || seen.has( folder.id ) ) {
       return false
     }
@@ -241,11 +238,14 @@ export function addonEntryFolders(): EntryFolder[] {
     seen.add( folder.id )
     return true
   } )
+
+  return 'all' === scope ? valid.filter( folder => true === folder.allForms ) : valid
 }
 
-// Resolves a folder's count for one form to a number, or null while it can't
-// be known: no `count`, a throw, a rejection or something that isn't a number.
-export function addonFolderCount( folder: EntryFolder, formId: string ): Promise<number | null> {
+// Resolves a folder's count for one form (or, with null, all forms) to a
+// number, or null while it can't be known: no `count`, a throw, a rejection
+// or something that isn't a number.
+export function addonFolderCount( folder: EntryFolder, formId: string | null ): Promise<number | null> {
   try {
     return Promise.resolve( folder.count?.( formId ) )
       .then( n => ( 'number' === typeof n && Number.isFinite( n ) ? n : null ) )
@@ -258,7 +258,7 @@ export function addonFolderCount( folder: EntryFolder, formId: string ): Promise
 // Draws one add-on entries folder in place of the entries list, in its own
 // error boundary so a throwing folder never blanks the entries screen.
 // `refreshCount` re-reads the folder's count for its tab.
-export function AddonEntryFolder( { folder, formId, refreshCount }: { folder: EntryFolder, formId: string, refreshCount: () => void } ): JSX.Element {
+export function AddonEntryFolder( { folder, formId, refreshCount }: { folder: EntryFolder, formId: string | null, refreshCount: () => void } ): JSX.Element {
   const { Component } = folder
 
   return (

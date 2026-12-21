@@ -40,7 +40,16 @@ class Epicformbuilder_Handlers_REST_API_Settings_Update implements Epicformbuild
 		// Drop any key that isn't a known setting before it reaches the
 		// epicforms_settings option, so an unexpected key in the request body
 		// can't be persisted.
+		$raw     = $options;
 		$options = array_intersect_key( $options, array_flip( self::allowed_keys() ) );
+
+		// Debug logging is a switch in the request and a 7-day deadline in the
+		// store, so a client can't pick its own end time.
+		if ( array_key_exists( 'debug_logging', $raw ) ) {
+			$options[ Epicformbuilder_Services_Settings::SETTING_DEBUG_LOGGING_UNTIL ] = filter_var( $raw['debug_logging'], FILTER_VALIDATE_BOOLEAN )
+				? time() + Epicformbuilder_Services_Logger::DEBUG_DAYS * DAY_IN_SECONDS
+				: 0;
+		}
 
 		$settings = Epicformbuilder_Owner_Settings::get( 'epicforms_settings', [] );
 		$options  = array_merge( $settings, $options );
@@ -69,8 +78,6 @@ class Epicformbuilder_Handlers_REST_API_Settings_Update implements Epicformbuild
 	 */
 	private static function allowed_keys(): array {
 		return [
-			Epicformbuilder_Services_Settings::SETTING_ENABLE_LOGGING,
-			Epicformbuilder_Services_Settings::SETTING_FORMS_AND_RESPONSES_VIEW,
 			Epicformbuilder_Services_Settings::SETTING_DELETE_DATA_ON_UNINSTALL,
 			Epicformbuilder_Services_Settings::SETTING_HONEYPOT,
 		];

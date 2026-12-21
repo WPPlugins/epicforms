@@ -404,7 +404,7 @@ class Epicformbuilder_Services_AI_Prompt {
 		if ( is_array( $item['options'] ?? null ) && [] !== $item['options'] ) {
 			$labels = array_map(
 				static fn( $o ) => is_array( $o )
-					? (string) ( $o['label'] ?? '?' ) . ( isset( $o['amount'] ) ? ' (' . ( $o['currency'] ?? '' ) . ' ' . $o['amount'] . ')' : '' )
+					? (string) ( $o['label'] ?? '?' ) . ( isset( $o['amount'] ) ? ' (' . ( is_string( $o['currency'] ?? null ) && '' !== $o['currency'] ? $o['currency'] . ' ' : '' ) . $o['amount'] . ')' : '' )
 					: ( is_scalar( $o ) ? (string) $o : '?' ),
 				array_slice( $item['options'], 0, 30 )
 			);

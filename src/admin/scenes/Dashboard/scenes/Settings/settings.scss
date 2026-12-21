@@ -1,0 +1,51 @@
+/* The Settings page (index.jsx): the kit draws the frame, panels and
+   switches; this lays out a panel's body and its notes. */
+.epicforms-kit {
+  .ef-settings__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 20px 20px;
+  }
+
+  /* A switch's explanation, lined up under its label (40px switch + 10px gap). */
+  .ef-settings__note {
+    margin: 0;
+    max-width: 720px;
+    color: var(--ef-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .ef-switch + .ef-settings__note { padding-left: 50px; }
+
+  .ef-settings__danger { color: var(--ef-accent); }
+}
+
+/* Spam check (SpamCheckSettings.jsx): kit fields, a sensible width. */
+.epicforms-kit .ef-settings__body {
+  .ef-field { width: 100%; max-width: 420px; }
+  /* A field whose label can't wrap it (the secret key, beside Replace). */
+  .ef-field > label { font: 500 13px var(--ef-display); }
+  .ef-field input.ef-settings__score { max-width: 100px; }
+
+  .ef-settings__saved { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+  .ef-settings__buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+  .ef-settings__ok { color: var(--ef-ok); font-size: 13px; }
+  .ef-settings__error { color: var(--ef-accent); font-size: 13px; }
+
+  .ef-settings__confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 520px;
+    padding: 12px 14px;
+    border: 1px solid var(--ef-warn);
+    border-radius: 6px;
+    background: var(--ef-warn-soft);
+    font-size: 13px;
+  }
+}

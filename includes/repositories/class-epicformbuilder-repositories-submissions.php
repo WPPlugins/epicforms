@@ -699,6 +699,111 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	}
 
 	/**
+	 * How many of one form's entries that arrived in a span are in the spam
+	 * folder (deleted ones aside).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $form_uid  Form UID.
+	 * @param string $start_utc First moment counted (inclusive), `Y-m-d H:i:s` UTC.
+	 * @param string $end_utc   First moment not counted (exclusive).
+	 *
+	 * @return int
+	 */
+	public function count_spam_between( string $form_uid, string $start_utc, string $end_utc ): int {
+		if ( ! self::spam_columns_exist() ) {
+			return 0;
+		}
+
+		return (int) Epicformbuilder_Db::get_var(
+			'SELECT COUNT(*) FROM {epicforms_submissions rsp} WHERE {owner rsp} AND rsp.is_deleted = 0 AND rsp.spam_utc IS NOT NULL AND rsp.form_uid = %s AND rsp.created_utc >= %s AND rsp.created_utc < %s',
+			[ $form_uid, $start_utc, $end_utc ]
+		);
+	}
+
+	/**
+	 * How many inbox entries nobody has opened yet, across the owner's forms.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return int
+	 */
+	public function count_unread(): int {
+		$inbox = self::inbox_predicate();
+
+		return (int) Epicformbuilder_Db::get_var( "SELECT COUNT(*) FROM {epicforms_submissions rsp} WHERE {owner rsp} AND rsp.is_deleted = 0 AND rsp.viewed_utc IS NULL{$inbox}" );
+	}
+
+	/**
+	 * How many inbox entries arrived in a span, across the owner's forms.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $start_utc First moment counted (inclusive), `Y-m-d H:i:s` UTC.
+	 * @param string $end_utc   First moment not counted (exclusive).
+	 *
+	 * @return int
+	 */
+	public function count_created_between( string $start_utc, string $end_utc ): int {
+		$inbox = self::inbox_predicate();
+
+		return (int) Epicformbuilder_Db::get_var(
+			"SELECT COUNT(*) FROM {epicforms_submissions rsp} WHERE {owner rsp} AND rsp.is_deleted = 0 AND rsp.created_utc >= %s AND rsp.created_utc < %s{$inbox}",
+			[ $start_utc, $end_utc ]
+		);
+	}
+
+	/**
+	 * Unread inbox entries and the newest inbox entry of each form, in one query.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string[] $form_uids Form UIDs.
+	 *
+	 * @return array<string, array{unread:int, last:?int}> Every asked form, `last` a UTC timestamp or null.
+	 */
+	public function per_form_summary( array $form_uids ): array {
+		$form_uids = array_values( array_unique( array_map( 'strval', $form_uids ) ) );
+		$summary   = [];
+
+		foreach ( $form_uids as $uid ) {
+			$summary[ $uid ] = [
+				'unread' => 0,
+				'last'   => null,
+			];
+		}
+
+		if ( [] === $form_uids ) {
+			return $summary;
+		}
+
+		$inbox        = self::inbox_predicate();
+		$placeholders = implode( ', ', array_fill( 0, count( $form_uids ), '%s' ) );
+		$rows         = Epicformbuilder_Db::get_results(
+			"SELECT rsp.form_uid, SUM(CASE WHEN rsp.viewed_utc IS NULL THEN 1 ELSE 0 END) AS unread, MAX(rsp.created_utc) AS last
+			FROM {epicforms_submissions rsp}
+			WHERE {owner rsp} AND rsp.is_deleted = 0 AND rsp.form_uid IN ({$placeholders}){$inbox}
+			GROUP BY rsp.form_uid",
+			$form_uids
+		);
+
+		foreach ( (array) $rows as $row ) {
+			if ( ! isset( $summary[ $row['form_uid'] ] ) ) {
+				continue;
+			}
+
+			$last = null === $row['last'] ? false : DateTime::createFromFormat( 'Y-m-d H:i:s', (string) $row['last'], new DateTimeZone( 'UTC' ) );
+
+			$summary[ $row['form_uid'] ] = [
+				'unread' => (int) $row['unread'],
+				'last'   => false === $last ? null : $last->getTimestamp(),
+			];
+		}
+
+		return $summary;
+	}
+
+	/**
 	 * One page of submissions with their forms, newest first.
 	 *
 	 * @param string|null $form_uid Form UID, or null for every form.
@@ -789,13 +894,15 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $form Form UID.
-	 * @param DateTime $from Start date.
-	 * @param DateTime $to End date.
+	 * @since 1.7.0 Takes the first and last moment, not whole UTC days.
+	 *
+	 * @param string            $form Form UID.
+	 * @param DateTimeInterface $from First moment (inclusive).
+	 * @param DateTimeInterface $to   Last moment (inclusive).
 	 * @return Generator Submissions.
 	 * @throws Exception If date time could not be created.
 	 */
-	public function get_by_form_in_range( string $form, DateTime $from, DateTime $to ): Generator {
+	public function get_by_form_in_range( string $form, DateTimeInterface $from, DateTimeInterface $to ): Generator {
 		$form_uid = $form; // $form is reused for each row's form model below.
 		$batch    = 500;
 		$cursor   = null;
@@ -807,7 +914,7 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 		// stable while new submissions arrive, unlike an OFFSET.
 		do {
 			$after  = '';
-			$values = [ $form_uid, $from->format( 'Y-m-d 00:00:00' ), $to->format( 'Y-m-d 23:59:59' ) ];
+			$values = [ $form_uid, gmdate( 'Y-m-d H:i:s', $from->getTimestamp() ), gmdate( 'Y-m-d H:i:s', $to->getTimestamp() ) ];
 
 			if ( null !== $cursor ) {
 				$after = 'AND ( rsp.created_utc < %s OR ( rsp.created_utc = %s AND rsp.uid < %s ) )';
@@ -914,14 +1021,16 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $form Form UID.
-	 * @param DateTime $from Start date.
-	 * @param DateTime $to End date.
+	 * @since 1.7.0 Takes the first and last moment, not whole UTC days.
+	 *
+	 * @param string            $form Form UID.
+	 * @param DateTimeInterface $from First moment (inclusive).
+	 * @param DateTimeInterface $to   Last moment (inclusive).
 	 *
 	 * @return int Number of submissions in range.
 	 * @throws Exception If date time could not be created.
 	 */
-	public function get_number_of_submissions_in_range( string $form, DateTime $from, DateTime $to ): int {
+	public function get_number_of_submissions_in_range( string $form, DateTimeInterface $from, DateTimeInterface $to ): int {
 		$inbox = self::inbox_predicate();
 
 		// phpcs:ignore Generic.Commenting.DocComment.MissingShort
@@ -942,8 +1051,8 @@ class Epicformbuilder_Repositories_Submissions implements Epicformbuilder_Reposi
 				$sql,
 				[
 					$form,
-					$from->format( 'Y-m-d 00:00:00' ),
-					$to->format( 'Y-m-d 23:59:59' ),
+					gmdate( 'Y-m-d H:i:s', $from->getTimestamp() ),
+					gmdate( 'Y-m-d H:i:s', $to->getTimestamp() ),
 				]
 			) ?? 0
 		);

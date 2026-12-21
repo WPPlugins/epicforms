@@ -15,7 +15,22 @@ class Epicformbuilder_Templates_Form_Structure {
 	/**
 	 * Get form structure by template alias
 	 *
+	 * When core has no JSON file for the alias, the `epicforms_form_template`
+	 * filter can supply the template (an add-on's own). It gets the same
+	 * treatment as a core template: new field and action ids, layout `i`
+	 * remapped, and `id`/`title`/`description` set. A template with no steps
+	 * starts with one empty step.
+	 *
+	 * Every field needs an `id` and a layout item whose `i` names it; a field
+	 * without either isn't shown. Only fields' and actions' own `id` and the
+	 * layout `i` are remapped. Any other reference to a field id is kept as
+	 * is (for example in `logic`, `pinned`, `addons`,
+	 * `availability.person.emailField`, or field and action settings that
+	 * name another field), so an add-on template must not refer to field ids
+	 * anywhere else.
+	 *
 	 * @since 1.0.0
+	 * @since 1.7.0 Add-ons can supply templates through `epicforms_form_template`.
 	 *
 	 * @param string $alias       Template alias.
 	 * @param string $form_uid    Form unique identifier.
@@ -29,6 +44,19 @@ class Epicformbuilder_Templates_Form_Structure {
 		$structure = self::load_form_structure_from_json( $alias, $form_uid, $title, $description );
 		if ( ! empty( $structure ) ) {
 			return $structure;
+		}
+
+		/**
+		 * Lets an add-on supply a form template for an alias core doesn't have.
+		 *
+		 * @since 1.7.0
+		 *
+		 * @param array|null $template Form JSON (`steps`, `actions`, optional `logic`, `pinned`, `addons`), or null.
+		 * @param string     $alias    Template alias.
+		 */
+		$template = apply_filters( 'epicforms_form_template', null, $alias );
+		if ( is_array( $template ) ) {
+			return self::regenerate_ids_and_apply_meta( $template, $form_uid, $title, $description );
 		}
 
 		return self::get_empty_form_structure( $form_uid, $title, $description );
@@ -96,9 +124,29 @@ class Epicformbuilder_Templates_Form_Structure {
 	 * @return array              Updated structure.
 	 */
 	private static function regenerate_ids_and_apply_meta( array $data, string $form_uid, string $title, string $description ): array {
-		// Ensure keys exist.
-		$data['steps']   = isset( $data['steps'] ) && is_array( $data['steps'] ) ? $data['steps'] : [];
-		$data['actions'] = isset( $data['actions'] ) && is_array( $data['actions'] ) ? $data['actions'] : [];
+		// Ensure keys exist. A filtered template may hold junk: drop anything that is not an array.
+		$data['steps'] = isset( $data['steps'] ) && is_array( $data['steps'] ) ? array_values( array_filter( $data['steps'], 'is_array' ) ) : [];
+		foreach ( $data['steps'] as $step_index => $step ) {
+			foreach ( [ 'fields', 'layout' ] as $key ) {
+				if ( ! array_key_exists( $key, $step ) ) {
+					continue;
+				}
+				// A scalar list becomes an empty one, so the editor never meets a scalar.
+				$data['steps'][ $step_index ][ $key ] = is_array( $step[ $key ] ) ? array_values( array_filter( $step[ $key ], 'is_array' ) ) : [];
+			}
+		}
+		if ( empty( $data['steps'] ) ) {
+			// The editor needs at least one step to add fields to.
+			$data['steps'] = [
+				[
+					'title'       => '',
+					'description' => '',
+					'fields'      => [],
+					'layout'      => [],
+				],
+			];
+		}
+		$data['actions'] = isset( $data['actions'] ) && is_array( $data['actions'] ) ? array_values( array_filter( $data['actions'], 'is_array' ) ) : [];
 
 		// Override form metadata.
 		$data['id']          = $form_uid;
@@ -111,9 +159,9 @@ class Epicformbuilder_Templates_Form_Structure {
 
 			if ( isset( $step['fields'] ) && is_array( $step['fields'] ) ) {
 				foreach ( $step['fields'] as $i => $field ) {
-					$old_id = isset( $field['id'] ) ? (string) $field['id'] : null;
+					$old_id = isset( $field['id'] ) && ( is_int( $field['id'] ) || ( is_string( $field['id'] ) && '' !== $field['id'] ) ) ? (string) $field['id'] : null;
 					$new_id = self::generate_uuid();
-					if ( $old_id ) {
+					if ( null !== $old_id ) {
 						$field_id_map[ $old_id ] = $new_id;
 					}
 					$field['id'] = $new_id;

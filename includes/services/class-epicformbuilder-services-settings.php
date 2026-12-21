@@ -9,9 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Epicformbuilder_Services_Settings {
 
-	public const SETTING_ENABLE_LOGGING = 'enable_logging';
-
-	public const SETTING_FORMS_AND_RESPONSES_VIEW = 'forms_and_responses_view';
+	/**
+	 * Unix seconds until which Debug logging is on.
+	 *
+	 * @since 1.7.0
+	 */
+	public const SETTING_DEBUG_LOGGING_UNTIL = 'debug_logging_until';
 
 	/**
 	 * When enabled, uninstall.php removes every table, option, transient and

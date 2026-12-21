@@ -113,10 +113,13 @@ class Epicformbuilder_Handlers_File_Download {
 			return Epicformbuilder_Owner_REST::error();
 		}
 
-		$missing = new WP_Error( 'epicforms_file_not_found', __( 'This file is not available for download.', 'epicforms' ) );
+		// Made only when it's the answer: an `epicforms` error is logged when it is made.
+		$missing = static function (): WP_Error {
+			return new WP_Error( 'epicforms_file_not_found', __( 'This file is not available for download.', 'epicforms' ) );
+		};
 
 		if ( '' === $entry_uid || '' === $field_id || '' === $item_id ) {
-			return $missing;
+			return $missing();
 		}
 
 		$found      = ( new Epicformbuilder_Repositories_Submissions( new Epicformbuilder_Factories_Form(), new Epicformbuilder_Factories_Submission() ) )->get( $entry_uid );
@@ -124,7 +127,7 @@ class Epicformbuilder_Handlers_File_Download {
 		$form       = $found['form'] ?? null;
 
 		if ( ! ( $submission instanceof Epicformbuilder_Models_Submission ) || ! is_array( $submission->json ) || ! isset( Epicformbuilder_Services_Files::fields( $form )[ $field_id ] ) ) {
-			return $missing;
+			return $missing();
 		}
 
 		if ( Epicformbuilder_Services_Submission_Lock::is_locked( $submission ) ) {
@@ -143,8 +146,19 @@ class Epicformbuilder_Handlers_File_Download {
 		$where   = null === $item ? null : Epicformbuilder_Services_Files::locator( $submission->json, $field_id, $item_id );
 		$backend = null === $where ? null : Epicformbuilder_Services_File_Storage::get( $where['storage'] );
 
+		if ( null === $where ) {
+			return $missing();
+		}
+
 		if ( null === $backend ) {
-			return $missing;
+			// The file exists, but the storage it is kept in is gone (an add-on switched off).
+			Epicformbuilder_Services_Logger::error(
+				'epicforms_file_storage_unavailable',
+				'A file was asked for from a storage that is not available.',
+				[ 'storage' => $where['storage'] ]
+			);
+
+			return Epicformbuilder_Services_Logger::quiet_error( 'epicforms_file_not_found', __( 'This file is not available for download.', 'epicforms' ) );
 		}
 
 		$link = $backend->url( $where['locator'], self::LINK_TTL );
