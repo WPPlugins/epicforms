@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import GridLayout from 'react-grid-layout'
+import GridLayout, { verticalCompactor } from 'react-grid-layout'
 import { useDispatch, useSelector } from 'react-redux'
 
 import './index.css'
@@ -16,14 +16,14 @@ import useSidebar from '@epicformbuilder/admin/hooks/Sidebar'
 import useStep from '@epicformbuilder/admin/hooks/Step'
 import PluginsLoader from '@epicformbuilder/common/services/PluginsLoader'
 
+/* Toolbar buttons on a field do their own thing: they neither start a drag nor select the field. */
+const TOOLBAR = '.toolbar__button, .toolbar__more'
 
 export default function Form ({ cols }: { cols: number }) {
   const form = useSelector( getFormSelector )
   const dispatch = useDispatch()
   const { sidebar: { settings: { id: selectedElement } }, editField, close: closeSidebar } = useSidebar()
   const { step, setStep } = useStep()
-
-  const drag = useRef( false )
 
   /* A right-click on a field selects it and opens its menu at the pointer */
   const [ contextMenu, setContextMenu ] = useState<{ id: string, component: string, x: number, y: number } | null>( null )
@@ -77,19 +77,24 @@ export default function Form ({ cols }: { cols: number }) {
   )
   /* END LAYOUT ACTIONS */
 
+  /* A click selects the field. A drag starts only after the pointer moves a
+     few pixels, so a click never moves it; the click that ends a drag or a
+     resize doesn't select. */
+  const selectOnClick = ( e: React.MouseEvent, id: string ) => {
+    if ( byOwner.current || ( e.target as Element ).closest( TOOLBAR ) ) {
+      return
+    }
+    editField( id )
+  }
+
   const gridLayoutProps = {
-    cols,
     width: 755,
     autoSize: true,
     layout: form.steps[step].layout,
-    verticalCompact: true,
-    compactType: 'vertical',
-    rowHeight: 5,
-    margin: [0, 0],
-    containerPadding: [0, 0],
-    draggableCancel: '.toolbar__button, .toolbar__more',
-    // resizeHandles: ['s', 'w', 'e', 'n', 'se'],
-    onLayoutChange: (layout: Record<string, any>[]) => {
+    gridConfig: { cols, rowHeight: 5, margin: [ 0, 0 ] as const, containerPadding: [ 0, 0 ] as const },
+    dragConfig: { cancel: TOOLBAR },
+    compactor: verticalCompactor,
+    onLayoutChange: (layout: readonly Record<string, any>[]) => {
       /*
       we do not use all the properties of react-grid-layout layout
       object properties, we use only a small subset of those, so to
@@ -124,23 +129,7 @@ export default function Form ({ cols }: { cols: number }) {
         handleLayoutChange( step, layout.map( l => ( ( { i, x, y, w, h, minH } ) => ( { i, x, y, w, h, minH } ) )( l ) ) )
       }
     },
-    onBreakpointChange: (breakpoint: number, cols: number) => {
-      /* TODO: add recalculation of grid layout item heights for when breakpoint changes */
-    },
-    onDrag: () => {
-      if ( ! drag.current ) {
-        drag.current = true
-      }
-    },
-    onDragStop: ( layout: Record<string, any>[], oldItem: Record<string, any>, newItem: Record<string, any> ) => {
-      // this is a click event
-      if ( ! drag.current ) {
-        editField( newItem.i )
-      } else {
-        ownerMoved()
-      }
-      drag.current = false
-    },
+    onDragStop: ownerMoved,
     onResizeStop: ownerMoved
   }
 
@@ -152,6 +141,7 @@ export default function Form ({ cols }: { cols: number }) {
           key={ item.id }
           data-field-id={ item.id }
           className={ ( item.id === selectedElement ? 'active' : '' ) + ` ${ item.component }` }
+          onClick={ e => selectOnClick( e, item.id ) }
           onContextMenu={ e => openContextMenu( e, item ) }
         >
           <Item

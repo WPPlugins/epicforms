@@ -39,8 +39,6 @@ export default defineConfig({
       { find: '@epicformbuilder/admin/hooks', replacement: path.resolve( __dirname, 'src/admin/hooks' ) },
       { find: '@epicformbuilder/admin/images', replacement: path.resolve( __dirname, 'src/admin/images' ) },
       { find: '@epicformbuilder/admin/editor/components', replacement: path.resolve( __dirname, 'src/admin/scenes/Editor/components' ) },
-      // The forked react-grid-layout ships TS sources, no build/: same alias as vite.config.ts.
-      { find: /^react-grid-layout$/, replacement: path.resolve( __dirname, 'node_modules/react-grid-layout/index.ts' ) },
       // The forked react-date-range ships JSX sources, no dist/: same alias as vite.config.ts.
       { find: /^react-date-range$/, replacement: path.resolve( __dirname, 'node_modules/react-date-range/src/index.js' ) },
     ],

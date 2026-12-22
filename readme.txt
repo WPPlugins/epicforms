@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,10 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.7.1 =
+* Form editor: Message, Blank and File upload fields no longer keep growing taller on the canvas after a form is opened.
+* Form editor: dragging fields on the canvas is smoother, and a click that moves the mouse slightly selects the field instead of nudging it.
 
 = 1.7.0 =
 * A simpler admin: the dashboard, forms list, form page, entries, statistics, templates, settings and submission pages share one plain layout.
