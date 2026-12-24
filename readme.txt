@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,11 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.7.2 =
+* Forms made from a template no longer get fields taller than their content.
+* Admin popups now cover the whole screen when the WordPress menu is collapsed.
+* The editor shows every field and action Epic Forms Pro adds, including Steps, Coupon, Product, Product list, Webhook, Brevo, Kit, MailerLite and ActiveCampaign.
 
 = 1.7.1 =
 * Form editor: Message, Blank and File upload fields no longer keep growing taller on the canvas after a form is opened.

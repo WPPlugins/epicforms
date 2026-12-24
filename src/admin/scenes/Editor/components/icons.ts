@@ -56,6 +56,14 @@ import AuthorizeNetSVG from '@epicformbuilder/admin/images/components/authorizen
 import MailchimpSVG from '@epicformbuilder/admin/images/components/mailchimp_monkey.svg?react'
 import ZapierSVG from '@epicformbuilder/admin/images/components/zapier.svg?react'
 import GoogleSheetsSVG from '@epicformbuilder/admin/images/components/google-sheets.svg?react'
+import StepsSVG from '@epicformbuilder/admin/images/components/steps.svg?react'
+import CouponSVG from '@epicformbuilder/admin/images/components/coupon.svg?react'
+import ShopSVG from '@epicformbuilder/admin/images/components/shop.svg?react'
+import WebhookSVG from '@epicformbuilder/admin/images/components/webhook.svg?react'
+import BrevoSVG from '@epicformbuilder/admin/images/components/brevo.svg?react'
+import KitSVG from '@epicformbuilder/admin/images/components/kit.svg?react'
+import MailerLiteSVG from '@epicformbuilder/admin/images/components/mailerlite.svg?react'
+import ActiveCampaignSVG from '@epicformbuilder/admin/images/components/activecampaign.svg?react'
 
 // Core components only. Add-on icons come from the add-on registry.
 const icons: Record<string, any> = {
@@ -106,6 +114,15 @@ const icons: Record<string, any> = {
   mailchimp: MailchimpSVG,
   zapier: ZapierSVG,
   googlesheets: GoogleSheetsSVG,
+  multistep: StepsSVG,
+  coupon: CouponSVG,
+  product: ShopSVG,
+  productlist: ShopSVG,
+  webhook: WebhookSVG,
+  brevo: BrevoSVG,
+  kit: KitSVG,
+  mailerlite: MailerLiteSVG,
+  activecampaign: ActiveCampaignSVG,
 }
 
 /** Palette icon for a component: core icon, else the add-on's, else a generic one. */
