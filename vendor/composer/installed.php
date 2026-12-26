@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'epicforms/epicforms',
-        'pretty_version' => 'v1.7.2',
-        'version' => '1.7.2.0',
-        'reference' => '281e600d8b37f221d631cb61036fee24d1c2a99a',
+        'pretty_version' => 'v1.8.0',
+        'version' => '1.8.0.0',
+        'reference' => '6c8f138f9bbff092fae6363697e8ba5532fff635',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'epicforms/epicforms' => array(
-            'pretty_version' => 'v1.7.2',
-            'version' => '1.7.2.0',
-            'reference' => '281e600d8b37f221d631cb61036fee24d1c2a99a',
+            'pretty_version' => 'v1.8.0',
+            'version' => '1.8.0.0',
+            'reference' => '6c8f138f9bbff092fae6363697e8ba5532fff635',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

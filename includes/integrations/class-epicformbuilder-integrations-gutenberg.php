@@ -80,48 +80,75 @@ class Epicformbuilder_Integrations_Gutenberg {
 			return (string) preg_replace( '/[;{}<>"\'\\\\]/', '', (string) ( $attributes[ $key ] ?? '' ) );
 		};
 
-		$declarations = [
-			'--font-size'               => 'var(--font-size-' . $value( 'inputSize' ) . ')',
-			'--hint-size'               => 'var(--hint-size-' . $value( 'labelSize' ) . ')',
-			'--title-size'              => 'var(--title-size-' . $value( 'labelSize' ) . ')',
-			'--subtitle-size'           => 'var(--subtitle-size-' . $value( 'labelSize' ) . ')',
-			'--input-border-style'      => $value( 'inputBorderStyle' ),
-			'--input-border-width'      => $value( 'inputBorderWidth' ),
-			'--input-border-radius'     => $value( 'inputBorderRadius' ),
-			'--input-background-color'  => $value( 'inputBackgroundColor' ),
-			'--input-border-color'      => $value( 'inputBorderColor' ),
-			'--input-text-color'        => $value( 'inputTextColor' ),
-			'--input-placeholder-color' => $value( 'inputPlaceholderColor' ),
-			'--label-size'              => 'var(--label-size-' . $value( 'labelSize' ) . ')',
-			'--label-text-color'        => $value( 'labelColor' ),
-			'--hint-text-color'         => $value( 'hintColor' ),
-			'--error-text-color'        => $value( 'errorColor' ),
-			'--button-size'             => 'var(--button-size-' . $value( 'buttonSize' ) . ')',
-			'--button-border-style'     => $value( 'buttonBorderStyle' ),
-			'--button-border-width'     => $value( 'buttonBorderWidth' ),
-			'--button-border-radius'    => $value( 'buttonBorderRadius' ),
-			'--button-background-color' => $value( 'buttonBackgroundColor' ),
-			'--button-border-color'     => $value( 'buttonBorderColor' ),
-			'--button-text-color'       => $value( 'buttonTextColor' ),
-			'--block-padding'           => $value( 'blockPadding' ),
-			'--block-border-style'      => $value( 'blockBorderStyle' ),
-			'--block-border-width'      => $value( 'blockBorderWidth' ),
-			'--block-border-radius'     => $value( 'blockBorderRadius' ),
-			'--block-shadow'            => 'var(--block-shadow-' . $value( 'blockShadow' ) . ')',
-			'--block-background-color'  => $value( 'blockBackgroundColor' ),
-			'--block-border-color'      => $value( 'blockBorderColor' ),
-		];
+		$list = self::style_list();
 
+		// A size field can hand over a bare unit ("px") with no number: unset.
+		$units = [];
+		foreach ( $list['declarations'] as $declaration ) {
+			if ( ! empty( $declaration['unit'] ) ) {
+				$units[ $declaration['attribute'] ] = true;
+			}
+		}
+		$set = static function ( string $key ) use ( $value, $units ): string {
+			$css = $value( $key );
+			return isset( $units[ $key ] ) && ! preg_match( '/\d/', $css ) ? '' : $css;
+		};
+
+		// Only the styles set in the sidebar are written: an unset one is left
+		// to public.css, where the theme-mode block follows the theme.
 		$style = '';
-		foreach ( $declarations as $property => $css ) {
-			$style .= $property . ': ' . $css . ';';
+		foreach ( $list['declarations'] as $declaration ) {
+			$css = $set( $declaration['attribute'] );
+			if ( '' === $css ) {
+				continue;
+			}
+			if ( isset( $declaration['preset'] ) ) {
+				$css = 'var(--' . $declaration['preset'] . '-' . $css . ')';
+			}
+			$style .= $declaration['property'] . ': ' . $css . ';';
+		}
+
+		// A set style also marks the block, so public.css can let it win over
+		// the theme for that one property. wp-block-button: the theme's Button
+		// block styles (".wp-block-button .wp-block-button__link") reach the
+		// form's buttons, which carry wp-block-button__link inside the block.
+		$classes = [ 'epicforms', 'epicforms--theme', 'wp-block-button' ];
+		foreach ( $list['classes'] as $marker ) {
+			foreach ( $marker['attributes'] as $attribute ) {
+				if ( '' !== $set( $attribute ) ) {
+					$classes[] = $marker['class'];
+					break;
+				}
+			}
 		}
 
 		return sprintf(
-			'<div id="%s" class="epicforms" data-id="%s" style="%s"></div>',
+			'<div id="%s" class="%s" data-id="%s" style="%s"></div>',
 			esc_attr( uniqid( 'epicforms-' ) ),
+			esc_attr( implode( ' ', $classes ) ),
 			esc_attr( (string) ( $attributes['id'] ?? '' ) ),
 			esc_attr( safecss_filter_attr( $style ) )
 		);
+	}
+
+	/**
+	 * The block's style attributes, shared with the editor preview
+	 * (src/public/block-style.json).
+	 *
+	 * @return array{declarations: array<int, array{property: string, attribute: string, preset?: string, unit?: bool}>, classes: array<int, array{class: string, attributes: string[]}>}
+	 */
+	private static function style_list(): array {
+		static $list = null;
+		if ( null === $list ) {
+			$decoded = wp_json_file_decode( dirname( __DIR__, 2 ) . '/src/public/block-style.json', [ 'associative' => true ] );
+			$list    = array_merge(
+				[
+					'declarations' => [],
+					'classes'      => [],
+				],
+				(array) $decoded
+			);
+		}
+		return $list;
 	}
 }

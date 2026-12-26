@@ -46,7 +46,7 @@ export default function Phone({
 
   return (
     <>
-      { showLabel && <Label id={ id } label={ label } /> }
+      { showLabel && <Label id={ id } label={ label } required={ required } /> }
 
       <InputMask
         id={ id }

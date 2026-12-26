@@ -7,6 +7,7 @@ import metadata from './block.json'
 
 import './public.css'
 import App from './App'
+import { blockStyle } from './blockStyle'
 
 import ConfigurationLoader from '@epicformbuilder/common/services/ConfigurationLoader'
 import { fetchPublishedForms } from '@epicformbuilder/public/services/api'
@@ -56,6 +57,7 @@ const FieldStyles = ({ attributes, setAttributes }) => {
             label="Border Style"
             value={ attributes.inputBorderStyle }
             options={ [
+                { label: 'Theme default', value: '', },
                 { label: 'None', value: 'none', },
                 { label: 'Solid', value: 'solid', },
                 { label: 'Dashed', value: 'dashed', },
@@ -71,7 +73,8 @@ const FieldStyles = ({ attributes, setAttributes }) => {
             label="Border Size"
             value={ attributes.inputBorderWidth }
             min={ 0 }
-            onChange={ width => setAttributes( { 'inputBorderWidth': width } ) }
+            placeholder="Theme default"
+            onChange={ width => setAttributes( { 'inputBorderWidth': width ?? '' } ) }
             isUnitSelectTabbable
           />
         </FlexBlock>
@@ -81,7 +84,8 @@ const FieldStyles = ({ attributes, setAttributes }) => {
             value={ attributes.inputBorderRadius }
             min={ 0 }
             isUnitSelectTabbable
-            onChange={ radius => setAttributes( { 'inputBorderRadius': radius } ) }
+            placeholder="Theme default"
+            onChange={ radius => setAttributes( { 'inputBorderRadius': radius ?? '' } ) }
           />
         </FlexBlock>
       </Flex>
@@ -180,6 +184,7 @@ const ButtonStyles = ({ attributes, setAttributes }) => {
             label="Size"
             value={ attributes.buttonSize }
             options={ [
+                { label: 'Theme default', value: '', },
               { label: 'Small', value: 'small', },
               { label: 'Medium', value: 'medium', },
               { label: 'Large', value: 'large', },
@@ -192,6 +197,7 @@ const ButtonStyles = ({ attributes, setAttributes }) => {
             label="Border Style"
             value={ attributes.buttonBorderStyle }
             options={ [
+                { label: 'Theme default', value: '', },
               { label: 'None', value: 'none', },
               { label: 'Solid', value: 'solid', },
               { label: 'Dashed', value: 'dashed', },
@@ -207,7 +213,8 @@ const ButtonStyles = ({ attributes, setAttributes }) => {
             label="Border Size"
             value={ attributes.buttonBorderWidth }
             min={ 0 }
-            onChange={ width => setAttributes( { 'buttonBorderWidth': width } ) }
+            placeholder="Theme default"
+            onChange={ width => setAttributes( { 'buttonBorderWidth': width ?? '' } ) }
             isUnitSelectTabbable
           />
         </FlexBlock>
@@ -217,7 +224,8 @@ const ButtonStyles = ({ attributes, setAttributes }) => {
             value={ attributes.buttonBorderRadius }
             min={ 0 }
             isUnitSelectTabbable
-            onChange={ radius => setAttributes( { 'buttonBorderRadius': radius } ) }
+            placeholder="Theme default"
+            onChange={ radius => setAttributes( { 'buttonBorderRadius': radius ?? '' } ) }
           />
         </FlexBlock>
       </Flex>
@@ -270,6 +278,7 @@ const BlockStyles = ({ attributes, setAttributes }) => {
             label="Border Style"
             value={ attributes.blockBorderStyle }
             options={ [
+                { label: 'Theme default', value: '', },
               { label: 'None', value: 'none', },
               { label: 'Solid', value: 'solid', },
               { label: 'Dashed', value: 'dashed', },
@@ -285,7 +294,8 @@ const BlockStyles = ({ attributes, setAttributes }) => {
             label="Border Size"
             value={ attributes.blockBorderWidth }
             min={ 0 }
-            onChange={ width => setAttributes( { 'blockBorderWidth': width } ) }
+            placeholder="Theme default"
+            onChange={ width => setAttributes( { 'blockBorderWidth': width ?? '' } ) }
             isUnitSelectTabbable
           />
         </FlexBlock>
@@ -295,7 +305,8 @@ const BlockStyles = ({ attributes, setAttributes }) => {
             value={ attributes.blockBorderRadius }
             min={ 0 }
             isUnitSelectTabbable
-            onChange={ radius => setAttributes( { 'blockBorderRadius': radius } ) }
+            placeholder="Theme default"
+            onChange={ radius => setAttributes( { 'blockBorderRadius': radius ?? '' } ) }
           />
         </FlexBlock>
       </Flex>
@@ -341,8 +352,8 @@ const BlockStyles = ({ attributes, setAttributes }) => {
 }
 
 const Edit = ({ attributes, setAttributes }) => {
-    console.log(attributes)
-    const blockProps = useBlockProps({ className: 'epicforms', style: { position: 'relative' } })
+    const { declarations, classes } = blockStyle( attributes )
+    const blockProps = useBlockProps({ className: [ 'epicforms', ...classes ].join( ' ' ), style: { position: 'relative' } })
     const [ options, setOptions ] = useState( [] )
     const [ error, setError ] = useState( null )
 
@@ -368,42 +379,7 @@ const Edit = ({ attributes, setAttributes }) => {
 
             <style dangerouslySetInnerHTML={{ __html: `
               #${ blockProps.id }.epicforms {
-                --font-size: var(--font-size-${ attributes.inputSize });
-                --hint-size: var(--hint-size-${ attributes.labelSize });
-                --subtitle-size: var(--subtitle-size-${ attributes.labelSize });
-                --title-size: var(--title-size-${ attributes.labelSize });
-
-                --input-border-style: ${ attributes.inputBorderStyle };
-                --input-border-width: ${ attributes.inputBorderWidth };
-                --input-border-radius: ${ attributes.inputBorderRadius };
-
-                --input-background-color: ${ attributes.inputBackgroundColor };
-                --input-border-color: ${ attributes.inputBorderColor };
-                --input-text-color: ${ attributes.inputTextColor };
-                --input-placeholder-color: ${ attributes.inputPlaceholderColor };
-
-                --label-size: var(--label-size-${ attributes.labelSize });
-                --label-text-color: ${ attributes.labelColor };
-                --text-color: ${ attributes.textColor };
-                --hint-text-color: ${ attributes.hintColor };
-                --error-text-color: ${ attributes.errorColor };
-
-                --button-size: var(--button-size-${ attributes.buttonSize });
-                --button-border-style: ${ attributes.buttonBorderStyle };
-                --button-border-width: ${ attributes.buttonBorderWidth };
-                --button-border-radius: ${ attributes.buttonBorderRadius };
-
-                --button-background-color: ${ attributes.buttonBackgroundColor };
-                --button-border-color: ${ attributes.buttonBorderColor };
-                --button-text-color: ${ attributes.buttonTextColor };
-
-                --block-padding: ${ attributes.blockPadding };
-                --block-border-style: ${ attributes.blockBorderStyle };
-                --block-border-width: ${ attributes.blockBorderWidth };
-                --block-border-radius: ${ attributes.blockBorderRadius };
-                --block-shadow: var(--block-shadow-${ attributes.blockShadow });
-                --block-background-color: ${ attributes.blockBackgroundColor };
-                --block-border-color: ${ attributes.blockBorderColor };
+                ${ declarations }
                 --block-shadow-color: #000000;
               }
             `}}/>

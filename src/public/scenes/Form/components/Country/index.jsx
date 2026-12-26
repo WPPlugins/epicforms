@@ -34,7 +34,7 @@ export default function Country({
 
   return (
     <>
-      { showLabel && <Label id={ id } label={ label } /> }
+      { showLabel && <Label id={ id } label={ label } required={ required } /> }
 
       <ReactSelect
           { ...field }

@@ -199,7 +199,7 @@ export default function UploadField( props: UploadFieldProps ) {
 
   return (
     <>
-      { showLabel && <Label id={ id } label={ label }/> }
+      { showLabel && <Label id={ id } label={ label } required={ required }/> }
 
       <div className="epicforms-upload">
         <UppyContextProvider uppy={ uppy }>

@@ -40,7 +40,7 @@ export default function DateField ({
 
   return (
     <>
-      { showLabel && <Label id={ id } label={ label } /> }
+      { showLabel && <Label id={ id } label={ label } required={ required } /> }
 
       <DatePicker
         { ...field }

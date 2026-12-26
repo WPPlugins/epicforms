@@ -105,11 +105,50 @@
     --input-error-background-color: initial;
 }
 
+/*
+ * The WordPress block marks itself epicforms--theme (Wix and Elementor never
+ * do): there an unset style follows the theme. Its colours come from the
+ * theme's presets, with a fallback for themes that have none. Still no
+ * specificity, so the block's inline style (a style set in the sidebar)
+ * wins.
+ */
+:where(.epicforms.epicforms--theme) {
+    --input-background-color: var(--wp--preset--color--base, #FFFFFF);
+    --input-text-color: var(--wp--preset--color--contrast, currentColor);
+    --input-border-color: var(--wp--preset--color--contrast, currentColor);
+    --input-placeholder-color: color-mix(in srgb, var(--input-text-color) 55%, transparent);
+
+    --label-text-color: currentColor;
+    --text-color: currentColor;
+    --hint-text-color: color-mix(in srgb, currentColor 70%, transparent);
+
+    --button-background-color: var(--wp--preset--color--contrast, #000000);
+    --button-border-color: var(--wp--preset--color--contrast, #000000);
+    --button-text-color: var(--wp--preset--color--base, #FFFFFF);
+
+    --block-background-color: transparent;
+    --block-border-width: 0px;
+    --block-border-color: var(--wp--preset--color--contrast, currentColor);
+}
+
+/* A box border colour, style or width set in the sidebar brings a border:
+   its unset parts take the defaults above (solid, 1px, the theme's text
+   colour); the block's inline style still wins. */
+:where(.epicforms.epicforms--theme.epicforms-has-block-border) {
+    --block-border-width: 1px;
+}
+
+/* A theme-mode block uses the page's font. The :where() keeps this at the
+   specificity it always had (0,1,0), so rules written against it still win;
+   the same goes for every "not on a theme-mode block" switch below. */
+.epicforms:where(:not(.epicforms--theme)) {
+    font-family: "Roboto", sans-serif;
+}
+
 .epicforms {
 
     text-rendering: optimizeSpeed;
     line-height: 1.4;
-    font-family: "Roboto", sans-serif;
 
     *,
     *::before,
@@ -136,11 +175,18 @@
         display: block;
     }
 
-    input,
-    button,
-    textarea,
-    select {
+    /* Not on a theme-mode block: there the theme's own field and button
+       fonts win (see THEME MODE at the end). */
+    input:where(:not(.epicforms--theme *)),
+    button:where(:not(.epicforms--theme *)),
+    textarea:where(:not(.epicforms--theme *)),
+    select:where(:not(.epicforms--theme *)) {
         font: inherit;
+    }
+
+    .uppy-reset {
+        /* Uppy's reset sets a system font on the drop zone and file list. */
+        font-family: inherit;
     }
 
     a {
@@ -329,10 +375,10 @@
     form {
         input[type="text"],
         textarea {
-            @apply w-full border px-3 py-2 focus:outline-none;
+            @apply w-full px-3 py-2 focus:outline-none;
         }
 
-        input[type="submit"] {
+        input[type="submit"]:where(:not(.epicforms--theme *)) {
             padding-inline: 1.5rem;
         }
     }
@@ -598,25 +644,23 @@
                                 }
 
                                 &:last-of-type {
-                                    /* @TODO: remove color in favour of theme. */
-                                    @apply text-gray-500 tabular-nums min-w-18 text-right ml-auto;
+                                    @apply tabular-nums min-w-18 text-right ml-auto;
+                                    color: var(--hint-text-color);
                                 }
                             }
 
                             > button {
-                                /* @TODO: remove color in favour of theme. */
-                                @apply flex rounded text-blue-500 hover:text-blue-700 bg-transparent transition-colors;
+                                @apply flex rounded bg-transparent;
                                 background: none;
                                 border: none;
                                 padding: 0;
                                 margin: 0;
-                                color: #0d6efd;
+                                color: var(--text-color);
                                 text-decoration: underline;
                                 cursor: pointer;
                                 font-size: 12px;
 
                                 &:hover {
-                                    color: #0a58ca;
                                     text-decoration: none;
                                 }
                             }
@@ -636,8 +680,8 @@
                         @apply flex flex-col items-center gap-2;
 
                         > div[data-uppy-element="thumbnail"] {
-                            /* @TODO: remove color in favour of theme. */
-                            @apply relative overflow-hidden bg-gray-100 rounded-lg flex items-center justify-center;
+                            @apply relative overflow-hidden rounded-lg flex items-center justify-center;
+                            background-color: var(--input-background-color);
 
                             > img {
                                 @apply w-full h-full object-cover;
@@ -659,8 +703,8 @@
                                 @apply flex items-center gap-2;
 
                                 > p {
-                                    /* @TODO: remove color in favour of theme. */
-                                    @apply text-gray-500 tabular-nums;
+                                    @apply tabular-nums;
+                                    color: var(--hint-text-color);
                                     font-size: 12px;
                                     margin: 0;
                                     padding: 0;
@@ -668,21 +712,17 @@
                                 }
 
                                 > button {
-                                    /* @TODO: remove color in favour of theme. */
-                                    @apply flex rounded text-blue-500 hover:text-blue-700 bg-transparent transition-colors;
+                                    @apply flex rounded bg-transparent;
                                     background: none;
                                     border: none;
                                     padding: 0;
                                     margin: 0;
-                                    /* @TODO: remove color in favour of theme. */
-                                    color: #0d6efd;
+                                    color: var(--text-color);
                                     text-decoration: underline;
                                     cursor: pointer;
                                     font-size: 12px;
 
                                     &:hover {
-                                        /* @TODO: remove color in favour of theme. */
-                                        color: #0a58ca;
                                         text-decoration: none;
                                     }
                                 }
@@ -781,6 +821,16 @@
     /* END BOT FORM LOCK */
 }
 
+/* On a phone, fields placed side by side in the editor (First | Last name,
+   Date | Time) each take the full row instead of being squeezed. A viewport
+   query, not a container query: inline-size containment would collapse a
+   form whose wrapper sizes to its content (an Elementor row container). */
+@media (max-width: 480px) {
+    .epicforms form .epicforms-cell {
+        grid-column: 1 / -1;
+    }
+}
+
 /* COLOR THEME */
 .epicforms {
     padding-left:  var(--block-padding);
@@ -816,13 +866,25 @@
             color: var(--error-text-color);
         }
 
+        /* After a required field's label, in the error colour. */
+        .epicforms-required {
+            color: var(--error-text-color);
+            margin-inline-start: 0.25em;
+        }
+
         /* END LABEL, HINT & ERROR */
 
         input[type="text"],
         textarea,
         select {
-            color: var(--input-text-color);
             font-size: var(--font-size);
+        }
+
+        /* A theme-mode block leaves these to the theme (THEME MODE). */
+        input[type="text"]:where(:not(.epicforms--theme *)),
+        textarea:where(:not(.epicforms--theme *)),
+        select:where(:not(.epicforms--theme *)) {
+            color: var(--input-text-color);
             background-color: var(--input-background-color);
             border-width: var(--input-border-width);
             border-style: var(--input-border-style);
@@ -838,23 +900,24 @@
 
         /* FOCUS AND ERROR STATES (unset: the field keeps its normal look) */
 
-        input[type="text"]:focus,
-        textarea:focus {
+        input[type="text"]:focus:where(:not(.epicforms--theme *)),
+        textarea:focus:where(:not(.epicforms--theme *)) {
             border-color: var(--input-focus-border-color, var(--input-border-color));
             background-color: var(--input-focus-background-color, var(--input-background-color));
         }
 
-        div:has(> .field-error) input[type="text"],
-        div:has(> .field-error) textarea {
+        div:has(> .field-error) input[type="text"]:where(:not(.epicforms--theme *)),
+        div:has(> .field-error) textarea:where(:not(.epicforms--theme *)) {
             border-color: var(--input-error-border-color, var(--input-border-color));
             background-color: var(--input-error-background-color, var(--input-background-color));
         }
 
         /* END FOCUS AND ERROR STATES */
 
-        input[type="submit"],
-        input[type="button"],
-        .btn {
+        /* A theme-mode block leaves these to the theme (THEME MODE). */
+        input[type="submit"]:where(:not(.epicforms--theme *)),
+        input[type="button"]:where(:not(.epicforms--theme *)),
+        .btn:where(:not(.epicforms--theme *)) {
             color: var(--button-text-color);
             font-size: var(--button-size);
             background-color: var(--button-background-color);
@@ -884,9 +947,7 @@
             }
 
             > hr {
-                border-bottom-width: var(--input-border-width);
-                border-bottom-style: var(--input-border-style);
-                border-bottom-color: var(--input-border-color);
+                border-bottom: 1px solid var(--input-border-color);
             }
         }
 
@@ -1104,7 +1165,8 @@
         /* SELECT & COUNTRY REACT-SELECT */
 
         .Select,
-        .Country {
+        .Country,
+        .State {
             .tw-select {
                 .tw-select__control {
                     /* The box's text (placeholder, chosen value, typing input) sets its height: the form's size, as a text box. */
@@ -1173,7 +1235,8 @@
         }
 
         .Select:has(> .field-error),
-        .Country:has(> .field-error) {
+        .Country:has(> .field-error),
+        .State:has(> .field-error) {
             .tw-select .tw-select__control {
                 border-color: var(--input-error-border-color, var(--input-border-color));
                 background-color: var(--input-error-background-color, var(--input-background-color));
@@ -1255,8 +1318,10 @@
                 &:first-of-type {
                     > div.uppy-reset {
                         > div {
+                            /* Dashed whatever the fields' style: it is a place
+                               to drop files, not a text box. */
                             border-width: var(--input-border-width);
-                            border-style: var(--input-border-style);
+                            border-style: dashed;
                             border-radius: var(--input-border-radius);
                             border-color: var(--input-border-color);
                             background-color: var(--input-background-color);
@@ -1279,8 +1344,8 @@
 
         /* input[type="button"]: add-on navigation (e.g. a multi-step form's
            Back/Next) looks and reacts like the Submit button. */
-        input[type="submit"],
-        input[type="button"] {
+        input[type="submit"]:where(:not(.epicforms--theme *)),
+        input[type="button"]:where(:not(.epicforms--theme *)) {
             border-width: var(--button-border-width);
             border-style: var(--button-border-style);
             border-radius: var(--button-border-radius);
@@ -1469,4 +1534,114 @@
 .epicforms-captcha-notice a {
     color: inherit;
     text-decoration: underline;
+}
+
+/* THEME MODE
+ *
+ * On the WordPress block (epicforms--theme) the native fields and buttons
+ * look like the theme's: our own look below has no specificity, so any
+ * theme rule for input, textarea, select, input[type="submit"] or
+ * .wp-element-button wins, and it only shows where the theme has none.
+ * Add-ons' payment and coupon buttons (.btn) look like Submit.
+ * A style set in the block's sidebar marks the block with an
+ * epicforms-has-… class (src/public/block-style.json) and wins over the
+ * theme again, for that one property. Borders go together: setting any of
+ * colour, style or width brings all three.
+ */
+:where(.epicforms--theme) :where(input, button, textarea, select) {
+    font: inherit;
+}
+
+:where(.epicforms--theme form) :where(input[type="text"], textarea, select) {
+    color: var(--input-text-color);
+    background-color: var(--input-background-color);
+    border-width: var(--input-border-width);
+    border-style: var(--input-border-style);
+    border-color: var(--input-border-color);
+    border-radius: var(--input-border-radius);
+}
+
+:where(.epicforms--theme form) :where(input[type="text"]:focus, textarea:focus) {
+    border-color: var(--input-focus-border-color, var(--input-border-color));
+    background-color: var(--input-focus-background-color, var(--input-background-color));
+}
+
+:where(.epicforms--theme form div:has(> .field-error)) :where(input[type="text"], textarea) {
+    border-color: var(--input-error-border-color, var(--input-border-color));
+    background-color: var(--input-error-background-color, var(--input-background-color));
+}
+
+/* Only for a button without the Button block's classes (an add-on's that
+   doesn't add them): the others get WordPress's Button block styles and the
+   theme's (the block depends on wp-block-button), which this would tie. */
+:where(.epicforms--theme form) :where(input[type="submit"], input[type="button"], .btn):where(:not(.wp-block-button__link)) {
+    color: var(--button-text-color);
+    font-size: var(--button-size);
+    background-color: var(--button-background-color);
+    border-width: var(--button-border-width);
+    border-style: var(--button-border-style);
+    border-color: var(--button-border-color);
+    border-radius: var(--button-border-radius);
+    padding-inline: 1.5rem;
+}
+
+.epicforms.epicforms--theme {
+    /* The Button block's own CSS gives its link height: 100% (and
+       inline-block); in a field cell that would stretch the button over the
+       whole cell. Add-on button stacks stay full width. */
+    form .wp-block-button__link {
+        height: auto;
+    }
+
+    form .ef-button-stack > .wp-block-button__link {
+        display: block;
+    }
+
+    &.epicforms-has-input-background-color form :is(input[type="text"], textarea, select) {
+        background-color: var(--input-background-color);
+    }
+
+    &.epicforms-has-input-text-color form :is(input[type="text"], textarea, select) {
+        color: var(--input-text-color);
+    }
+
+    &.epicforms-has-input-border form :is(input[type="text"], textarea, select) {
+        border-width: var(--input-border-width);
+        border-style: var(--input-border-style);
+        border-color: var(--input-border-color);
+    }
+
+    &.epicforms-has-input-border-radius form :is(input[type="text"], textarea, select) {
+        border-radius: var(--input-border-radius);
+    }
+
+    &.epicforms-has-button-background-color form :is(input[type="submit"], input[type="button"], .btn) {
+        background-color: var(--button-background-color);
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--button-background-color) 80%, black);
+        }
+
+        &:active {
+            background-color: color-mix(in srgb, var(--button-background-color) 50%, black);
+        }
+    }
+
+    &.epicforms-has-button-text-color form :is(input[type="submit"], input[type="button"], .btn) {
+        color: var(--button-text-color);
+    }
+
+    &.epicforms-has-button-border form :is(input[type="submit"], input[type="button"], .btn) {
+        border-width: var(--button-border-width);
+        border-style: var(--button-border-style);
+        border-color: var(--button-border-color);
+    }
+
+    &.epicforms-has-button-border-radius form :is(input[type="submit"], input[type="button"], .btn) {
+        border-radius: var(--button-border-radius);
+    }
+
+    &.epicforms-has-button-size form :is(input[type="submit"], input[type="button"], .btn) {
+        font-size: var(--button-size);
+    }
 }

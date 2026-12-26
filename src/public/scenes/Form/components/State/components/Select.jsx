@@ -57,7 +57,8 @@ export default function Select ( {
       <ReactSelect
           { ...field }
           inputId={ id }
-          className="w-full"
+          unstyled
+          className="tw-select"
           classNamePrefix="tw-select"
           options={ selectOptions }
           value={ selectOptions.find( ( opt ) => opt.value === field.value ) || '' }

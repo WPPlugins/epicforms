@@ -21,7 +21,7 @@ export default function State ({
 
   return (
     <>
-      { showLabel && <Label id={ id } label={ label } /> }
+      { showLabel && <Label id={ id } label={ label } required={ required } /> }
 
       {
         showSelect

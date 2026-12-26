@@ -22,7 +22,7 @@ export default function Paragraph ({
       {/* Rich mode renders a Quill editor (a contenteditable div, not a labelable
           control), so the caption can't associate via htmlFor — render it as a
           group caption in that case. The plain textarea carries id={ id }. */}
-      { showLabel && <Label id={ id } label={ label } group={ showRich } /> }
+      { showLabel && <Label id={ id } label={ label } required={ required } group={ showRich } /> }
 
       {
         showRich

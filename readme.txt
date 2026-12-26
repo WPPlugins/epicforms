@@ -4,7 +4,7 @@ Tags: contact form, form builder, elementor form, turnstile, telegram
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.2
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,14 @@ never removes anything.
 8. Gutenberg block and Elementor widget
 
 == Changelog ==
+
+= 1.8.0 =
+* Form block: a block you haven't styled follows your theme. It takes the theme's colours and field styles, and its button looks like the theme's Button block. Anything you set in the block's sidebar still wins.
+* Required fields show an asterisk after their label, in the form's error colour.
+* Fields placed side by side stack on phones.
+* The State/Region dropdown, the line under a Subtitle and the File Upload drop zone follow the form's styles, and inline Checkbox and Radio options wrap onto the next line.
+* The File Upload drop zone and the list of picked files use the form's font and colours.
+* The editor shows the Brevo, Kit, MailerLite and ActiveCampaign logos.
 
 = 1.7.2 =
 * Forms made from a template no longer get fields taller than their content.

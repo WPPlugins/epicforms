@@ -101,11 +101,11 @@ export default function Radio({
     ]
   )
 
-  const view = inline ? 'flex-row gap-4' : 'flex-col gap-2';
+  const view = inline ? 'flex-row flex-wrap gap-4' : 'flex-col gap-2';
 
   return (
     <>
-      { showLabel && <Label id={ id } label={ label } group /> }
+      { showLabel && <Label id={ id } label={ label } required={ required } group /> }
 
       <div className={`flex ${ view }`} role="radiogroup" aria-label={ label }>
         { radios() }

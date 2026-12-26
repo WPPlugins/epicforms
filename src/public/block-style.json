@@ -1,0 +1,207 @@
+{
+  "description": "The block's style attributes: which custom property each writes (only when set; a unit attribute counts as set only with a number in it) and which marker class a set one adds. Read by the PHP render and the editor preview.",
+  "declarations": [
+    {
+      "property": "--font-size",
+      "attribute": "inputSize",
+      "preset": "font-size"
+    },
+    {
+      "property": "--hint-size",
+      "attribute": "labelSize",
+      "preset": "hint-size"
+    },
+    {
+      "property": "--title-size",
+      "attribute": "labelSize",
+      "preset": "title-size"
+    },
+    {
+      "property": "--subtitle-size",
+      "attribute": "labelSize",
+      "preset": "subtitle-size"
+    },
+    {
+      "property": "--input-border-style",
+      "attribute": "inputBorderStyle"
+    },
+    {
+      "property": "--input-border-width",
+      "attribute": "inputBorderWidth",
+      "unit": true
+    },
+    {
+      "property": "--input-border-radius",
+      "attribute": "inputBorderRadius",
+      "unit": true
+    },
+    {
+      "property": "--input-background-color",
+      "attribute": "inputBackgroundColor"
+    },
+    {
+      "property": "--input-border-color",
+      "attribute": "inputBorderColor"
+    },
+    {
+      "property": "--input-text-color",
+      "attribute": "inputTextColor"
+    },
+    {
+      "property": "--input-placeholder-color",
+      "attribute": "inputPlaceholderColor"
+    },
+    {
+      "property": "--label-size",
+      "attribute": "labelSize",
+      "preset": "label-size"
+    },
+    {
+      "property": "--label-text-color",
+      "attribute": "labelColor"
+    },
+    {
+      "property": "--text-color",
+      "attribute": "textColor"
+    },
+    {
+      "property": "--hint-text-color",
+      "attribute": "hintColor"
+    },
+    {
+      "property": "--error-text-color",
+      "attribute": "errorColor"
+    },
+    {
+      "property": "--button-size",
+      "attribute": "buttonSize",
+      "preset": "button-size"
+    },
+    {
+      "property": "--button-border-style",
+      "attribute": "buttonBorderStyle"
+    },
+    {
+      "property": "--button-border-width",
+      "attribute": "buttonBorderWidth",
+      "unit": true
+    },
+    {
+      "property": "--button-border-radius",
+      "attribute": "buttonBorderRadius",
+      "unit": true
+    },
+    {
+      "property": "--button-background-color",
+      "attribute": "buttonBackgroundColor"
+    },
+    {
+      "property": "--button-border-color",
+      "attribute": "buttonBorderColor"
+    },
+    {
+      "property": "--button-text-color",
+      "attribute": "buttonTextColor"
+    },
+    {
+      "property": "--block-padding",
+      "attribute": "blockPadding",
+      "unit": true
+    },
+    {
+      "property": "--block-border-style",
+      "attribute": "blockBorderStyle"
+    },
+    {
+      "property": "--block-border-width",
+      "attribute": "blockBorderWidth",
+      "unit": true
+    },
+    {
+      "property": "--block-border-radius",
+      "attribute": "blockBorderRadius",
+      "unit": true
+    },
+    {
+      "property": "--block-shadow",
+      "attribute": "blockShadow",
+      "preset": "block-shadow"
+    },
+    {
+      "property": "--block-background-color",
+      "attribute": "blockBackgroundColor"
+    },
+    {
+      "property": "--block-border-color",
+      "attribute": "blockBorderColor"
+    }
+  ],
+  "classes": [
+    {
+      "class": "epicforms-has-input-background-color",
+      "attributes": [
+        "inputBackgroundColor"
+      ]
+    },
+    {
+      "class": "epicforms-has-input-text-color",
+      "attributes": [
+        "inputTextColor"
+      ]
+    },
+    {
+      "class": "epicforms-has-input-border",
+      "attributes": [
+        "inputBorderColor",
+        "inputBorderStyle",
+        "inputBorderWidth"
+      ]
+    },
+    {
+      "class": "epicforms-has-input-border-radius",
+      "attributes": [
+        "inputBorderRadius"
+      ]
+    },
+    {
+      "class": "epicforms-has-button-background-color",
+      "attributes": [
+        "buttonBackgroundColor"
+      ]
+    },
+    {
+      "class": "epicforms-has-button-text-color",
+      "attributes": [
+        "buttonTextColor"
+      ]
+    },
+    {
+      "class": "epicforms-has-button-border",
+      "attributes": [
+        "buttonBorderColor",
+        "buttonBorderStyle",
+        "buttonBorderWidth"
+      ]
+    },
+    {
+      "class": "epicforms-has-button-border-radius",
+      "attributes": [
+        "buttonBorderRadius"
+      ]
+    },
+    {
+      "class": "epicforms-has-button-size",
+      "attributes": [
+        "buttonSize"
+      ]
+    },
+    {
+      "class": "epicforms-has-block-border",
+      "attributes": [
+        "blockBorderColor",
+        "blockBorderStyle",
+        "blockBorderWidth"
+      ]
+    }
+  ]
+}

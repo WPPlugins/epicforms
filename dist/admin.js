@@ -2,7 +2,7 @@ var Ix = Object.defineProperty;
 var Bx = (e, n, t) => n in e ? Ix(e, n, { enumerable: !0, configurable: !0, writable: !0, value: t }) : e[n] = t;
 var Fx = (e, n) => () => (n || e((n = { exports: {} }).exports, n), n.exports);
 var Z = (e, n, t) => Bx(e, typeof n != "symbol" ? n + "" : n, t);
-var $2e = Fx((_i, Ni) => {
+var $Ce = Fx((_i, Ni) => {
   var kb;
   const c = (kb = window.wp) == null ? void 0 : kb.element;
   if (!c) throw new Error("EpicForms: wp.element (WordPress React) must load before EpicForms bundles");
@@ -625,13 +625,13 @@ var $2e = Fx((_i, Ni) => {
       (n, t) => t === 0 || n.route.path && n.route.path.length > 0
     );
   }
-  function D2(e) {
+  function DC(e) {
     let n = CM(e);
     return n.map(
       (t, o) => o === n.length - 1 ? t.pathname : t.pathnameBase
     );
   }
-  function x2(e, n, t, o = !1) {
+  function xC(e, n, t, o = !1) {
     let i;
     typeof e == "string" ? i = rl(e) : (i = { ...e }, An(
       !i.pathname || !i.pathname.includes("?"),
@@ -705,8 +705,8 @@ var $2e = Fx((_i, Ni) => {
     isDataRoute: !1
   });
   Zi.displayName = "Route";
-  var M2 = qt(null);
-  M2.displayName = "RouteError";
+  var MC = qt(null);
+  MC.displayName = "RouteError";
   function NM(e, { relative: n } = {}) {
     An(
       Bu(),
@@ -743,7 +743,7 @@ var $2e = Fx((_i, Ni) => {
       // router loaded. We can help them understand how to avoid that.
       "useNavigate() may be used only in the context of a <Router> component."
     );
-    let e = ot(Iu), { basename: n, navigator: t } = ot(br), { matches: o } = ot(Zi), { pathname: i } = Xi(), r = JSON.stringify(D2(o)), a = ce(!1);
+    let e = ot(Iu), { basename: n, navigator: t } = ot(br), { matches: o } = ot(Zi), { pathname: i } = Xi(), r = JSON.stringify(DC(o)), a = ce(!1);
     return Kb(() => {
       a.current = !0;
     }), Ke(
@@ -753,7 +753,7 @@ var $2e = Fx((_i, Ni) => {
           t.go(l);
           return;
         }
-        let d = x2(
+        let d = xC(
           l,
           JSON.parse(r),
           i,
@@ -787,9 +787,9 @@ var $2e = Fx((_i, Ni) => {
     return n ? n.params : {};
   }
   function Fu(e, { relative: n } = {}) {
-    let { matches: t } = ot(Zi), { pathname: o } = Xi(), i = JSON.stringify(D2(t));
+    let { matches: t } = ot(Zi), { pathname: o } = Xi(), i = JSON.stringify(DC(t));
     return Ve(
-      () => x2(
+      () => xC(
         e,
         JSON.parse(i),
         o,
@@ -919,7 +919,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }
     render() {
       return this.state.error !== void 0 ? /* @__PURE__ */ w(Zi.Provider, { value: this.props.routeContext }, /* @__PURE__ */ w(
-        M2.Provider,
+        MC.Provider,
         {
           value: this.state.error,
           children: this.props.component
@@ -1004,22 +1004,22 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       ) : y();
     }, null);
   }
-  function k2(e) {
+  function kC(e) {
     return `${e} must be used within a data router.  See https://reactrouter.com/en/main/routers/picking-a-router.`;
   }
   function LM(e) {
     let n = ot(Iu);
-    return An(n, k2(e)), n;
+    return An(n, kC(e)), n;
   }
   function IM(e) {
     let n = ot(Xf);
-    return An(n, k2(e)), n;
+    return An(n, kC(e)), n;
   }
   function BM(e) {
     let n = ot(Zi);
-    return An(n, k2(e)), n;
+    return An(n, kC(e)), n;
   }
-  function P2(e) {
+  function PC(e) {
     let n = BM(e), t = n.matches[n.matches.length - 1];
     return An(
       t.route.id,
@@ -1027,17 +1027,17 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     ), t.route.id;
   }
   function FM() {
-    return P2(
+    return PC(
       "useRouteId"
       /* UseRouteId */
     );
   }
   function zM() {
     var o;
-    let e = ot(M2), n = IM(
+    let e = ot(MC), n = IM(
       "useRouteError"
       /* UseRouteError */
-    ), t = P2(
+    ), t = PC(
       "useRouteError"
       /* UseRouteError */
     );
@@ -1047,7 +1047,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     let { router: e } = LM(
       "useNavigate"
       /* UseNavigateStable */
-    ), n = P2(
+    ), n = PC(
       "useNavigate"
       /* UseNavigateStable */
     ), t = ce(!1);
@@ -1089,9 +1089,9 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       !i,
       "<Navigate> must not be used on the initial render in a <StaticRouter>. This is a no-op, but you should modify your code so the <Navigate> is only ever rendered in response to some user interaction or state change."
     );
-    let { matches: r } = ot(Zi), { pathname: a } = Xi(), s = al(), l = x2(
+    let { matches: r } = ot(Zi), { pathname: a } = Xi(), s = al(), l = xC(
       e,
-      D2(r),
+      DC(r),
       a,
       o === "path"
     ), u = JSON.stringify(l);
@@ -1099,7 +1099,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       s(JSON.parse(u), { replace: n, state: t, relative: o });
     }, [s, u, o, n, t]), null;
   }
-  function O2(e) {
+  function OC(e) {
     return DM(e.context);
   }
   function uo(e) {
@@ -1296,7 +1296,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }
     return r && i === "text/plain" && (a = r, r = void 0), { action: o, method: t.toLowerCase(), encType: i, formData: r, body: a };
   }
-  function R2(e, n) {
+  function RC(e, n) {
     if (e === !1 || e === null || typeof e > "u")
       throw new Error(n);
   }
@@ -1412,29 +1412,29 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   function qb() {
     let e = ot(Iu);
-    return R2(
+    return RC(
       e,
       "You must render this element inside a <DataRouterContext.Provider> element"
     ), e;
   }
   function uk() {
     let e = ot(Xf);
-    return R2(
+    return RC(
       e,
       "You must render this element inside a <DataRouterStateContext.Provider> element"
     ), e;
   }
-  var L2 = qt(void 0);
-  L2.displayName = "FrameworkContext";
+  var LC = qt(void 0);
+  LC.displayName = "FrameworkContext";
   function Zb() {
-    let e = ot(L2);
-    return R2(
+    let e = ot(LC);
+    return RC(
       e,
       "You must render this element inside a <HydratedRouter> element"
     ), e;
   }
   function ck(e, n) {
-    let t = ot(L2), [o, i] = ue(!1), [r, a] = ue(!1), { onFocus: s, onBlur: l, onMouseEnter: u, onMouseLeave: d, onTouchStart: m } = n, f = ce(null);
+    let t = ot(LC), [o, i] = ue(!1), [r, a] = ue(!1), { onFocus: s, onBlur: l, onMouseEnter: u, onMouseLeave: d, onTouchStart: m } = n, f = ce(null);
     Te(() => {
       if (e === "render" && a(!0), e === "viewport") {
         let p = (C) => {
@@ -1888,11 +1888,11 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     ...sk
   ];
   var Pd = (e) => e.type === "checkbox", zs = (e) => e instanceof Date, Yo = (e) => e == null;
-  const I2 = (e) => typeof e == "object";
-  var Vn = (e) => !Yo(e) && !Array.isArray(e) && I2(e) && !zs(e), ew = (e) => Vn(e) && e.target ? Pd(e.target) ? e.target.checked : e.target.value : e, Nk = (e) => e.substring(0, e.search(/\.\d+(\.|$)/)) || e, tw = (e, n) => e.has(Nk(n)), Tk = (e) => {
+  const IC = (e) => typeof e == "object";
+  var Vn = (e) => !Yo(e) && !Array.isArray(e) && IC(e) && !zs(e), ew = (e) => Vn(e) && e.target ? Pd(e.target) ? e.target.checked : e.target.value : e, Nk = (e) => e.substring(0, e.search(/\.\d+(\.|$)/)) || e, tw = (e, n) => e.has(Nk(n)), Tk = (e) => {
     const n = e.constructor && e.constructor.prototype;
     return Vn(n) && n.hasOwnProperty("isPrototypeOf");
-  }, B2 = typeof window < "u" && typeof window.HTMLElement < "u" && typeof document < "u";
+  }, BC = typeof window < "u" && typeof window.HTMLElement < "u" && typeof document < "u";
   function oo(e) {
     let n;
     const t = Array.isArray(e), o = typeof FileList < "u" ? e instanceof FileList : !1;
@@ -1900,7 +1900,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       n = new Date(e);
     else if (e instanceof Set)
       n = new Set(e);
-    else if (!(B2 && (e instanceof Blob || o)) && (t || Vn(e)))
+    else if (!(BC && (e instanceof Blob || o)) && (t || Vn(e)))
       if (n = t ? [] : {}, !t && !Tk(e))
         n = e;
       else
@@ -1915,9 +1915,9 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       return t;
     const o = Od(n.split(/[,[\].]+?/)).reduce((i, r) => Yo(i) ? i : i[r], e);
     return En(o) || o === e ? En(e[n]) ? t : e[n] : o;
-  }, Li = (e) => typeof e == "boolean", F2 = (e) => /^\w*$/.test(e), nw = (e) => Od(e.replace(/["|']|\]/g, "").split(/\.|\[/)), ln = (e, n, t) => {
+  }, Li = (e) => typeof e == "boolean", FC = (e) => /^\w*$/.test(e), nw = (e) => Od(e.replace(/["|']|\]/g, "").split(/\.|\[/)), ln = (e, n, t) => {
     let o = -1;
-    const i = F2(n) ? [n] : nw(n), r = i.length, a = r - 1;
+    const i = FC(n) ? [n] : nw(n), r = i.length, a = r - 1;
     for (; ++o < r; ) {
       const s = i[o];
       let l = t;
@@ -2113,7 +2113,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   const Dk = (e) => e.render(cw(e)), dw = (e) => {
     const n = {};
     for (const t of Object.keys(e))
-      if (I2(e[t]) && e[t] !== null) {
+      if (IC(e[t]) && e[t] !== null) {
         const o = dw(e[t]);
         for (const i of Object.keys(o))
           n[`${t}.${i}`] = o[i];
@@ -2208,12 +2208,12 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   var fw = (e, n, t) => {
     const o = di(Be(e, t));
     return ln(o, "root", n[t]), ln(e, t, o), e;
-  }, z2 = (e) => e.type === "file", zr = (e) => typeof e == "function", zm = (e) => {
-    if (!B2)
+  }, zC = (e) => e.type === "file", zr = (e) => typeof e == "function", zm = (e) => {
+    if (!BC)
       return !1;
     const n = e ? e.ownerDocument : 0;
     return e instanceof (n && n.defaultView ? n.defaultView.HTMLElement : HTMLElement);
-  }, sm = (e) => Vr(e), U2 = (e) => e.type === "radio", Um = (e) => e instanceof RegExp;
+  }, sm = (e) => Vr(e), UC = (e) => e.type === "radio", Um = (e) => e instanceof RegExp;
   const g4 = {
     value: !1,
     isValid: !1
@@ -2256,7 +2256,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       return {};
     const b = s ? s[0] : a, S = (R) => {
       i && b.reportValidity && (b.setCustomValidity(Li(R) ? "" : R || ""), b.reportValidity());
-    }, E = {}, N = U2(a), D = Pd(a), T = N || D, k = (y || z2(a)) && En(a.value) && En(v) || zm(a) && a.value === "" || v === "" || Array.isArray(v) && !v.length, M = mw.bind(null, p, o, E), A = (R, x, I, z = fa.maxLength, H = fa.minLength) => {
+    }, E = {}, N = UC(a), D = Pd(a), T = N || D, k = (y || zC(a)) && En(a.value) && En(v) || zm(a) && a.value === "" || v === "" || Array.isArray(v) && !v.length, M = mw.bind(null, p, o, E), A = (R, x, I, z = fa.maxLength, H = fa.minLength) => {
       const $ = R ? x : I;
       E[p] = {
         type: R ? z : H,
@@ -2370,7 +2370,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return !0;
   }
   function qn(e, n) {
-    const t = Array.isArray(n) ? n : F2(n) ? [n] : nw(n), o = t.length === 1 ? e : Pk(e, t), i = t.length - 1, r = t[i];
+    const t = Array.isArray(n) ? n : FC(n) ? [n] : nw(n), o = t.length === 1 ? e : Pk(e, t), i = t.length - 1, r = t[i];
     return o && delete o[r], i !== 0 && (Vn(o) && jo(o) || Array.isArray(o) && Ok(o)) && qn(e, t.slice(0, -1)), e;
   }
   var y4 = (e, n, t) => (e[n] = t, e);
@@ -2490,7 +2490,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         e = [];
       }
     };
-  }, Vp = (e) => Yo(e) || !I2(e);
+  }, Vp = (e) => Yo(e) || !IC(e);
   function rs(e, n) {
     if (Vp(e) || Vp(n))
       return e === n;
@@ -2511,7 +2511,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }
     return !0;
   }
-  var pw = (e) => e.type === "select-multiple", Lk = (e) => U2(e) || Pd(e), Cg = (e) => zm(e) && e.isConnected, Cw = (e) => {
+  var pw = (e) => e.type === "select-multiple", Lk = (e) => UC(e) || Pd(e), Cg = (e) => zm(e) && e.isConnected, Cw = (e) => {
     for (const n in e)
       if (zr(e[n]))
         return !0;
@@ -2534,7 +2534,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   var ec = (e, n) => yw(e, n, Hm(n)), vw = (e, { valueAsNumber: n, valueAsDate: t, setValueAs: o }) => En(e) ? e : n ? e === "" ? NaN : e && +e : t && Vr(e) ? new Date(e) : o ? o(e) : e;
   function yg(e) {
     const n = e.ref;
-    return z2(n) ? n.files : U2(n) ? hw(e.refs).value : pw(n) ? [...n.selectedOptions].map(({ value: t }) => t) : Pd(n) ? gw(e.refs).value : vw(En(n.value) ? e.ref.value : n.value, e);
+    return zC(n) ? n.files : UC(n) ? hw(e.refs).value : pw(n) ? [...n.selectedOptions].map(({ value: t }) => t) : Pd(n) ? gw(e.refs).value : vw(En(n.value) ? e.ref.value : n.value, e);
   }
   var Ik = (e, n, t, o) => {
     const i = {};
@@ -2553,7 +2553,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   var Bk = (e) => !!e && !!e.validate && !!(zr(e.validate) && e.validate.constructor.name === v4 || Vn(e.validate) && Object.values(e.validate).find((n) => n.constructor.name === v4)), Fk = (e) => e.mount && (e.required || e.min || e.max || e.maxLength || e.minLength || e.pattern || e.validate);
   function b4(e, n, t) {
     const o = Be(e, t);
-    if (o || F2(t))
+    if (o || FC(t))
       return {
         error: o,
         name: t
@@ -2754,7 +2754,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       let Se = oe;
       if (Ae) {
         const Ne = Ae._f;
-        Ne && (!Ne.disabled && ln(r, V, vw(oe, Ne)), Se = zm(Ne.ref) && Yo(oe) ? "" : oe, pw(Ne.ref) ? [...Ne.ref.options].forEach((Ie) => Ie.selected = Se.includes(Ie.value)) : Ne.refs ? Pd(Ne.ref) ? Ne.refs.length > 1 ? Ne.refs.forEach((Ie) => (!Ie.defaultChecked || !Ie.disabled) && (Ie.checked = Array.isArray(Se) ? !!Se.find((Xe) => Xe === Ie.value) : Se === Ie.value)) : Ne.refs[0] && (Ne.refs[0].checked = !!Se) : Ne.refs.forEach((Ie) => Ie.checked = Ie.value === Se) : z2(Ne.ref) ? Ne.ref.value = "" : (Ne.ref.value = Se, Ne.ref.type || m.values.next({
+        Ne && (!Ne.disabled && ln(r, V, vw(oe, Ne)), Se = zm(Ne.ref) && Yo(oe) ? "" : oe, pw(Ne.ref) ? [...Ne.ref.options].forEach((Ie) => Ie.selected = Se.includes(Ie.value)) : Ne.refs ? Pd(Ne.ref) ? Ne.refs.length > 1 ? Ne.refs.forEach((Ie) => (!Ie.defaultChecked || !Ie.disabled) && (Ie.checked = Array.isArray(Se) ? !!Se.find((Xe) => Xe === Ie.value) : Se === Ie.value)) : Ne.refs[0] && (Ne.refs[0].checked = !!Se) : Ne.refs.forEach((Ie) => Ie.checked = Ie.value === Se) : zC(Ne.ref) ? Ne.ref.value = "" : (Ne.ref.value = Se, Ne.ref.type || m.values.next({
           name: V,
           values: { ...r }
         })));
@@ -2967,7 +2967,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
           for (const Xe of Array.from(Ie))
             Be(t.dirtyFields, Xe) ? ln(Ne, Xe, Be(r, Xe)) : $(Xe, Be(Ne, Xe));
         } else {
-          if (B2 && En(V))
+          if (BC && En(V))
             for (const Ie of s.mount) {
               const Xe = Be(o, Ie);
               if (Xe && Xe._f) {
@@ -3157,16 +3157,16 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     useFormContext: zu,
     useFormState: sw,
     useWatch: uw
-  }, Symbol.toStringTag, { value: "Module" })), H2 = qt(null), $k = ({ children: e }) => {
+  }, Symbol.toStringTag, { value: "Module" })), HC = qt(null), $k = ({ children: e }) => {
     const [n, t] = ue({ type: "none", alias: "", title: "" }), o = (r) => {
       t(r);
     }, i = () => {
       t({ type: "none", alias: "", title: "" });
     };
-    return /* @__PURE__ */ c.createElement(H2.Provider, { value: { popup: n, openPopup: o, closePopup: i } }, e);
+    return /* @__PURE__ */ c.createElement(HC.Provider, { value: { popup: n, openPopup: o, closePopup: i } }, e);
   };
   function Fn() {
-    const e = ot(H2);
+    const e = ot(HC);
     if (!e)
       throw new Error("usePopup must be used within a PopupProvider");
     return e;
@@ -3507,7 +3507,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       ws("DELETE", Vt())
     ).then((o) => o.json());
   }
-  function G2(e, n = !1) {
+  function GC(e, n = !1) {
     const t = window.__EPICFORMBUILDER__.__ROUTER__, o = window.__EPICFORMBUILDER__.__WP_API__;
     return window.fetch(
       t.urlFor(
@@ -3870,7 +3870,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     const { popup: { type: t, uid: o, onSuccess: i }, closePopup: r } = Fn(), a = async (l) => {
       l.preventDefault();
       let u;
-      t === "delete-form" ? u = await cP(o) : t === "delete-submission" && (u = await G2(o)), u.result ? (i(o), r()) : console.log("Error popup");
+      t === "delete-form" ? u = await cP(o) : t === "delete-submission" && (u = await GC(o)), u.result ? (i(o), r()) : console.log("Error popup");
     }, s = (l) => {
       l.preventDefault(), r();
     };
@@ -4550,7 +4550,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function xO(e, n, t) {
     return (t ? "" : "    ") + e;
   }
-  function $2(e) {
+  function $C(e) {
     const n = e.options.quote || '"';
     if (n !== '"' && n !== "'")
       throw new Error(
@@ -4559,7 +4559,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return n;
   }
   function MO(e, n, t, o) {
-    const i = $2(t), r = i === '"' ? "Quote" : "Apostrophe", a = t.enter("definition");
+    const i = $C(t), r = i === '"' ? "Quote" : "Apostrophe", a = t.enter("definition");
     let s = t.enter("label");
     const l = t.createTracker(o);
     let u = l.move("[");
@@ -4665,7 +4665,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function PO(e, n, t) {
     return t.options.emphasis || "*";
   }
-  function V2(e, n, t, o) {
+  function VC(e, n, t, o) {
     let i, r, a;
     typeof n == "function" && typeof t != "function" ? (r = void 0, a = n, i = t) : (r = n, a = t, i = o), _w(e, r, s, i);
     function s(l, u) {
@@ -4674,7 +4674,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }
   }
   const OO = {};
-  function K2(e, n) {
+  function KC(e, n) {
     const t = OO, o = typeof t.includeImageAlt == "boolean" ? t.includeImageAlt : !0, i = typeof t.includeHtml == "boolean" ? t.includeHtml : !0;
     return Mw(e, o, i);
   }
@@ -4701,10 +4701,10 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   function LO(e, n) {
     let t = !1;
-    return V2(e, function(o) {
+    return VC(e, function(o) {
       if ("value" in o && /\r?\n|\r/.test(o.value) || o.type === "break")
         return t = !0, jp;
-    }), !!((!e.depth || e.depth < 3) && K2(e) && (n.options.setext || t));
+    }), !!((!e.depth || e.depth < 3) && KC(e) && (n.options.setext || t));
   }
   function IO(e, n, t, o) {
     const i = Math.max(Math.min(6, e.depth || 1), 1), r = t.createTracker(o);
@@ -4744,7 +4744,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   Pw.peek = FO;
   function Pw(e, n, t, o) {
-    const i = $2(t), r = i === '"' ? "Quote" : "Apostrophe", a = t.enter("image");
+    const i = $C(t), r = i === '"' ? "Quote" : "Apostrophe", a = t.enter("image");
     let s = t.enter("label");
     const l = t.createTracker(o);
     let u = l.move("![");
@@ -4815,7 +4815,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return "`";
   }
   function Lw(e, n) {
-    const t = K2(e);
+    const t = KC(e);
     return !!(!n.options.resourceLink && // If there’s a url…
     e.url && // And there’s a no title…
     !e.title && // And the content of `node` is a single text node…
@@ -4827,7 +4827,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   Iw.peek = HO;
   function Iw(e, n, t, o) {
-    const i = $2(t), r = i === '"' ? "Quote" : "Apostrophe", a = t.createTracker(o);
+    const i = $C(t), r = i === '"' ? "Quote" : "Apostrophe", a = t.createTracker(o);
     let s, l;
     if (Lw(e, t)) {
       const d = t.stack;
@@ -4894,7 +4894,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function GO() {
     return "[";
   }
-  function W2(e) {
+  function WC(e) {
     const n = e.options.bullet || "*";
     if (n !== "*" && n !== "+" && n !== "-")
       throw new Error(
@@ -4903,7 +4903,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return n;
   }
   function $O(e) {
-    const n = W2(e), t = e.options.bulletOther;
+    const n = WC(e), t = e.options.bulletOther;
     if (!t)
       return n === "*" ? "-" : "*";
     if (t !== "*" && t !== "+" && t !== "-")
@@ -4934,7 +4934,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   function KO(e, n, t, o) {
     const i = t.enter("list"), r = t.bulletCurrent;
-    let a = e.ordered ? VO(t) : W2(t);
+    let a = e.ordered ? VO(t) : WC(t);
     const s = e.ordered ? a === "." ? ")" : "." : $O(t);
     let l = n && t.bulletLastUsed ? a === t.bulletLastUsed : !1;
     if (!e.ordered) {
@@ -4970,7 +4970,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   function jO(e, n, t, o) {
     const i = WO(t);
-    let r = t.bulletCurrent || W2(t);
+    let r = t.bulletCurrent || WC(t);
     n && n.type === "list" && n.ordered && (r = (typeof n.start == "number" && n.start > -1 ? n.start : 1) + (t.options.incrementListMarker === !1 ? 0 : n.children.indexOf(e)) + r);
     let a = r.length + 1;
     (i === "tab" || i === "mixed" && (n && n.type === "list" && n.spread || e.spread)) && (a = Math.ceil(a / 4) * 4);
@@ -5092,7 +5092,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     text: QO,
     thematicBreak: tR
   }, R4 = document.createElement("i");
-  function j2(e) {
+  function jC(e) {
     const n = "&" + e + ";";
     R4.innerHTML = n;
     const t = R4.textContent;
@@ -5126,7 +5126,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       const i = t.charCodeAt(1), r = i === 120 || i === 88;
       return Hw(t.slice(r ? 2 : 1), r ? 16 : 10);
     }
-    return j2(t) || e;
+    return jC(t) || e;
   }
   function rR() {
     return {
@@ -5421,7 +5421,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     let i, r;
     return a;
     function a(m) {
-      return !Yp(m) || !Zw.call(o, o.previous) || Y2(o.events) ? t(m) : (e.enter("literalAutolink"), e.enter("literalAutolinkEmail"), s(m));
+      return !Yp(m) || !Zw.call(o, o.previous) || YC(o.events) ? t(m) : (e.enter("literalAutolink"), e.enter("literalAutolinkEmail"), s(m));
     }
     function s(m) {
       return Yp(m) ? (e.consume(m), s) : m === 64 ? (e.consume(m), l) : t(m);
@@ -5440,7 +5440,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     const o = this;
     return i;
     function i(a) {
-      return a !== 87 && a !== 119 || !Yw.call(o, o.previous) || Y2(o.events) ? t(a) : (e.enter("literalAutolink"), e.enter("literalAutolinkWww"), e.check(bR, e.attempt($w, e.attempt(Vw, r), t), t)(a));
+      return a !== 87 && a !== 119 || !Yw.call(o, o.previous) || YC(o.events) ? t(a) : (e.enter("literalAutolink"), e.enter("literalAutolinkWww"), e.check(bR, e.attempt($w, e.attempt(Vw, r), t), t)(a));
     }
     function r(a) {
       return e.exit("literalAutolinkWww"), e.exit("literalAutolink"), n(a);
@@ -5451,7 +5451,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     let i = "", r = !1;
     return a;
     function a(m) {
-      return (m === 72 || m === 104) && qw.call(o, o.previous) && !Y2(o.events) ? (e.enter("literalAutolink"), e.enter("literalAutolinkHttp"), i += String.fromCodePoint(m), e.consume(m), s) : t(m);
+      return (m === 72 || m === 104) && qw.call(o, o.previous) && !YC(o.events) ? (e.enter("literalAutolink"), e.enter("literalAutolinkHttp"), i += String.fromCodePoint(m), e.consume(m), s) : t(m);
     }
     function s(m) {
       if (Zo(m) && i.length < 5)
@@ -5546,7 +5546,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function Yp(e) {
     return e === 43 || e === 45 || e === 46 || e === 95 || Ho(e);
   }
-  function Y2(e) {
+  function YC(e) {
     let n = e.length, t = !1;
     for (; n--; ) {
       const o = e[n][1];
@@ -5799,7 +5799,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     function d(m) {
       if (m === 59 && i) {
         const f = e.exit("characterReferenceValue");
-        return a === Ho && !j2(o.sliceSerialize(f)) ? t(m) : (e.enter("characterReferenceMarker"), e.consume(m), e.exit("characterReferenceMarker"), e.exit("characterReference"), n);
+        return a === Ho && !jC(o.sliceSerialize(f)) ? t(m) : (e.enter("characterReferenceMarker"), e.consume(m), e.exit("characterReferenceMarker"), e.exit("characterReference"), n);
       }
       return a(m) && i++ < r ? (e.consume(m), d) : t(m);
     }
@@ -6737,7 +6737,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       return e.enter("htmlTextData"), a(P);
     }
   }
-  const q2 = {
+  const qC = {
     name: "labelEnd",
     resolveAll: NL,
     resolveTo: TL,
@@ -6880,7 +6880,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   const kL = {
     name: "labelStartImage",
-    resolveAll: q2.resolveAll,
+    resolveAll: qC.resolveAll,
     tokenize: PL
   };
   function PL(e, n, t) {
@@ -6898,7 +6898,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   const OL = {
     name: "labelStartLink",
-    resolveAll: q2.resolveAll,
+    resolveAll: qC.resolveAll,
     tokenize: RL
   };
   function RL(e, n, t) {
@@ -7692,7 +7692,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     /** @type {ReadonlyArray<keyof typeof types>} */
     Object.keys(Jp)
   );
-  class Z2 extends gi {
+  class ZC extends gi {
     /**
      * @constructor
      * @param {string} property
@@ -7715,14 +7715,14 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         }
     }
   }
-  Z2.prototype.defined = !0;
+  ZC.prototype.defined = !0;
   function W4(e, n, t) {
     t && (e[n] = t);
   }
   function Gu(e) {
     const n = {}, t = {};
     for (const [o, i] of Object.entries(e.properties)) {
-      const r = new Z2(
+      const r = new ZC(
         o,
         e.transform(e.attributes || {}, o),
         i,
@@ -8774,7 +8774,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
           a.charAt(0) !== "-" && (a = "-" + a), n = "data" + a;
         }
       }
-      i = Z2;
+      i = ZC;
     }
     return new i(o, n);
   }
@@ -8784,7 +8784,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function xI(e) {
     return e.charAt(1).toUpperCase();
   }
-  const MI = iE([rE, EI, lE, uE, cE], "html"), X2 = iE([rE, SI, lE, uE, cE], "svg");
+  const MI = iE([rE, EI, lE, uE, cE], "html"), XC = iE([rE, SI, lE, uE, cE], "svg");
   function kI(e) {
     return e.join(" ").trim();
   }
@@ -8932,7 +8932,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return o.default = o, ic = o, ic;
   }
   var II = LI();
-  const BI = /* @__PURE__ */ za(II), dE = mE("end"), J2 = mE("start");
+  const BI = /* @__PURE__ */ za(II), dE = mE("end"), JC = mE("start");
   function mE(e) {
     return n;
     function n(t) {
@@ -8946,7 +8946,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }
   }
   function FI(e) {
-    const n = J2(e), t = dE(e);
+    const n = JC(e), t = dE(e);
     if (n && t)
       return { start: n, end: t };
   }
@@ -9049,7 +9049,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   $o.prototype.place = void 0;
   $o.prototype.ruleId = void 0;
   $o.prototype.source = void 0;
-  const Q2 = {}.hasOwnProperty, zI = /* @__PURE__ */ new Map(), UI = /[A-Z]/g, HI = /* @__PURE__ */ new Set(["table", "tbody", "thead", "tfoot", "tr"]), GI = /* @__PURE__ */ new Set(["td", "th"]), fE = "https://github.com/syntax-tree/hast-util-to-jsx-runtime";
+  const QC = {}.hasOwnProperty, zI = /* @__PURE__ */ new Map(), UI = /[A-Z]/g, HI = /* @__PURE__ */ new Set(["table", "tbody", "thead", "tfoot", "tr"]), GI = /* @__PURE__ */ new Set(["td", "th"]), fE = "https://github.com/syntax-tree/hast-util-to-jsx-runtime";
   function $I(e, n) {
     if (!n || n.Fragment === void 0)
       throw new TypeError("Expected `Fragment` in options");
@@ -9079,7 +9079,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       ignoreInvalidStyle: n.ignoreInvalidStyle || !1,
       passKeys: n.passKeys !== !1,
       passNode: n.passNode || !1,
-      schema: n.space === "svg" ? X2 : MI,
+      schema: n.space === "svg" ? XC : MI,
       stylePropertyNameCase: n.stylePropertyNameCase || "dom",
       tableCellAlignToStyle: n.tableCellAlignToStyle !== !1
     }, r = gE(i, e, void 0);
@@ -9107,7 +9107,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function VI(e, n, t) {
     const o = e.schema;
     let i = o;
-    n.tagName.toLowerCase() === "svg" && o.space === "html" && (i = X2, e.schema = i), e.ancestors.push(n);
+    n.tagName.toLowerCase() === "svg" && o.space === "html" && (i = XC, e.schema = i), e.ancestors.push(n);
     const r = pE(e, n.tagName, !1), a = JI(e, n);
     let s = ty(e, n);
     return HI.has(n.tagName) && (s = s.filter(function(l) {
@@ -9133,7 +9133,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function jI(e, n, t) {
     const o = e.schema;
     let i = o;
-    n.name === "svg" && o.space === "html" && (i = X2, e.schema = i), e.ancestors.push(n);
+    n.name === "svg" && o.space === "html" && (i = XC, e.schema = i), e.ancestors.push(n);
     const r = n.name === null ? e.Fragment : pE(e, n.name, !0), a = QI(e, n), s = ty(e, n);
     return hE(e, a, r, n), ey(a, s), e.ancestors.pop(), e.schema = o, e.create(n, r, a, t);
   }
@@ -9163,7 +9163,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function XI(e, n) {
     return t;
     function t(o, i, r, a) {
-      const s = Array.isArray(r.children), l = J2(o);
+      const s = Array.isArray(r.children), l = JC(o);
       return n(
         i,
         r,
@@ -9182,7 +9182,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     const t = {};
     let o, i;
     for (i in n.properties)
-      if (i !== "children" && Q2.call(n.properties, i)) {
+      if (i !== "children" && QC.call(n.properties, i)) {
         const r = eB(e, i, n.properties[i]);
         if (r) {
           const [a, s] = r;
@@ -9305,7 +9305,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         /** @type {string | number} */
         o.value
       );
-      return Q2.call(e.components, i) ? e.components[i] : i;
+      return QC.call(e.components, i) ? e.components[i] : i;
     }
     if (e.evaluater)
       return e.evaluater.evaluateExpression(o);
@@ -9327,7 +9327,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     const n = {};
     let t;
     for (t in e)
-      Q2.call(e, t) && (n[oB(t)] = e[t]);
+      QC.call(e, t) && (n[oB(t)] = e[t]);
     return n;
   }
   function oB(e) {
@@ -9676,7 +9676,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     60: [OR, bL],
     91: OL,
     92: [sL, Jw],
-    93: q2,
+    93: qC,
     95: qp,
     96: WR
   }, SB = {
@@ -10218,7 +10218,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       Ge.position.end = Ja(fe.end);
     }
     function d() {
-      return K2(this.stack.pop());
+      return KC(this.stack.pop());
     }
     function m() {
       this.data.expectingFirstListItemValue = !0;
@@ -10368,7 +10368,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     function se(fe) {
       const be = this.sliceSerialize(fe), Ge = this.data.characterReferenceType;
       let et;
-      Ge ? (et = Hw(be, Ge === "characterReferenceMarkerNumeric" ? 10 : 16), this.data.characterReferenceType = void 0) : et = j2(be);
+      Ge ? (et = Hw(be, Ge === "characterReferenceMarkerNumeric" ? 10 : 16), this.data.characterReferenceType = void 0) : et = jC(be);
       const Ue = this.stack[this.stack.length - 1];
       Ue.value += et;
     }
@@ -10801,7 +10801,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         tagName: "tbody",
         properties: {},
         children: e.wrap(t, !0)
-      }, s = J2(n.children[1]), l = dE(n.children[n.children.length - 1]);
+      }, s = JC(n.children[1]), l = dE(n.children[n.children.length - 1]);
       s && l && (a.position = { start: s, end: l }), i.push(a);
     }
     const r = {
@@ -11156,7 +11156,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         ]
       };
   }
-  const eC = {}.hasOwnProperty, pF = {};
+  const e2 = {}.hasOwnProperty, pF = {};
   function CF(e, n) {
     const t = n || pF, o = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map(), a = { ...lF, ...t.handlers }, s = {
       all: u,
@@ -11171,7 +11171,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       patch: yF,
       wrap: wF
     };
-    return V2(e, function(d) {
+    return VC(e, function(d) {
       if (d.type === "definition" || d.type === "footnoteDefinition") {
         const m = d.type === "definition" ? o : i, f = String(d.identifier).toUpperCase();
         m.has(f) || m.set(f, d);
@@ -11179,7 +11179,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }), s;
     function l(d, m) {
       const f = d.type, g = s.handlers[f];
-      if (eC.call(s.handlers, f) && g)
+      if (e2.call(s.handlers, f) && g)
         return g(s, d, m);
       if (s.options.passThrough && s.options.passThrough.includes(f)) {
         if ("children" in d) {
@@ -11228,7 +11228,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return t;
   }
   function bF(e, n) {
-    const t = n.data || {}, o = "value" in n && !(eC.call(t, "hProperties") || eC.call(t, "hChildren")) ? { type: "text", value: n.value } : {
+    const t = n.data || {}, o = "value" in n && !(e2.call(t, "hProperties") || e2.call(t, "hChildren")) ? { type: "text", value: n.value } : {
       type: "element",
       tagName: "div",
       properties: {},
@@ -11317,7 +11317,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   }
   var _F = SF();
   const Mg = /* @__PURE__ */ za(_F);
-  function tC(e) {
+  function t2(e) {
     if (typeof e != "object" || e === null)
       return !1;
     const n = Object.getPrototypeOf(e);
@@ -11492,14 +11492,14 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
   function RF() {
     return "/";
   }
-  function nC(e) {
+  function n2(e) {
     return !!(e !== null && typeof e == "object" && "href" in e && e.href && "protocol" in e && e.protocol && // @ts-expect-error: indexing is fine.
     e.auth === void 0);
   }
   function LF(e) {
     if (typeof e == "string")
       e = new URL(e);
-    else if (!nC(e)) {
+    else if (!n2(e)) {
       const n = new TypeError(
         'The "path" argument must be of type string or an instance of URL. Received `' + e + "`"
       );
@@ -11568,7 +11568,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
      */
     constructor(n) {
       let t;
-      n ? nC(n) ? t = { path: n } : typeof n == "string" || BF(n) ? t = { value: n } : t = n : t = {}, this.cwd = "cwd" in t ? "" : OF.cwd(), this.data = {}, this.history = [], this.messages = [], this.value, this.map, this.result, this.stored;
+      n ? n2(n) ? t = { path: n } : typeof n == "string" || BF(n) ? t = { value: n } : t = n : t = {}, this.cwd = "cwd" in t ? "" : OF.cwd(), this.data = {}, this.history = [], this.messages = [], this.value, this.map, this.result, this.stored;
       let o = -1;
       for (; ++o < kg.length; ) {
         const r = kg[o];
@@ -11676,7 +11676,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
      *   Nothing.
      */
     set path(n) {
-      nC(n) && (n = LF(n)), Og(n, "path"), this.path !== n && this.history.push(n);
+      n2(n) && (n = LF(n)), Og(n, "path"), this.path !== n && this.history.push(n);
     }
     /**
      * Get the stem (basename w/o extname) (example: `'index.min'`).
@@ -12428,7 +12428,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
         else if (d.length > 0) {
           let [g, ...h] = d;
           const p = o[f][1];
-          tC(p) && tC(g) && (g = Mg(!0, p, g)), o[f] = [u, g, ...h];
+          t2(p) && t2(g) && (g = Mg(!0, p, g)), o[f] = [u, g, ...h];
         }
       }
     }
@@ -12449,7 +12449,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
       );
   }
   function g5(e) {
-    if (!tC(e) || typeof e.type != "string")
+    if (!t2(e) || typeof e.type != "string")
       throw new TypeError("Expected node, got `" + e + "`");
   }
   function h5(e, n, t) {
@@ -12520,7 +12520,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     const t = n.allowedElements, o = n.allowElement, i = n.components, r = n.disallowedElements, a = n.skipHtml, s = n.unwrapDisallowed, l = n.urlTransform || XF;
     for (const d of WF)
       Object.hasOwn(n, d.from) && ("" + d.from + (d.to ? "use `" + d.to + "` instead" : "remove it") + VF + d.id, void 0);
-    return V2(e, u), $I(e, {
+    return VC(e, u), $I(e, {
       Fragment: CE,
       components: i,
       ignoreInvalidStyle: !0,
@@ -12974,7 +12974,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     }
     return t;
   }
-  function oC(e) {
+  function o2(e) {
     return function(t) {
       const o = e(t);
       function i() {
@@ -13006,7 +13006,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     };
   }
   function xz(e) {
-    return e && typeof e == "object" ? oC(
+    return e && typeof e == "object" ? o2(
       (n) => (
         // @ts-ignore
         Dz(e, n)
@@ -13014,7 +13014,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     ) : e ? typeof e == "function" ? (
       // @ts-ignore
       OE(e)
-    ) : uy(e, "mapDispatchToProps") : oC((n) => ({
+    ) : uy(e, "mapDispatchToProps") : o2((n) => ({
       dispatch: n
     }));
   }
@@ -13022,7 +13022,7 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return e ? typeof e == "function" ? (
       // @ts-ignore
       OE(e)
-    ) : uy(e, "mapStateToProps") : oC(() => ({}));
+    ) : uy(e, "mapStateToProps") : o2(() => ({}));
   }
   function kz(e, n, t) {
     return { ...t, ...e, ...n };
@@ -13180,11 +13180,11 @@ Please change the parent <Route path="${b}"> to <Route path="${b === "/" ? "*" :
     return Nz(e) ? IE : Uz[e.$$typeof] || Bz;
   }
   var Hz = Object.defineProperty, Gz = Object.getOwnPropertyNames, T5 = Object.getOwnPropertySymbols, $z = Object.getOwnPropertyDescriptor, Vz = Object.getPrototypeOf, A5 = Object.prototype;
-  function iC(e, n) {
+  function i2(e, n) {
     if (typeof n != "string") {
       if (A5) {
         const r = Vz(n);
-        r && r !== A5 && iC(e, r);
+        r && r !== A5 && i2(e, r);
       }
       let t = Gz(n);
       T5 && (t = t.concat(T5(n)));
@@ -13353,9 +13353,9 @@ ${se.current.stack}
             return /* @__PURE__ */ Ht.createElement(N, { ...M, reactReduxForwardedRef: A });
           }
         );
-        return T.displayName = v, T.WrappedComponent = y, /* @__PURE__ */ iC(T, y);
+        return T.displayName = v, T.WrappedComponent = y, /* @__PURE__ */ i2(T, y);
       }
-      return /* @__PURE__ */ iC(N, y);
+      return /* @__PURE__ */ i2(N, y);
     };
   }
   var Jz = Xz;
@@ -13630,7 +13630,7 @@ ${se.current.stack}
     const n = e[Mi];
     return n ? n.type_ : Array.isArray(e) ? 1 : Bd(e) ? 2 : u1(e) ? 3 : 0;
   }
-  function rC(e, n) {
+  function r2(e, n) {
     return l1(e) === 2 ? e.has(n) : Object.prototype.hasOwnProperty.call(e, n);
   }
   function WE(e, n, t) {
@@ -13649,7 +13649,7 @@ ${se.current.stack}
   function Rs(e) {
     return e.copy_ || e.base_;
   }
-  function aC(e, n) {
+  function a2(e, n) {
     if (Bd(e))
       return new Map(e);
     if (u1(e))
@@ -13717,10 +13717,10 @@ ${se.current.stack}
   function k5(e, n) {
     n && (Ys("Patches"), e.patches_ = [], e.inversePatches_ = [], e.patchListener_ = n);
   }
-  function sC(e) {
-    lC(e), e.drafts_.forEach(lU), e.drafts_ = null;
+  function s2(e) {
+    l2(e), e.drafts_.forEach(lU), e.drafts_ = null;
   }
-  function lC(e) {
+  function l2(e) {
     e === rd && (rd = e.parent_);
   }
   function P5(e) {
@@ -13733,12 +13733,12 @@ ${se.current.stack}
   function O5(e, n) {
     n.unfinalizedDrafts_ = n.drafts_.length;
     const t = n.drafts_[0];
-    return e !== void 0 && e !== t ? (t[Mi].modified_ && (sC(n), lr(4)), ka(e) && (e = Xm(n, e), n.parent_ || Jm(n, e)), n.patches_ && Ys("Patches").generateReplacementPatches_(
+    return e !== void 0 && e !== t ? (t[Mi].modified_ && (s2(n), lr(4)), ka(e) && (e = Xm(n, e), n.parent_ || Jm(n, e)), n.patches_ && Ys("Patches").generateReplacementPatches_(
       t[Mi].base_,
       e,
       n.patches_,
       n.inversePatches_
-    )) : e = Xm(n, t, []), sC(n), n.patches_ && n.patchListener_(n.patches_, n.inversePatches_), e !== VE ? e : void 0;
+    )) : e = Xm(n, t, []), s2(n), n.patches_ && n.patchListener_(n.patches_, n.inversePatches_), e !== VE ? e : void 0;
   }
   function Xm(e, n, t) {
     if (c1(n))
@@ -13772,7 +13772,7 @@ ${se.current.stack}
   function R5(e, n, t, o, i, r, a) {
     if (js(i)) {
       const s = r && n && n.type_ !== 3 && // Set objects are atomic since they have no keys.
-      !rC(n.assigned_, o) ? r.concat(o) : void 0, l = Xm(e, i, s);
+      !r2(n.assigned_, o) ? r.concat(o) : void 0, l = Xm(e, i, s);
       if (WE(t, o, l), js(l))
         e.canAutoFreeze_ = !1;
       else
@@ -13821,10 +13821,10 @@ ${se.current.stack}
       if (n === Mi)
         return e;
       const t = Rs(e);
-      if (!rC(t, n))
+      if (!r2(t, n))
         return cU(e, t, n);
       const o = t[n];
-      return e.finalized_ || !ka(o) ? o : o === Ug(e.base_, n) ? (Hg(e), e.copy_[n] = cC(o, e)) : o;
+      return e.finalized_ || !ka(o) ? o : o === Ug(e.base_, n) ? (Hg(e), e.copy_[n] = c2(o, e)) : o;
     },
     has(e, n) {
       return n in Rs(e);
@@ -13840,16 +13840,16 @@ ${se.current.stack}
         const i = Ug(Rs(e), n), r = i == null ? void 0 : i[Mi];
         if (r && r.base_ === t)
           return e.copy_[n] = t, e.assigned_[n] = !1, !0;
-        if (rU(t, i) && (t !== void 0 || rC(e.base_, n)))
+        if (rU(t, i) && (t !== void 0 || r2(e.base_, n)))
           return !0;
-        Hg(e), uC(e);
+        Hg(e), u2(e);
       }
       return e.copy_[n] === t && // special case: handle new props with value 'undefined'
       (t !== void 0 || n in e.copy_) || // special case: NaN
       Number.isNaN(t) && Number.isNaN(e.copy_[n]) || (e.copy_[n] = t, e.assigned_[n] = !0), !0;
     },
     deleteProperty(e, n) {
-      return Ug(e.base_, n) !== void 0 || n in e.base_ ? (e.assigned_[n] = !1, Hg(e), uC(e)) : delete e.assigned_[n], e.copy_ && delete e.copy_[n], !0;
+      return Ug(e.base_, n) !== void 0 || n in e.base_ ? (e.assigned_[n] = !1, Hg(e), u2(e)) : delete e.assigned_[n], e.copy_ && delete e.copy_[n], !0;
     },
     // Note: We never coerce `desc.value` into an Immer draft, because we can't make
     // the same guarantee in ES5 mode.
@@ -13907,11 +13907,11 @@ ${se.current.stack}
       t = gu(t);
     }
   }
-  function uC(e) {
-    e.modified_ || (e.modified_ = !0, e.parent_ && uC(e.parent_));
+  function u2(e) {
+    e.modified_ || (e.modified_ = !0, e.parent_ && u2(e.parent_));
   }
   function Hg(e) {
-    e.copy_ || (e.copy_ = aC(
+    e.copy_ || (e.copy_ = a2(
       e.base_,
       e.scope_.immer_.useStrictShallowCopy_
     ));
@@ -13930,12 +13930,12 @@ ${se.current.stack}
         typeof t != "function" && lr(6), o !== void 0 && typeof o != "function" && lr(7);
         let i;
         if (ka(n)) {
-          const r = P5(this), a = cC(n, void 0);
+          const r = P5(this), a = c2(n, void 0);
           let s = !0;
           try {
             i = t(a), s = !1;
           } finally {
-            s ? sC(r) : lC(r);
+            s ? s2(r) : l2(r);
           }
           return k5(r, o), O5(i, r);
         } else if (!n || typeof n != "object") {
@@ -13957,8 +13957,8 @@ ${se.current.stack}
     }
     createDraft(e) {
       ka(e) || lr(8), js(e) && (e = mU(e));
-      const n = P5(this), t = cC(e, void 0);
-      return t[Mi].isManual_ = !0, lC(n), t;
+      const n = P5(this), t = c2(e, void 0);
+      return t[Mi].isManual_ = !0, l2(n), t;
     }
     finishDraft(e, n) {
       const t = e && e[Mi];
@@ -13999,7 +13999,7 @@ ${se.current.stack}
       );
     }
   };
-  function cC(e, n) {
+  function c2(e, n) {
     const t = Bd(e) ? Ys("MapSet").proxyMap_(e, n) : u1(e) ? Ys("MapSet").proxySet_(e, n) : uU(e, n);
     return (n ? n.scope_ : jE()).drafts_.push(t), t;
   }
@@ -14014,9 +14014,9 @@ ${se.current.stack}
     if (n) {
       if (!n.modified_)
         return n.base_;
-      n.finalized_ = !0, t = aC(e, n.scope_.immer_.useStrictShallowCopy_);
+      n.finalized_ = !0, t = a2(e, n.scope_.immer_.useStrictShallowCopy_);
     } else
-      t = aC(e, !0);
+      t = a2(e, !0);
     return Zm(t, (o, i) => {
       WE(t, o, qE(i));
     }), n && (n.finalized_ = !1), t;
@@ -14265,7 +14265,7 @@ ${se.current.stack}
     else if (GE(t))
       l = dy(t);
     else
-      throw new Error(dC(1));
+      throw new Error(d2(1));
     let u;
     typeof o == "function" ? u = o(n) : u = n();
     let d = qm;
@@ -14286,9 +14286,9 @@ ${se.current.stack}
       addCase(r, a) {
         const s = typeof r == "string" ? r : r.type;
         if (!s)
-          throw new Error(dC(28));
+          throw new Error(d2(28));
         if (s in n)
-          throw new Error(dC(29));
+          throw new Error(d2(29));
         return n[s] = a, i;
       },
       addMatcher(r, a) {
@@ -14343,7 +14343,7 @@ ${se.current.stack}
     }
     return a.getInitialState = r, a;
   }
-  function dC(e) {
+  function d2(e) {
     return `Minified Redux Toolkit error #${e}; visit https://redux-toolkit.js.org/Errors?code=${e} for the full message or use the non-minified dev environment for full errors. `;
   }
   var dm = { exports: {} }, LU = dm.exports, z5;
@@ -14789,15 +14789,15 @@ ${se.current.stack}
   }), xH = {
     Editor: DH
   }, MH = [d1, hy, gy];
-  let mC = !1;
+  let m2 = !1;
   const kH = () => (e) => (n) => {
     if (!MH.includes(n == null ? void 0 : n.type))
       return e(n);
-    mC = !0;
+    m2 = !0;
     try {
       return e(n);
     } finally {
-      mC = !1;
+      m2 = !1;
     }
   }, Ls = eS({
     reducer: xH,
@@ -14805,7 +14805,7 @@ ${se.current.stack}
   }), j5 = (e) => JSON.stringify({ ...e, published: null }), PH = (e, n) => e === n || j5(e) === j5(n);
   let Vg = 0;
   Ls.subscribe(zU(Ls.getState, "Editor.data.form", PH)(() => {
-    mC || (Ls.dispatch(_H()), !Vg && (Vg = setTimeout(() => {
+    m2 || (Ls.dispatch(_H()), !Vg && (Vg = setTimeout(() => {
       const e = Ls.getState().Editor.data.form;
       $c === Ls.getState().Editor.progress.savingAndPublishing && Ls.dispatch(sS(e.id, e)), Vg = 0;
     }, 5e3)));
@@ -15051,18 +15051,18 @@ ${se.current.stack}
     secretSet: (e == null ? void 0 : e.secretSet) === !0
   });
   let fm = null;
-  const fC = /* @__PURE__ */ new Set();
+  const f2 = /* @__PURE__ */ new Set();
   function h1() {
     var e;
     return fm === null && (fm = jS((e = window == null ? void 0 : window.__EPICFORMBUILDER__) == null ? void 0 : e.__SPAM_CHECK__)), fm;
   }
   function YS(e) {
     const n = jS(e), t = h1();
-    fm = n, !(t.service === n.service && t.siteKeySet === n.siteKeySet && t.secretSet === n.secretSet) && fC.forEach((o) => o());
+    fm = n, !(t.service === n.service && t.siteKeySet === n.siteKeySet && t.secretSet === n.secretSet) && f2.forEach((o) => o());
   }
   function qS(e) {
-    return fC.add(e), () => {
-      fC.delete(e);
+    return f2.add(e), () => {
+      f2.delete(e);
     };
   }
   async function BG() {
@@ -15088,16 +15088,16 @@ ${se.current.stack}
     return ((e == null ? void 0 : e.actions) ?? []).some((o) => (o == null ? void 0 : o.component) === "SpamCheck" && o.active) ? n.service && n.siteKeySet && n.secretSet ? null : zG : null;
   }
   let ZS = 0;
-  const gC = /* @__PURE__ */ new Set();
+  const g2 = /* @__PURE__ */ new Set();
   function HG() {
-    ZS += 1, gC.forEach((e) => e());
+    ZS += 1, g2.forEach((e) => e());
   }
   function GG() {
     return ZS;
   }
   function $G(e) {
-    return gC.add(e), () => {
-      gC.delete(e);
+    return g2.add(e), () => {
+      g2.delete(e);
     };
   }
   const VG = /^\d{3,20}:[A-Za-z0-9_-]{30,64}$/, KG = /^(?:-?\d{1,20}|@[A-Za-z][A-Za-z0-9_]{3,31})$/, WG = /^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9]+$/, jG = /^https:\/\/(?:discord|discordapp)\.com\/api\/(?:v\d{1,2}\/)?webhooks\/\d{5,30}\/[A-Za-z0-9_-]{20,128}$/, XS = [
@@ -15598,7 +15598,7 @@ ${se.current.stack}
     fill: "#9699ab"
   } })), /* @__PURE__ */ w("g", { transform: "matrix(13.333 0 0 13.333 -5971.7 -10586)", clipPath: "url(#clip14)" }, /* @__PURE__ */ w("path", { d: "m548.39 820.32c0 0.0664-0.0273 0.0976-0.0977 0.0976h-0.57031c-0.0664 0-0.0977-0.0312-0.0977-0.0976v-0.5586c-0.3789 0.46094-0.92968 0.75391-1.625 0.75391-1.0312 0-1.707-0.63672-1.707-1.7852v-3.1367c0-0.0664 0.0312-0.0976 0.0977-0.0976h0.57031c0.0664 0 0.0977 0.0312 0.0977 0.0976v3.0195c0 0.79297 0.41015 1.1758 1.1172 1.1758 0.82422 0 1.4492-0.59766 1.4492-1.7852v-2.4102c0-0.0664 0.0312-0.0976 0.0977-0.0976h0.57031c0.0703 0 0.0977 0.0312 0.0977 0.0976z", fill: "#9699ab" })), /* @__PURE__ */ w("g", { transform: "matrix(13.333 0 0 13.333 -5971.7 -10586)", clipPath: "url(#clip15)" }, /* @__PURE__ */ w("path", { d: "m552.85 815.49c0.0703 0 0.0976 0.0312 0.0976 0.0976v0.52735c0 0.0703-0.0273 0.10156-0.0976 0.10156h-1.625v2.7344c0 0.55079 0.2539 0.83204 0.77343 0.83204 0.32422 0 0.57813-0.0195 0.92969-0.14454 0.0195-0.0117 0.0508-0.0234 0.0703-0.0234 0.0469 0 0.0664 0.043 0.0664 0.10156v0.46094c0 0.0859 0 0.13672-0.0781 0.16406-0.28125 0.10937-0.63671 0.16797-1.0469 0.16797-0.92188 0-1.4805-0.5586-1.4805-1.4922v-2.8008h-0.87109c-0.0703 0-0.10157-0.0312-0.10157-0.10156v-0.52735c0-0.0664 0.0312-0.0976 0.10157-0.0976h0.87109v-1.4102c0-0.0703 0.0273-0.0977 0.0977-0.0977h0.57031c0.0664 0 0.0977 0.0273 0.0977 0.0977v1.4102z", fill: "#9699ab" })), /* @__PURE__ */ w("g", { transform: "matrix(13.333 0 0 13.333 -5971.7 -10586)", clipPath: "url(#clip16)" }, /* @__PURE__ */ w("path", { d: "m554.05 813.65c0-0.0664 0.0273-0.0977 0.0976-0.0977h0.84375c0.0664 0 0.0977 0.0312 0.0977 0.0977v0.84375c0 0.0703-0.0312 0.0976-0.0977 0.0976h-0.84375c-0.0703 0-0.0976-0.0273-0.0976-0.0976zm0.13672 1.9414c0-0.0703 0.0273-0.0976 0.0976-0.0976h0.57031c0.0664 0 0.0977 0.0273 0.0977 0.0976v4.7266c0 0.0664-0.0312 0.0976-0.0977 0.0976h-0.57031c-0.0703 0-0.0976-0.0312-0.0976-0.0976z", fill: "#9699ab" })), /* @__PURE__ */ w("g", { transform: "matrix(13.333 0 0 13.333 -5971.7 -10586)", clipPath: "url(#clip17)" }, /* @__PURE__ */ w("path", { d: "m558.52 815.39c1.4141 0 2.5 1 2.5 2.5586 0 1.5586-1.0859 2.5586-2.5 2.5586-1.4102 0-2.5-1-2.5-2.5586 0-1.5586 1.0898-2.5586 2.5-2.5586m0 4.3906c1.0117 0 1.6953-0.73438 1.6953-1.832 0-1.0976-0.68359-1.832-1.6953-1.832-1.0078 0-1.6953 0.73438-1.6953 1.832 0 1.0977 0.6875 1.832 1.6953 1.832", fill: "#9699ab" })), /* @__PURE__ */ w("g", { transform: "matrix(13.333 0 0 13.333 -5971.7 -10586)", clipPath: "url(#clip18)" }, /* @__PURE__ */ w("path", { d: "m562.01 815.59c0-0.0703 0.0312-0.0976 0.0977-0.0976h0.57031c0.0664 0 0.0977 0.0273 0.0977 0.0976v0.5586c0.38281-0.46094 0.92187-0.75391 1.6289-0.75391 1.0274 0 1.7031 0.63672 1.7031 1.7852v3.1367c0 0.0664-0.0273 0.0976-0.0977 0.0976h-0.5664c-0.0703 0-0.0977-0.0312-0.0977-0.0976v-3.0195c0-0.79296-0.41406-1.1758-1.1172-1.1758-0.82422 0-1.4531 0.59766-1.4531 1.7852v2.4102c0 0.0664-0.0312 0.0976-0.0977 0.0976h-0.57031c-0.0664 0-0.0977-0.0312-0.0977-0.0976z", fill: "#9699ab" })), /* @__PURE__ */ w("g", { transform: "matrix(13.333 0 0 13.333 -5971.7 -10586)", clipPath: "url(#clip19)" }, /* @__PURE__ */ w("path", { d: "m505.04 818.42h-2.8047l-0.67578 1.8945c-0.0195 0.0664-0.0391 0.0976-0.11719 0.0976h-0.66016c-0.0664 0-0.10547-0.0312-0.10547-0.0976 0-0.0195 0-0.0312 8e-3 -0.0586l2.4336-6.6094c0.0195-0.0664 0.0273-0.0977 0.0977-0.0977h0.84375c0.0664 0 0.0781 0.0312 0.0976 0.0977l2.4297 6.6094c0.0117 0.0274 0.0117 0.0391 0.0117 0.0586 0 0.0664-0.0391 0.0976-0.10938 0.0976h-0.65625c-0.0781 0-0.0976-0.0312-0.11718-0.0976zm-2.5195-0.78125h2.2344l-1.1172-3.0976z", fill: "#9699ab" })), /* @__PURE__ */ w("path", { d: "m849.58 64.167v116.35c0 1.719-0.573 3.125-1.7708 4.271-1.1453 1.197-2.6043 1.771-4.3751 1.771h-32.552c-1.7709 0-3.2292-0.57-4.4272-1.771-1.1453-1.146-1.7186-2.552-1.7186-4.271v-116.35c0-1.719 0.573-3.125 1.7186-4.271 1.1987-1.197 2.6563-1.771 4.4272-1.771h32.552c1.7708 0 3.2292 0.57 4.3751 1.771 1.1973 1.145 1.7708 2.552 1.7708 4.271", style: {
     fill: "#9699ab"
-  } }))), nV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", ...e }, /* @__PURE__ */ w("g", { clipPath: "url(#clip0)" }, /* @__PURE__ */ w("path", { d: "M35.4564 23.7461C35.7634 23.9117 36.0345 24.1365 36.2539 24.4075C36.595 24.8245 37 25.5651 37 26.7228C37 28.3318 36.3816 30.045 36.1932 30.5305C36.1885 30.5398 36.1807 30.5491 36.1807 30.56C35.0954 33.1717 33.1998 35.3665 30.7727 36.8215C28.4004 38.2453 25.5204 39 22.4457 39H21.874C18.989 38.9399 16.1728 38.1087 13.7183 36.5928C11.5573 35.2377 9.80917 33.317 8.66388 31.0393C7.34228 30.8341 6.10864 30.2504 5.11251 29.3588C3.83683 28.2291 3.04712 26.7509 2.89136 25.1948C2.80667 24.4079 2.85245 23.6125 3.02687 22.8405L2.48482 22.3815C1.61255 21.6455 1.10321 20.5858 1.01443 19.341C0.941223 18.3047 1.14683 17.1221 1.62502 15.815C2.74183 12.7714 5.30566 9.14581 8.48631 6.11775C9.90595 4.74017 11.4809 3.53186 13.1794 2.51708C14.9302 1.50721 16.5189 0.995269 17.9021 1.00149C18.9853 0.973166 20.0403 1.3487 20.8616 2.05493C20.9071 2.08828 21.5749 2.74181 22.1033 3.2589L22.145 3.29976L22.3771 3.20173C24.131 2.47506 25.8568 2.09228 27.3693 2.09228C30.5561 2.09228 32.6215 3.80392 32.6215 6.44919C32.6215 8.08148 31.8225 9.91138 30.3443 11.6853C30.7474 12.3092 31.0516 12.9915 31.2462 13.7081C31.4562 14.4388 31.5709 15.1935 31.5873 15.9535C31.6029 16.2803 31.6169 16.8015 31.6293 17.2683C32.6044 17.5578 33.8287 18.0464 34.5639 18.8244C35.1335 19.3887 35.5069 20.1206 35.6293 20.9126C35.7507 21.6931 35.6295 22.492 35.282 23.2015C35.3131 23.2902 35.3505 23.4007 35.3785 23.4894C35.4066 23.5781 35.433 23.6637 35.4564 23.7461Z", fill: "#001D28" }), /* @__PURE__ */ w("path", { d: "M8.446 20.7569C8.16153 20.7416 7.87628 20.762 7.59683 20.8174C5.57352 21.2268 4.43041 22.9461 4.6574 25.1942C4.85989 27.2229 6.9077 28.934 8.802 28.9848C8.99665 28.9901 9.19135 28.9764 9.38336 28.9438C11.4312 28.5934 11.9701 26.3617 11.632 24.1676C11.2499 21.6918 9.57932 20.8191 8.446 20.7569ZM10.4514 26.6237C10.3683 26.7584 10.2494 26.8672 10.1081 26.9378C9.96668 27.0084 9.80843 27.038 9.65117 27.0232C9.21352 26.9888 8.72525 26.6695 8.6583 25.877C8.65371 25.4926 8.72416 25.111 8.86569 24.7537C8.95434 24.5298 8.96344 24.2821 8.89148 24.0522C8.81952 23.8223 8.67087 23.6243 8.4705 23.4913C8.35128 23.4129 8.21769 23.359 8.07751 23.3329C7.93733 23.3067 7.79336 23.3088 7.65399 23.339C7.51755 23.3679 7.38822 23.4238 7.27354 23.5034C7.15887 23.5829 7.06115 23.6846 6.98608 23.8024C6.88071 23.9835 6.79842 24.1771 6.74113 24.3788C6.73133 24.4148 6.72153 24.4426 6.715 24.4607C6.62192 24.7112 6.47331 24.7881 6.3737 24.7701C6.32634 24.7701 6.26102 24.7325 6.21856 24.6178C6.10915 24.3002 6.2055 23.4144 6.79012 22.7594C6.98319 22.5527 7.22241 22.3949 7.48813 22.299C7.75385 22.2031 8.03848 22.1718 8.31863 22.2076C8.61521 22.248 8.89714 22.3616 9.13913 22.5382C9.38111 22.7148 9.57557 22.9489 9.70506 23.2195C10.1068 23.9858 9.74915 24.7898 9.54176 25.2712L9.4797 25.4136C9.3458 25.7329 9.33926 26.0113 9.46011 26.1979C9.511 26.2713 9.57929 26.3308 9.65882 26.3711C9.73835 26.4114 9.82664 26.4312 9.91572 26.4288C9.9996 26.4283 10.0831 26.4167 10.1639 26.3944C10.2685 26.3699 10.3779 26.3437 10.4448 26.4272C10.467 26.4548 10.4796 26.4889 10.4808 26.5243C10.4819 26.5597 10.4716 26.5946 10.4514 26.6237Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M36.9567 24.6372C36.7266 24.352 36.4424 24.1155 36.1206 23.9413C36.0961 23.8545 36.0683 23.7644 36.0389 23.6711C36.0095 23.5778 35.9703 23.4615 35.9377 23.3682C36.302 22.6216 36.4292 21.7809 36.3018 20.9596C36.1736 20.1262 35.782 19.356 35.1849 18.7622C34.4141 17.9435 33.1305 17.4293 32.1082 17.1248C32.0952 16.6336 32.0805 16.085 32.0642 15.7412C32.0469 14.9414 31.9267 14.1473 31.7065 13.3784C31.5025 12.6243 31.1836 11.9063 30.761 11.2498C32.3107 9.38317 33.1485 7.45759 33.1485 5.73996C33.1485 2.95638 30.9831 1.15525 27.6419 1.15525C26.0563 1.15525 24.2469 1.55805 22.4081 2.32271L22.1648 2.42587C21.6047 1.8757 20.8682 1.15197 20.8192 1.11595C19.9582 0.37279 18.8521 -0.0223774 17.7164 0.00743079C16.2663 0.0008812 14.6006 0.539585 12.7651 1.60226C10.9843 2.6701 9.33319 3.94159 7.84482 5.3912C4.51019 8.57757 1.82224 12.3927 0.651367 15.5955C0.15003 16.9709 -0.0655288 18.2153 0.0112231 19.3058C0.104305 20.6157 0.638303 21.7308 1.55279 22.5053L2.12109 22.9883C1.93823 23.8007 1.89023 24.6377 1.97901 25.4657C2.14231 27.1031 2.97026 28.6586 4.3077 29.8474C5.35205 30.7856 6.64541 31.3999 8.03099 31.6158C9.23173 34.0126 11.0645 36.0337 13.3301 37.4596C15.9034 39.0548 18.856 39.9295 21.8806 39.9927C22.0799 39.9927 22.2807 39.9927 22.48 39.9927C25.7035 39.9927 28.723 39.1986 31.2101 37.7003C33.7547 36.1692 35.7421 33.8596 36.8799 31.1115C36.8799 31.1 36.8881 31.0902 36.893 31.0803C37.0906 30.5695 37.7389 28.7667 37.7389 27.0736C37.7389 25.8554 37.3143 25.076 36.9567 24.6372ZM35.6699 30.6088C33.462 35.9123 28.1939 38.8645 21.9198 38.6779C16.0703 38.5027 11.0815 35.4031 8.89812 30.3632C7.57701 30.3632 6.2167 29.7819 5.18137 28.8633C4.09214 27.894 3.4275 26.6414 3.2887 25.3331C3.18324 24.3913 3.29958 23.4379 3.62836 22.5495L2.4036 21.5081C-3.20746 16.7597 14.341 -2.80234 19.9553 2.10658L21.8692 3.98795C21.8692 3.98795 22.9062 3.54585 22.9127 3.54257C27.8346 1.49255 31.8306 2.4799 31.8421 5.7416C31.8421 7.43794 30.7659 9.41428 29.0398 11.2089C29.6652 11.7918 30.1666 12.7022 30.454 13.7419C30.6444 14.4085 30.7476 15.0971 30.761 15.7903C30.7904 16.4813 30.8231 18.0827 30.8263 18.1203L31.5204 18.3135C32.8415 18.6852 33.7821 19.1797 34.241 19.6644C34.6542 20.0673 34.9248 20.5946 35.0118 21.1659C35.0901 21.6096 35.0787 22.3923 34.4957 23.2667C34.6067 23.5288 34.7021 23.7972 34.7815 24.0706C34.9268 24.5373 35.0313 24.9254 35.0477 24.9827C35.5817 24.9827 36.421 25.6 36.421 27.0867C36.421 28.5735 35.8136 30.2371 35.6699 30.6088Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M34.7814 26.1871C34.5928 26.0813 34.3747 26.041 34.1609 26.0725C34.0471 25.3765 33.848 24.6973 33.5681 24.0503C32.2731 25.0753 30.6042 25.7974 29.3353 26.1625C27.4962 26.6805 25.5839 26.888 23.6769 26.7766C22.4489 26.6767 21.6372 26.3164 21.3319 27.312C24.1358 28.3419 27.1046 27.9014 27.1046 27.9014C27.1182 27.8999 27.1321 27.901 27.1453 27.9049C27.1585 27.9088 27.1707 27.9152 27.1814 27.9239C27.192 27.9326 27.2009 27.9434 27.2073 27.9556C27.2137 27.9677 27.2177 27.9811 27.2189 27.9948C27.2213 28.0177 27.2164 28.0408 27.205 28.0608C27.1936 28.0808 27.1762 28.0966 27.1552 28.1061C27.1552 28.1061 24.869 29.1688 21.2519 28.0455C21.3531 28.897 22.181 29.2785 22.5762 29.4324C22.9147 29.5589 23.264 29.6542 23.6197 29.7173C28.1073 30.4918 32.3041 27.9162 33.2545 27.2711C33.3248 27.2219 33.3721 27.2711 33.315 27.3546C33.2872 27.4006 33.2566 27.4449 33.2235 27.4872C32.0673 28.9821 28.9581 30.7145 24.9147 30.7129C23.1511 30.7129 21.389 30.0907 20.7407 29.1328C19.7364 27.6477 20.6917 25.4797 22.3639 25.7057L23.0972 25.7876C25.1891 26.0217 28.2167 25.7286 30.7119 24.5661C32.9982 23.5034 33.8571 22.3343 33.7281 21.3879C33.6846 21.0941 33.5464 20.8227 33.3346 20.615C32.9247 20.2122 32.2731 19.8978 31.1757 19.59C30.8132 19.4869 30.5666 19.4263 30.3021 19.3346C29.8317 19.1708 29.5982 19.0529 29.546 18.1655C29.5231 17.7774 29.4545 16.4233 29.43 15.8633C29.3876 14.8809 29.2667 13.5447 28.4404 12.9913C28.227 12.854 27.9802 12.7782 27.7268 12.7719C27.5856 12.7636 27.444 12.7774 27.3071 12.8128C26.8335 12.8931 26.5543 13.1403 26.2048 13.4383C25.1711 14.3012 24.2974 14.4437 23.3258 14.4011C22.7461 14.3765 22.1321 14.2865 21.4266 14.2374L21.0151 14.2144C19.382 14.1309 17.6445 15.5391 17.3538 17.5384C16.9505 20.3219 18.9607 21.7612 19.5421 22.6045C19.6325 22.7117 19.6893 22.8432 19.7054 22.9827C19.69 23.1377 19.6158 23.2807 19.498 23.3822C17.8388 25.0933 17.3081 27.8114 17.9336 30.0759C18.0098 30.3562 18.1081 30.6299 18.2275 30.8946C19.6972 34.3331 24.2452 35.9329 28.6919 34.4756C29.2711 34.2822 29.8331 34.0406 30.3723 33.7535C31.3449 33.2703 32.2214 32.6133 32.959 31.8148C34.1033 30.6657 34.857 29.184 35.1129 27.5805C35.2501 26.6898 35.0541 26.3508 34.7814 26.1871ZM28.7948 20.4955C28.7948 20.8623 28.5678 21.1505 28.3049 21.1505C28.0419 21.1505 27.828 20.8443 27.8329 20.4775C27.8378 20.1107 28.0615 19.8225 28.3228 19.8225C28.5841 19.8225 28.8078 20.1304 28.8013 20.4955H28.7948ZM27.5798 16.1646C28.0991 16.0811 28.349 16.6181 28.5351 17.5089C28.6592 18.1065 28.6347 18.6551 28.4976 18.9744C28.2412 18.9408 27.9815 18.9408 27.7251 18.9744C27.477 18.6176 27.3098 18.2108 27.2352 17.7823C27.0425 16.8932 27.0621 16.2481 27.5798 16.1646ZM25.8406 20.9458C25.9582 20.7051 26.3191 20.6412 26.6474 20.8033C26.9756 20.9654 27.1471 21.2945 27.0295 21.5303C26.9119 21.7661 26.5494 21.8333 26.2228 21.6711C25.8962 21.509 25.7231 21.1848 25.8406 20.9458ZM23.8092 20.6756C23.7553 20.7591 23.6459 20.7444 23.3976 20.7165C22.874 20.6372 22.3388 20.6936 21.843 20.8803C21.73 20.9277 21.6115 20.9607 21.4903 20.9785C21.461 20.9782 21.4328 20.9678 21.4103 20.9491C21.3981 20.9379 21.3886 20.9242 21.3824 20.9089C21.3762 20.8936 21.3734 20.8771 21.3743 20.8606C21.4019 20.7118 21.4863 20.5796 21.6095 20.4922C21.8717 20.2764 22.1914 20.1426 22.5289 20.1074C23.1951 20.0272 23.6818 20.3383 23.7961 20.5233C23.8133 20.5445 23.8237 20.5703 23.826 20.5975C23.8283 20.6246 23.8225 20.6518 23.8092 20.6756ZM20.0989 19.7587C20.0124 19.7456 19.9748 19.7079 19.9634 19.6588C19.9307 19.5065 20.1659 19.2527 20.4141 19.071C20.7761 18.8054 21.2001 18.6377 21.6454 18.5841C22.0908 18.5305 22.5423 18.5927 22.9567 18.7648C23.3438 18.9253 23.6766 19.1942 23.9153 19.5393C24.0035 19.6833 24.0198 19.7963 23.9627 19.8553C23.8745 19.9502 23.6459 19.8422 23.2752 19.6784C22.8298 19.4588 22.3374 19.3525 21.8414 19.369C21.0183 19.4197 20.3031 19.7816 20.0989 19.7587Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M25.7473 9.65984C25.8191 9.67622 25.8649 9.55341 25.8012 9.51739C24.7469 8.96866 23.5836 8.66321 22.3963 8.62337C22.3848 8.62329 22.3735 8.62 22.3638 8.61386C22.354 8.60772 22.3461 8.59898 22.3411 8.58861C22.336 8.57824 22.3339 8.56666 22.335 8.55515C22.3361 8.54365 22.3404 8.53269 22.3473 8.52349C22.5326 8.28205 22.7483 8.06575 22.9891 7.87999C22.9998 7.8713 23.0074 7.85946 23.011 7.84616C23.0146 7.83286 23.0139 7.81876 23.009 7.80589C23.0041 7.79301 22.9953 7.78201 22.9838 7.77444C22.9723 7.76687 22.9588 7.76313 22.945 7.76374C21.49 7.85379 19.8292 8.55296 18.8739 9.20628C18.8635 9.21332 18.8511 9.21701 18.8386 9.21686C18.826 9.21671 18.8138 9.21273 18.8035 9.20545C18.7932 9.19817 18.7854 9.18793 18.781 9.17609C18.7767 9.16425 18.7761 9.15137 18.7792 9.13915C18.8772 8.77135 19.0215 8.41756 19.2087 8.0863C19.215 8.07498 19.2174 8.06193 19.2158 8.04909C19.2141 8.03624 19.2084 8.02427 19.1994 8.01493C19.1905 8.00558 19.1788 7.99936 19.166 7.99718C19.1533 7.995 19.1402 7.99697 19.1287 8.0028C17.5936 8.79038 15.8822 10.1904 14.4909 11.8032C14.4812 11.8151 14.4762 11.83 14.4766 11.8453C14.477 11.8606 14.4829 11.8753 14.4932 11.8866C14.5035 11.8979 14.5175 11.9051 14.5327 11.9069C14.5478 11.9088 14.5631 11.9051 14.5758 11.8965C15.7761 11.0189 17.4238 10.2051 19.581 9.67785C21.609 9.2073 23.7166 9.20114 25.7473 9.65984Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M20.5548 4.67148C20.5548 4.67148 19.0263 2.8949 18.5658 2.76391C15.7276 1.99597 9.5989 6.23355 5.68618 11.8335C4.10379 14.098 1.83715 18.1112 2.91985 20.1744C3.05375 20.4298 3.80984 21.0864 4.21483 21.427C4.94219 20.4084 6.03506 19.7123 7.26368 19.485C8.86731 15.1607 11.5438 11.185 15.0875 8.44895C16.8025 7.04018 18.6312 5.77667 20.5548 4.67148Z", fill: "#EFEEEA" })), /* @__PURE__ */ w("defs", null, /* @__PURE__ */ w("clipPath", { id: "clip0" }, /* @__PURE__ */ w("rect", { width: 38, height: 40, fill: "white" })))), oV = (e) => /* @__PURE__ */ w("svg", { width: "38px", height: "38px", viewBox: "0 0 256 256", xmlns: "http://www.w3.org/2000/svg", xmlnsXlink: "http://www.w3.org/1999/xlink", ...e }, /* @__PURE__ */ w("g", null, /* @__PURE__ */ w("path", { d: "M128.080089,-0.000183105 C135.311053,0.0131003068 142.422517,0.624138494 149.335663,1.77979593 L149.335663,1.77979593 L149.335663,76.2997796 L202.166953,23.6044907 C208.002065,27.7488446 213.460883,32.3582023 218.507811,37.3926715 C223.557281,42.4271407 228.192318,47.8867213 232.346817,53.7047992 L232.346817,53.7047992 L179.512985,106.400063 L254.227854,106.400063 C255.387249,113.29414 256,120.36111 256,127.587243 L256,127.587243 L256,127.759881 C256,134.986013 255.387249,142.066204 254.227854,148.960282 L254.227854,148.960282 L179.500273,148.960282 L232.346817,201.642324 C228.192318,207.460402 223.557281,212.919983 218.523066,217.954452 L218.523066,217.954452 L218.507811,217.954452 C213.460883,222.988921 208.002065,227.6115 202.182208,231.742607 L202.182208,231.742607 L149.335663,179.04709 L149.335663,253.5672 C142.435229,254.723036 135.323765,255.333244 128.092802,255.348499 L128.092802,255.348499 L127.907197,255.348499 C120.673691,255.333244 113.590195,254.723036 106.677048,253.5672 L106.677048,253.5672 L106.677048,179.04709 L53.8457596,231.742607 C42.1780766,223.466917 31.977435,213.278734 23.6658953,201.642324 L23.6658953,201.642324 L76.4997269,148.960282 L1.78485803,148.960282 C0.612750404,142.052729 0,134.946095 0,127.719963 L0,127.719963 L0,127.349037 C0.0121454869,125.473817 0.134939797,123.182933 0.311311815,120.812834 L0.36577283,120.099764 C0.887996182,113.428547 1.78485803,106.400063 1.78485803,106.400063 L1.78485803,106.400063 L76.4997269,106.400063 L23.6658953,53.7047992 C27.8076812,47.8867213 32.4300059,42.4403618 37.4769335,37.4193681 L37.4769335,37.4193681 L37.5023588,37.3926715 C42.5391163,32.3582023 48.0106469,27.7488446 53.8457596,23.6044907 L53.8457596,23.6044907 L106.677048,76.2997796 L106.677048,1.77979593 C113.590195,0.624138494 120.688946,0.0131003068 127.932622,-0.000183105 L127.932622,-0.000183105 L128.080089,-0.000183105 Z M128.067377,95.7600714 L127.945335,95.7600714 C118.436262,95.7600714 109.32891,97.5001809 100.910584,100.661566 C97.7553011,109.043534 96.0085811,118.129275 95.9958684,127.613685 L95.9958684,127.733184 C96.0085811,137.217594 97.7553011,146.303589 100.923296,154.685303 C109.32891,157.846943 118.436262,159.587052 127.945335,159.587052 L128.067377,159.587052 C137.576449,159.587052 146.683802,157.846943 155.089415,154.685303 C158.257411,146.290368 160.004131,137.217594 160.004131,127.733184 L160.004131,127.613685 C160.004131,118.129275 158.257411,109.043534 155.089415,100.661566 C146.683802,97.5001809 137.576449,95.7600714 128.067377,95.7600714 Z", fill: "#FF4A00", fillRule: "nonzero" }))), iV = (e) => /* @__PURE__ */ w("svg", { width: "49px", height: "67px", viewBox: "0 0 49 67", xmlns: "http://www.w3.org/2000/svg", xmlnsXlink: "http://www.w3.org/1999/xlink", ...e }, /* @__PURE__ */ w("title", null, "Sheets-icon"), /* @__PURE__ */ w("desc", null, "Created with Sketch."), /* @__PURE__ */ w("defs", null, /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-1" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-3" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-5" }), /* @__PURE__ */ w("linearGradient", { x1: "50.0053945%", y1: "8.58610612%", x2: "50.0053945%", y2: "100.013939%", id: "linearGradient-7" }, /* @__PURE__ */ w("stop", { stopColor: "#263238", stopOpacity: 0.2, offset: "0%" }), /* @__PURE__ */ w("stop", { stopColor: "#263238", stopOpacity: 0.02, offset: "100%" })), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-8" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-10" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-12" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-14" }), /* @__PURE__ */ w("radialGradient", { cx: "3.16804688%", cy: "2.71744318%", fx: "3.16804688%", fy: "2.71744318%", r: "161.248516%", gradientTransform: "translate(0.031680,0.027174),scale(1.000000,0.727273),translate(-0.031680,-0.027174)", id: "radialGradient-16" }, /* @__PURE__ */ w("stop", { stopColor: "#FFFFFF", stopOpacity: 0.1, offset: "0%" }), /* @__PURE__ */ w("stop", { stopColor: "#FFFFFF", stopOpacity: 0, offset: "100%" }))), /* @__PURE__ */ w("g", { id: "Page-1", stroke: "none", strokeWidth: 1, fill: "none", fillRule: "evenodd" }, /* @__PURE__ */ w("g", { id: "Consumer-Apps-Sheets-Large-VD-R8-", transform: "translate(-451.000000, -451.000000)" }, /* @__PURE__ */ w("g", { id: "Hero", transform: "translate(0.000000, 63.000000)" }, /* @__PURE__ */ w("g", { id: "Personal", transform: "translate(277.000000, 299.000000)" }, /* @__PURE__ */ w("g", { id: "Sheets-icon", transform: "translate(174.833333, 89.958333)" }, /* @__PURE__ */ w("g", { id: "Group" }, /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-2", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-1" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L36.9791667,10.3541667 L29.5833333,0 Z", id: "Path", fill: "#0F9D58", fillRule: "nonzero", mask: "url(#mask-2)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-4", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-3" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M11.8333333,31.8020833 L11.8333333,53.25 L35.5,53.25 L35.5,31.8020833 L11.8333333,31.8020833 Z M22.1875,50.2916667 L14.7916667,50.2916667 L14.7916667,46.59375 L22.1875,46.59375 L22.1875,50.2916667 Z M22.1875,44.375 L14.7916667,44.375 L14.7916667,40.6770833 L22.1875,40.6770833 L22.1875,44.375 Z M22.1875,38.4583333 L14.7916667,38.4583333 L14.7916667,34.7604167 L22.1875,34.7604167 L22.1875,38.4583333 Z M32.5416667,50.2916667 L25.1458333,50.2916667 L25.1458333,46.59375 L32.5416667,46.59375 L32.5416667,50.2916667 Z M32.5416667,44.375 L25.1458333,44.375 L25.1458333,40.6770833 L32.5416667,40.6770833 L32.5416667,44.375 Z M32.5416667,38.4583333 L25.1458333,38.4583333 L25.1458333,34.7604167 L32.5416667,34.7604167 L32.5416667,38.4583333 Z", id: "Shape", fill: "#F1F1F1", fillRule: "nonzero", mask: "url(#mask-4)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-6", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-5" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("polygon", { id: "Path", fill: "url(#linearGradient-7)", fillRule: "nonzero", mask: "url(#mask-6)", points: "30.8813021 16.4520313 47.3333333 32.9003646 47.3333333 17.75" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-9", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-8" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("g", { id: "Group", mask: "url(#mask-9)" }, /* @__PURE__ */ w("g", { transform: "translate(26.625000, -2.958333)" }, /* @__PURE__ */ w("path", { d: "M2.95833333,2.95833333 L2.95833333,16.2708333 C2.95833333,18.7225521 4.94411458,20.7083333 7.39583333,20.7083333 L20.7083333,20.7083333 L2.95833333,2.95833333 Z", id: "Path", fill: "#87CEAC", fillRule: "nonzero" })))), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-11", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-10" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,4.80729167 C0,2.36666667 1.996875,0.369791667 4.4375,0.369791667 L29.5833333,0.369791667 L29.5833333,0 L4.4375,0 Z", id: "Path", fillOpacity: 0.2, fill: "#FFFFFF", fillRule: "nonzero", mask: "url(#mask-11)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-13", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-12" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M42.8958333,64.7135417 L4.4375,64.7135417 C1.996875,64.7135417 0,62.7166667 0,60.2760417 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,60.2760417 C47.3333333,62.7166667 45.3364583,64.7135417 42.8958333,64.7135417 Z", id: "Path", fillOpacity: 0.2, fill: "#263238", fillRule: "nonzero", mask: "url(#mask-13)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-15", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-14" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M34.0208333,17.75 C31.5691146,17.75 29.5833333,15.7642188 29.5833333,13.3125 L29.5833333,13.6822917 C29.5833333,16.1340104 31.5691146,18.1197917 34.0208333,18.1197917 L47.3333333,18.1197917 L47.3333333,17.75 L34.0208333,17.75 Z", id: "Path", fillOpacity: 0.1, fill: "#263238", fillRule: "nonzero", mask: "url(#mask-15)" }))), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "Path", fill: "url(#radialGradient-16)", fillRule: "nonzero" }))))))), rV = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 25 25", xmlns: "http://www.w3.org/2000/svg", ...e }, /* @__PURE__ */ w("rect", { x: 1, y: 2, width: 23, height: 5, rx: 2, fill: "none", stroke: "#9699AB", strokeWidth: 1.6 }), /* @__PURE__ */ w("rect", { x: 1, y: 10, width: 23, height: 5, rx: 2, fill: "none", stroke: "#9699AB", strokeWidth: 1.6 }), /* @__PURE__ */ w("rect", { x: 1, y: 18, width: 23, height: 5, rx: 2, fill: "none", stroke: "#9699AB", strokeWidth: 1.6 }), /* @__PURE__ */ w("circle", { cx: 5, cy: 4.5, r: 1.4, fill: "#9699AB" }), /* @__PURE__ */ w("circle", { cx: 5, cy: 12.5, r: 1.4, fill: "#9699AB" }), /* @__PURE__ */ w("circle", { cx: 5, cy: 20.5, r: 1.4, fill: "#9699AB" })), aV = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 24 24", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", focusable: "false", ...e }, /* @__PURE__ */ w("path", { fill: "#9699AB", d: "M20 5a2 2 0 0 1 2 2v2.5a.5.5 0 0 1-.4.5 2 2 0 0 0 0 4 .5.5 0 0 1 .4.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .4-.5 2 2 0 0 0 0-4A.5.5 0 0 1 2 9.5V7a2 2 0 0 1 2-2h16zm0 2H4v1.8a4 4 0 0 1 0 6.4V17h16v-1.8a4 4 0 0 1 0-6.4V7z" }), /* @__PURE__ */ w("path", { fill: "#FE544B", d: "M14.3 8.3a1 1 0 0 1 1.4 1.4l-6 6a1 1 0 0 1-1.4-1.4l6-6zM9.5 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" })), X5 = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 24 24", xmlns: "http://www.w3.org/2000/svg", fill: "none", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", ...e }, /* @__PURE__ */ w("path", { stroke: "#9699AB", d: "M5 8h14l-1 12H6L5 8z" }), /* @__PURE__ */ w("path", { stroke: "#FE544B", d: "M9 8V6a3 3 0 0 1 6 0v2" })), sV = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 24 24", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", focusable: "false", ...e }, /* @__PURE__ */ w("path", { fill: "none", stroke: "#9699AB", strokeWidth: 2, strokeLinecap: "round", d: "M10.9 8.4 7.1 14.6M13.1 8.4l3.8 6.2M9 17.5h6" }), /* @__PURE__ */ w("circle", { cx: 12, cy: 6, r: 2.5, fill: "#FE544B" }), /* @__PURE__ */ w("circle", { cx: 6, cy: 17.5, r: 2.5, fill: "#9699AB" }), /* @__PURE__ */ w("circle", { cx: 18, cy: 17.5, r: 2.5, fill: "#9699AB" })), lV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("rect", { x: 4, y: 9, width: 30, height: 22, rx: 3, stroke: "currentColor", strokeWidth: 2.5 }), /* @__PURE__ */ w("path", { d: "M5 11l14 11 14-11", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" })), uV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("rect", { x: 7, y: 5, width: 24, height: 30, rx: 3, stroke: "currentColor", strokeWidth: 2.5 }), /* @__PURE__ */ w("path", { d: "M12 14h14M12 21h14", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round" }), /* @__PURE__ */ w("rect", { x: 12, y: 27, width: 9, height: 3.5, rx: 1.75, fill: "currentColor" })), cV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("rect", { x: 4, y: 9, width: 30, height: 22, rx: 3, stroke: "currentColor", strokeWidth: 2.5 }), /* @__PURE__ */ w("path", { d: "M5 11l14 11 14-11", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" }), /* @__PURE__ */ w("path", { d: "M19 33v5M16.5 35.5h5", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round" })), dV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("rect", { x: 5, y: 8, width: 28, height: 24, rx: 3, stroke: "currentColor", strokeWidth: 2.5 }), /* @__PURE__ */ w("circle", { cx: 14, cy: 18, r: 3, fill: "currentColor" }), /* @__PURE__ */ w("path", { d: "M9.5 27c.8-3 2.4-4 4.5-4s3.7 1 4.5 4", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round" }), /* @__PURE__ */ w("path", { d: "M23 17h6M23 23h6", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round" })), mV = {
+  } }))), nV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", ...e }, /* @__PURE__ */ w("g", { clipPath: "url(#clip0)" }, /* @__PURE__ */ w("path", { d: "M35.4564 23.7461C35.7634 23.9117 36.0345 24.1365 36.2539 24.4075C36.595 24.8245 37 25.5651 37 26.7228C37 28.3318 36.3816 30.045 36.1932 30.5305C36.1885 30.5398 36.1807 30.5491 36.1807 30.56C35.0954 33.1717 33.1998 35.3665 30.7727 36.8215C28.4004 38.2453 25.5204 39 22.4457 39H21.874C18.989 38.9399 16.1728 38.1087 13.7183 36.5928C11.5573 35.2377 9.80917 33.317 8.66388 31.0393C7.34228 30.8341 6.10864 30.2504 5.11251 29.3588C3.83683 28.2291 3.04712 26.7509 2.89136 25.1948C2.80667 24.4079 2.85245 23.6125 3.02687 22.8405L2.48482 22.3815C1.61255 21.6455 1.10321 20.5858 1.01443 19.341C0.941223 18.3047 1.14683 17.1221 1.62502 15.815C2.74183 12.7714 5.30566 9.14581 8.48631 6.11775C9.90595 4.74017 11.4809 3.53186 13.1794 2.51708C14.9302 1.50721 16.5189 0.995269 17.9021 1.00149C18.9853 0.973166 20.0403 1.3487 20.8616 2.05493C20.9071 2.08828 21.5749 2.74181 22.1033 3.2589L22.145 3.29976L22.3771 3.20173C24.131 2.47506 25.8568 2.09228 27.3693 2.09228C30.5561 2.09228 32.6215 3.80392 32.6215 6.44919C32.6215 8.08148 31.8225 9.91138 30.3443 11.6853C30.7474 12.3092 31.0516 12.9915 31.2462 13.7081C31.4562 14.4388 31.5709 15.1935 31.5873 15.9535C31.6029 16.2803 31.6169 16.8015 31.6293 17.2683C32.6044 17.5578 33.8287 18.0464 34.5639 18.8244C35.1335 19.3887 35.5069 20.1206 35.6293 20.9126C35.7507 21.6931 35.6295 22.492 35.282 23.2015C35.3131 23.2902 35.3505 23.4007 35.3785 23.4894C35.4066 23.5781 35.433 23.6637 35.4564 23.7461Z", fill: "#001D28" }), /* @__PURE__ */ w("path", { d: "M8.446 20.7569C8.16153 20.7416 7.87628 20.762 7.59683 20.8174C5.57352 21.2268 4.43041 22.9461 4.6574 25.1942C4.85989 27.2229 6.9077 28.934 8.802 28.9848C8.99665 28.9901 9.19135 28.9764 9.38336 28.9438C11.4312 28.5934 11.9701 26.3617 11.632 24.1676C11.2499 21.6918 9.57932 20.8191 8.446 20.7569ZM10.4514 26.6237C10.3683 26.7584 10.2494 26.8672 10.1081 26.9378C9.96668 27.0084 9.80843 27.038 9.65117 27.0232C9.21352 26.9888 8.72525 26.6695 8.6583 25.877C8.65371 25.4926 8.72416 25.111 8.86569 24.7537C8.95434 24.5298 8.96344 24.2821 8.89148 24.0522C8.81952 23.8223 8.67087 23.6243 8.4705 23.4913C8.35128 23.4129 8.21769 23.359 8.07751 23.3329C7.93733 23.3067 7.79336 23.3088 7.65399 23.339C7.51755 23.3679 7.38822 23.4238 7.27354 23.5034C7.15887 23.5829 7.06115 23.6846 6.98608 23.8024C6.88071 23.9835 6.79842 24.1771 6.74113 24.3788C6.73133 24.4148 6.72153 24.4426 6.715 24.4607C6.62192 24.7112 6.47331 24.7881 6.3737 24.7701C6.32634 24.7701 6.26102 24.7325 6.21856 24.6178C6.10915 24.3002 6.2055 23.4144 6.79012 22.7594C6.98319 22.5527 7.22241 22.3949 7.48813 22.299C7.75385 22.2031 8.03848 22.1718 8.31863 22.2076C8.61521 22.248 8.89714 22.3616 9.13913 22.5382C9.38111 22.7148 9.57557 22.9489 9.70506 23.2195C10.1068 23.9858 9.74915 24.7898 9.54176 25.2712L9.4797 25.4136C9.3458 25.7329 9.33926 26.0113 9.46011 26.1979C9.511 26.2713 9.57929 26.3308 9.65882 26.3711C9.73835 26.4114 9.82664 26.4312 9.91572 26.4288C9.9996 26.4283 10.0831 26.4167 10.1639 26.3944C10.2685 26.3699 10.3779 26.3437 10.4448 26.4272C10.467 26.4548 10.4796 26.4889 10.4808 26.5243C10.4819 26.5597 10.4716 26.5946 10.4514 26.6237Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M36.9567 24.6372C36.7266 24.352 36.4424 24.1155 36.1206 23.9413C36.0961 23.8545 36.0683 23.7644 36.0389 23.6711C36.0095 23.5778 35.9703 23.4615 35.9377 23.3682C36.302 22.6216 36.4292 21.7809 36.3018 20.9596C36.1736 20.1262 35.782 19.356 35.1849 18.7622C34.4141 17.9435 33.1305 17.4293 32.1082 17.1248C32.0952 16.6336 32.0805 16.085 32.0642 15.7412C32.0469 14.9414 31.9267 14.1473 31.7065 13.3784C31.5025 12.6243 31.1836 11.9063 30.761 11.2498C32.3107 9.38317 33.1485 7.45759 33.1485 5.73996C33.1485 2.95638 30.9831 1.15525 27.6419 1.15525C26.0563 1.15525 24.2469 1.55805 22.4081 2.32271L22.1648 2.42587C21.6047 1.8757 20.8682 1.15197 20.8192 1.11595C19.9582 0.37279 18.8521 -0.0223774 17.7164 0.00743079C16.2663 0.0008812 14.6006 0.539585 12.7651 1.60226C10.9843 2.6701 9.33319 3.94159 7.84482 5.3912C4.51019 8.57757 1.82224 12.3927 0.651367 15.5955C0.15003 16.9709 -0.0655288 18.2153 0.0112231 19.3058C0.104305 20.6157 0.638303 21.7308 1.55279 22.5053L2.12109 22.9883C1.93823 23.8007 1.89023 24.6377 1.97901 25.4657C2.14231 27.1031 2.97026 28.6586 4.3077 29.8474C5.35205 30.7856 6.64541 31.3999 8.03099 31.6158C9.23173 34.0126 11.0645 36.0337 13.3301 37.4596C15.9034 39.0548 18.856 39.9295 21.8806 39.9927C22.0799 39.9927 22.2807 39.9927 22.48 39.9927C25.7035 39.9927 28.723 39.1986 31.2101 37.7003C33.7547 36.1692 35.7421 33.8596 36.8799 31.1115C36.8799 31.1 36.8881 31.0902 36.893 31.0803C37.0906 30.5695 37.7389 28.7667 37.7389 27.0736C37.7389 25.8554 37.3143 25.076 36.9567 24.6372ZM35.6699 30.6088C33.462 35.9123 28.1939 38.8645 21.9198 38.6779C16.0703 38.5027 11.0815 35.4031 8.89812 30.3632C7.57701 30.3632 6.2167 29.7819 5.18137 28.8633C4.09214 27.894 3.4275 26.6414 3.2887 25.3331C3.18324 24.3913 3.29958 23.4379 3.62836 22.5495L2.4036 21.5081C-3.20746 16.7597 14.341 -2.80234 19.9553 2.10658L21.8692 3.98795C21.8692 3.98795 22.9062 3.54585 22.9127 3.54257C27.8346 1.49255 31.8306 2.4799 31.8421 5.7416C31.8421 7.43794 30.7659 9.41428 29.0398 11.2089C29.6652 11.7918 30.1666 12.7022 30.454 13.7419C30.6444 14.4085 30.7476 15.0971 30.761 15.7903C30.7904 16.4813 30.8231 18.0827 30.8263 18.1203L31.5204 18.3135C32.8415 18.6852 33.7821 19.1797 34.241 19.6644C34.6542 20.0673 34.9248 20.5946 35.0118 21.1659C35.0901 21.6096 35.0787 22.3923 34.4957 23.2667C34.6067 23.5288 34.7021 23.7972 34.7815 24.0706C34.9268 24.5373 35.0313 24.9254 35.0477 24.9827C35.5817 24.9827 36.421 25.6 36.421 27.0867C36.421 28.5735 35.8136 30.2371 35.6699 30.6088Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M34.7814 26.1871C34.5928 26.0813 34.3747 26.041 34.1609 26.0725C34.0471 25.3765 33.848 24.6973 33.5681 24.0503C32.2731 25.0753 30.6042 25.7974 29.3353 26.1625C27.4962 26.6805 25.5839 26.888 23.6769 26.7766C22.4489 26.6767 21.6372 26.3164 21.3319 27.312C24.1358 28.3419 27.1046 27.9014 27.1046 27.9014C27.1182 27.8999 27.1321 27.901 27.1453 27.9049C27.1585 27.9088 27.1707 27.9152 27.1814 27.9239C27.192 27.9326 27.2009 27.9434 27.2073 27.9556C27.2137 27.9677 27.2177 27.9811 27.2189 27.9948C27.2213 28.0177 27.2164 28.0408 27.205 28.0608C27.1936 28.0808 27.1762 28.0966 27.1552 28.1061C27.1552 28.1061 24.869 29.1688 21.2519 28.0455C21.3531 28.897 22.181 29.2785 22.5762 29.4324C22.9147 29.5589 23.264 29.6542 23.6197 29.7173C28.1073 30.4918 32.3041 27.9162 33.2545 27.2711C33.3248 27.2219 33.3721 27.2711 33.315 27.3546C33.2872 27.4006 33.2566 27.4449 33.2235 27.4872C32.0673 28.9821 28.9581 30.7145 24.9147 30.7129C23.1511 30.7129 21.389 30.0907 20.7407 29.1328C19.7364 27.6477 20.6917 25.4797 22.3639 25.7057L23.0972 25.7876C25.1891 26.0217 28.2167 25.7286 30.7119 24.5661C32.9982 23.5034 33.8571 22.3343 33.7281 21.3879C33.6846 21.0941 33.5464 20.8227 33.3346 20.615C32.9247 20.2122 32.2731 19.8978 31.1757 19.59C30.8132 19.4869 30.5666 19.4263 30.3021 19.3346C29.8317 19.1708 29.5982 19.0529 29.546 18.1655C29.5231 17.7774 29.4545 16.4233 29.43 15.8633C29.3876 14.8809 29.2667 13.5447 28.4404 12.9913C28.227 12.854 27.9802 12.7782 27.7268 12.7719C27.5856 12.7636 27.444 12.7774 27.3071 12.8128C26.8335 12.8931 26.5543 13.1403 26.2048 13.4383C25.1711 14.3012 24.2974 14.4437 23.3258 14.4011C22.7461 14.3765 22.1321 14.2865 21.4266 14.2374L21.0151 14.2144C19.382 14.1309 17.6445 15.5391 17.3538 17.5384C16.9505 20.3219 18.9607 21.7612 19.5421 22.6045C19.6325 22.7117 19.6893 22.8432 19.7054 22.9827C19.69 23.1377 19.6158 23.2807 19.498 23.3822C17.8388 25.0933 17.3081 27.8114 17.9336 30.0759C18.0098 30.3562 18.1081 30.6299 18.2275 30.8946C19.6972 34.3331 24.2452 35.9329 28.6919 34.4756C29.2711 34.2822 29.8331 34.0406 30.3723 33.7535C31.3449 33.2703 32.2214 32.6133 32.959 31.8148C34.1033 30.6657 34.857 29.184 35.1129 27.5805C35.2501 26.6898 35.0541 26.3508 34.7814 26.1871ZM28.7948 20.4955C28.7948 20.8623 28.5678 21.1505 28.3049 21.1505C28.0419 21.1505 27.828 20.8443 27.8329 20.4775C27.8378 20.1107 28.0615 19.8225 28.3228 19.8225C28.5841 19.8225 28.8078 20.1304 28.8013 20.4955H28.7948ZM27.5798 16.1646C28.0991 16.0811 28.349 16.6181 28.5351 17.5089C28.6592 18.1065 28.6347 18.6551 28.4976 18.9744C28.2412 18.9408 27.9815 18.9408 27.7251 18.9744C27.477 18.6176 27.3098 18.2108 27.2352 17.7823C27.0425 16.8932 27.0621 16.2481 27.5798 16.1646ZM25.8406 20.9458C25.9582 20.7051 26.3191 20.6412 26.6474 20.8033C26.9756 20.9654 27.1471 21.2945 27.0295 21.5303C26.9119 21.7661 26.5494 21.8333 26.2228 21.6711C25.8962 21.509 25.7231 21.1848 25.8406 20.9458ZM23.8092 20.6756C23.7553 20.7591 23.6459 20.7444 23.3976 20.7165C22.874 20.6372 22.3388 20.6936 21.843 20.8803C21.73 20.9277 21.6115 20.9607 21.4903 20.9785C21.461 20.9782 21.4328 20.9678 21.4103 20.9491C21.3981 20.9379 21.3886 20.9242 21.3824 20.9089C21.3762 20.8936 21.3734 20.8771 21.3743 20.8606C21.4019 20.7118 21.4863 20.5796 21.6095 20.4922C21.8717 20.2764 22.1914 20.1426 22.5289 20.1074C23.1951 20.0272 23.6818 20.3383 23.7961 20.5233C23.8133 20.5445 23.8237 20.5703 23.826 20.5975C23.8283 20.6246 23.8225 20.6518 23.8092 20.6756ZM20.0989 19.7587C20.0124 19.7456 19.9748 19.7079 19.9634 19.6588C19.9307 19.5065 20.1659 19.2527 20.4141 19.071C20.7761 18.8054 21.2001 18.6377 21.6454 18.5841C22.0908 18.5305 22.5423 18.5927 22.9567 18.7648C23.3438 18.9253 23.6766 19.1942 23.9153 19.5393C24.0035 19.6833 24.0198 19.7963 23.9627 19.8553C23.8745 19.9502 23.6459 19.8422 23.2752 19.6784C22.8298 19.4588 22.3374 19.3525 21.8414 19.369C21.0183 19.4197 20.3031 19.7816 20.0989 19.7587Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M25.7473 9.65984C25.8191 9.67622 25.8649 9.55341 25.8012 9.51739C24.7469 8.96866 23.5836 8.66321 22.3963 8.62337C22.3848 8.62329 22.3735 8.62 22.3638 8.61386C22.354 8.60772 22.3461 8.59898 22.3411 8.58861C22.336 8.57824 22.3339 8.56666 22.335 8.55515C22.3361 8.54365 22.3404 8.53269 22.3473 8.52349C22.5326 8.28205 22.7483 8.06575 22.9891 7.87999C22.9998 7.8713 23.0074 7.85946 23.011 7.84616C23.0146 7.83286 23.0139 7.81876 23.009 7.80589C23.0041 7.79301 22.9953 7.78201 22.9838 7.77444C22.9723 7.76687 22.9588 7.76313 22.945 7.76374C21.49 7.85379 19.8292 8.55296 18.8739 9.20628C18.8635 9.21332 18.8511 9.21701 18.8386 9.21686C18.826 9.21671 18.8138 9.21273 18.8035 9.20545C18.7932 9.19817 18.7854 9.18793 18.781 9.17609C18.7767 9.16425 18.7761 9.15137 18.7792 9.13915C18.8772 8.77135 19.0215 8.41756 19.2087 8.0863C19.215 8.07498 19.2174 8.06193 19.2158 8.04909C19.2141 8.03624 19.2084 8.02427 19.1994 8.01493C19.1905 8.00558 19.1788 7.99936 19.166 7.99718C19.1533 7.995 19.1402 7.99697 19.1287 8.0028C17.5936 8.79038 15.8822 10.1904 14.4909 11.8032C14.4812 11.8151 14.4762 11.83 14.4766 11.8453C14.477 11.8606 14.4829 11.8753 14.4932 11.8866C14.5035 11.8979 14.5175 11.9051 14.5327 11.9069C14.5478 11.9088 14.5631 11.9051 14.5758 11.8965C15.7761 11.0189 17.4238 10.2051 19.581 9.67785C21.609 9.2073 23.7166 9.20114 25.7473 9.65984Z", fill: "#EFEEEA" }), /* @__PURE__ */ w("path", { d: "M20.5548 4.67148C20.5548 4.67148 19.0263 2.8949 18.5658 2.76391C15.7276 1.99597 9.5989 6.23355 5.68618 11.8335C4.10379 14.098 1.83715 18.1112 2.91985 20.1744C3.05375 20.4298 3.80984 21.0864 4.21483 21.427C4.94219 20.4084 6.03506 19.7123 7.26368 19.485C8.86731 15.1607 11.5438 11.185 15.0875 8.44895C16.8025 7.04018 18.6312 5.77667 20.5548 4.67148Z", fill: "#EFEEEA" })), /* @__PURE__ */ w("defs", null, /* @__PURE__ */ w("clipPath", { id: "clip0" }, /* @__PURE__ */ w("rect", { width: 38, height: 40, fill: "white" })))), oV = (e) => /* @__PURE__ */ w("svg", { width: "38px", height: "38px", viewBox: "0 0 256 256", xmlns: "http://www.w3.org/2000/svg", xmlnsXlink: "http://www.w3.org/1999/xlink", ...e }, /* @__PURE__ */ w("g", null, /* @__PURE__ */ w("path", { d: "M128.080089,-0.000183105 C135.311053,0.0131003068 142.422517,0.624138494 149.335663,1.77979593 L149.335663,1.77979593 L149.335663,76.2997796 L202.166953,23.6044907 C208.002065,27.7488446 213.460883,32.3582023 218.507811,37.3926715 C223.557281,42.4271407 228.192318,47.8867213 232.346817,53.7047992 L232.346817,53.7047992 L179.512985,106.400063 L254.227854,106.400063 C255.387249,113.29414 256,120.36111 256,127.587243 L256,127.587243 L256,127.759881 C256,134.986013 255.387249,142.066204 254.227854,148.960282 L254.227854,148.960282 L179.500273,148.960282 L232.346817,201.642324 C228.192318,207.460402 223.557281,212.919983 218.523066,217.954452 L218.523066,217.954452 L218.507811,217.954452 C213.460883,222.988921 208.002065,227.6115 202.182208,231.742607 L202.182208,231.742607 L149.335663,179.04709 L149.335663,253.5672 C142.435229,254.723036 135.323765,255.333244 128.092802,255.348499 L128.092802,255.348499 L127.907197,255.348499 C120.673691,255.333244 113.590195,254.723036 106.677048,253.5672 L106.677048,253.5672 L106.677048,179.04709 L53.8457596,231.742607 C42.1780766,223.466917 31.977435,213.278734 23.6658953,201.642324 L23.6658953,201.642324 L76.4997269,148.960282 L1.78485803,148.960282 C0.612750404,142.052729 0,134.946095 0,127.719963 L0,127.719963 L0,127.349037 C0.0121454869,125.473817 0.134939797,123.182933 0.311311815,120.812834 L0.36577283,120.099764 C0.887996182,113.428547 1.78485803,106.400063 1.78485803,106.400063 L1.78485803,106.400063 L76.4997269,106.400063 L23.6658953,53.7047992 C27.8076812,47.8867213 32.4300059,42.4403618 37.4769335,37.4193681 L37.4769335,37.4193681 L37.5023588,37.3926715 C42.5391163,32.3582023 48.0106469,27.7488446 53.8457596,23.6044907 L53.8457596,23.6044907 L106.677048,76.2997796 L106.677048,1.77979593 C113.590195,0.624138494 120.688946,0.0131003068 127.932622,-0.000183105 L127.932622,-0.000183105 L128.080089,-0.000183105 Z M128.067377,95.7600714 L127.945335,95.7600714 C118.436262,95.7600714 109.32891,97.5001809 100.910584,100.661566 C97.7553011,109.043534 96.0085811,118.129275 95.9958684,127.613685 L95.9958684,127.733184 C96.0085811,137.217594 97.7553011,146.303589 100.923296,154.685303 C109.32891,157.846943 118.436262,159.587052 127.945335,159.587052 L128.067377,159.587052 C137.576449,159.587052 146.683802,157.846943 155.089415,154.685303 C158.257411,146.290368 160.004131,137.217594 160.004131,127.733184 L160.004131,127.613685 C160.004131,118.129275 158.257411,109.043534 155.089415,100.661566 C146.683802,97.5001809 137.576449,95.7600714 128.067377,95.7600714 Z", fill: "#FF4A00", fillRule: "nonzero" }))), iV = (e) => /* @__PURE__ */ w("svg", { width: "49px", height: "67px", viewBox: "0 0 49 67", xmlns: "http://www.w3.org/2000/svg", xmlnsXlink: "http://www.w3.org/1999/xlink", ...e }, /* @__PURE__ */ w("title", null, "Sheets-icon"), /* @__PURE__ */ w("desc", null, "Created with Sketch."), /* @__PURE__ */ w("defs", null, /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-1" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-3" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-5" }), /* @__PURE__ */ w("linearGradient", { x1: "50.0053945%", y1: "8.58610612%", x2: "50.0053945%", y2: "100.013939%", id: "linearGradient-7" }, /* @__PURE__ */ w("stop", { stopColor: "#263238", stopOpacity: 0.2, offset: "0%" }), /* @__PURE__ */ w("stop", { stopColor: "#263238", stopOpacity: 0.02, offset: "100%" })), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-8" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-10" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-12" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "path-14" }), /* @__PURE__ */ w("radialGradient", { cx: "3.16804688%", cy: "2.71744318%", fx: "3.16804688%", fy: "2.71744318%", r: "161.248516%", gradientTransform: "translate(0.031680,0.027174),scale(1.000000,0.727273),translate(-0.031680,-0.027174)", id: "radialGradient-16" }, /* @__PURE__ */ w("stop", { stopColor: "#FFFFFF", stopOpacity: 0.1, offset: "0%" }), /* @__PURE__ */ w("stop", { stopColor: "#FFFFFF", stopOpacity: 0, offset: "100%" }))), /* @__PURE__ */ w("g", { id: "Page-1", stroke: "none", strokeWidth: 1, fill: "none", fillRule: "evenodd" }, /* @__PURE__ */ w("g", { id: "Consumer-Apps-Sheets-Large-VD-R8-", transform: "translate(-451.000000, -451.000000)" }, /* @__PURE__ */ w("g", { id: "Hero", transform: "translate(0.000000, 63.000000)" }, /* @__PURE__ */ w("g", { id: "Personal", transform: "translate(277.000000, 299.000000)" }, /* @__PURE__ */ w("g", { id: "Sheets-icon", transform: "translate(174.833333, 89.958333)" }, /* @__PURE__ */ w("g", { id: "Group" }, /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-2", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-1" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L36.9791667,10.3541667 L29.5833333,0 Z", id: "Path", fill: "#0F9D58", fillRule: "nonzero", mask: "url(#mask-2)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-4", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-3" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M11.8333333,31.8020833 L11.8333333,53.25 L35.5,53.25 L35.5,31.8020833 L11.8333333,31.8020833 Z M22.1875,50.2916667 L14.7916667,50.2916667 L14.7916667,46.59375 L22.1875,46.59375 L22.1875,50.2916667 Z M22.1875,44.375 L14.7916667,44.375 L14.7916667,40.6770833 L22.1875,40.6770833 L22.1875,44.375 Z M22.1875,38.4583333 L14.7916667,38.4583333 L14.7916667,34.7604167 L22.1875,34.7604167 L22.1875,38.4583333 Z M32.5416667,50.2916667 L25.1458333,50.2916667 L25.1458333,46.59375 L32.5416667,46.59375 L32.5416667,50.2916667 Z M32.5416667,44.375 L25.1458333,44.375 L25.1458333,40.6770833 L32.5416667,40.6770833 L32.5416667,44.375 Z M32.5416667,38.4583333 L25.1458333,38.4583333 L25.1458333,34.7604167 L32.5416667,34.7604167 L32.5416667,38.4583333 Z", id: "Shape", fill: "#F1F1F1", fillRule: "nonzero", mask: "url(#mask-4)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-6", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-5" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("polygon", { id: "Path", fill: "url(#linearGradient-7)", fillRule: "nonzero", mask: "url(#mask-6)", points: "30.8813021 16.4520313 47.3333333 32.9003646 47.3333333 17.75" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-9", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-8" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("g", { id: "Group", mask: "url(#mask-9)" }, /* @__PURE__ */ w("g", { transform: "translate(26.625000, -2.958333)" }, /* @__PURE__ */ w("path", { d: "M2.95833333,2.95833333 L2.95833333,16.2708333 C2.95833333,18.7225521 4.94411458,20.7083333 7.39583333,20.7083333 L20.7083333,20.7083333 L2.95833333,2.95833333 Z", id: "Path", fill: "#87CEAC", fillRule: "nonzero" })))), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-11", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-10" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,4.80729167 C0,2.36666667 1.996875,0.369791667 4.4375,0.369791667 L29.5833333,0.369791667 L29.5833333,0 L4.4375,0 Z", id: "Path", fillOpacity: 0.2, fill: "#FFFFFF", fillRule: "nonzero", mask: "url(#mask-11)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-13", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-12" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M42.8958333,64.7135417 L4.4375,64.7135417 C1.996875,64.7135417 0,62.7166667 0,60.2760417 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,60.2760417 C47.3333333,62.7166667 45.3364583,64.7135417 42.8958333,64.7135417 Z", id: "Path", fillOpacity: 0.2, fill: "#263238", fillRule: "nonzero", mask: "url(#mask-13)" })), /* @__PURE__ */ w("g", { id: "Clipped" }, /* @__PURE__ */ w("mask", { id: "mask-15", fill: "white" }, /* @__PURE__ */ w("use", { xlinkHref: "#path-14" })), /* @__PURE__ */ w("g", { id: "SVGID_1_" }), /* @__PURE__ */ w("path", { d: "M34.0208333,17.75 C31.5691146,17.75 29.5833333,15.7642188 29.5833333,13.3125 L29.5833333,13.6822917 C29.5833333,16.1340104 31.5691146,18.1197917 34.0208333,18.1197917 L47.3333333,18.1197917 L47.3333333,17.75 L34.0208333,17.75 Z", id: "Path", fillOpacity: 0.1, fill: "#263238", fillRule: "nonzero", mask: "url(#mask-15)" }))), /* @__PURE__ */ w("path", { d: "M29.5833333,0 L4.4375,0 C1.996875,0 0,1.996875 0,4.4375 L0,60.6458333 C0,63.0864583 1.996875,65.0833333 4.4375,65.0833333 L42.8958333,65.0833333 C45.3364583,65.0833333 47.3333333,63.0864583 47.3333333,60.6458333 L47.3333333,17.75 L29.5833333,0 Z", id: "Path", fill: "url(#radialGradient-16)", fillRule: "nonzero" }))))))), rV = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 25 25", xmlns: "http://www.w3.org/2000/svg", ...e }, /* @__PURE__ */ w("rect", { x: 1, y: 2, width: 23, height: 5, rx: 2, fill: "none", stroke: "#9699AB", strokeWidth: 1.6 }), /* @__PURE__ */ w("rect", { x: 1, y: 10, width: 23, height: 5, rx: 2, fill: "none", stroke: "#9699AB", strokeWidth: 1.6 }), /* @__PURE__ */ w("rect", { x: 1, y: 18, width: 23, height: 5, rx: 2, fill: "none", stroke: "#9699AB", strokeWidth: 1.6 }), /* @__PURE__ */ w("circle", { cx: 5, cy: 4.5, r: 1.4, fill: "#9699AB" }), /* @__PURE__ */ w("circle", { cx: 5, cy: 12.5, r: 1.4, fill: "#9699AB" }), /* @__PURE__ */ w("circle", { cx: 5, cy: 20.5, r: 1.4, fill: "#9699AB" })), aV = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 24 24", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", focusable: "false", ...e }, /* @__PURE__ */ w("path", { fill: "#9699AB", d: "M20 5a2 2 0 0 1 2 2v2.5a.5.5 0 0 1-.4.5 2 2 0 0 0 0 4 .5.5 0 0 1 .4.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .4-.5 2 2 0 0 0 0-4A.5.5 0 0 1 2 9.5V7a2 2 0 0 1 2-2h16zm0 2H4v1.8a4 4 0 0 1 0 6.4V17h16v-1.8a4 4 0 0 1 0-6.4V7z" }), /* @__PURE__ */ w("path", { fill: "#FE544B", d: "M14.3 8.3a1 1 0 0 1 1.4 1.4l-6 6a1 1 0 0 1-1.4-1.4l6-6zM9.5 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" })), X5 = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 24 24", xmlns: "http://www.w3.org/2000/svg", fill: "none", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", ...e }, /* @__PURE__ */ w("path", { stroke: "#9699AB", d: "M5 8h14l-1 12H6L5 8z" }), /* @__PURE__ */ w("path", { stroke: "#FE544B", d: "M9 8V6a3 3 0 0 1 6 0v2" })), sV = (e) => /* @__PURE__ */ w("svg", { viewBox: "0 0 24 24", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", focusable: "false", ...e }, /* @__PURE__ */ w("path", { fill: "none", stroke: "#9699AB", strokeWidth: 2, strokeLinecap: "round", d: "M10.9 8.4 7.1 14.6M13.1 8.4l3.8 6.2M9 17.5h6" }), /* @__PURE__ */ w("circle", { cx: 12, cy: 6, r: 2.5, fill: "#FE544B" }), /* @__PURE__ */ w("circle", { cx: 6, cy: 17.5, r: 2.5, fill: "#9699AB" }), /* @__PURE__ */ w("circle", { cx: 18, cy: 17.5, r: 2.5, fill: "#9699AB" })), lV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("circle", { cx: 19, cy: 20, r: 14, fill: "#FFFFFF" }), /* @__PURE__ */ w("path", { transform: "translate(3 4) scale(1.3333)", fill: "#0B996E", d: "M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zM7.2 4.8h5.747c2.34 0 3.895 1.406 3.895 3.516 0 1.022-.348 1.862-1.09 2.588C17.189 11.812 18 13.22 18 14.785c0 2.86-2.64 5.016-6.164 5.016H7.199v-15zm2.085 1.952v5.537h.07c.233-.432.858-.796 2.249-1.226 2.039-.659 3.037-1.52 3.037-2.655 0-.998-.766-1.656-1.924-1.656H9.285zm4.87 5.266c-.766.385-1.67.748-2.76 1.11-1.229.387-2.11 1.386-2.11 2.407v2.315h2.365c2.387 0 4.149-1.34 4.149-3.155 0-1.067-.625-2.087-1.645-2.677z" })), uV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("rect", { x: 3, y: 4, width: 32, height: 32, rx: 7, fill: "#44B1FF" }), /* @__PURE__ */ w("path", { transform: "translate(19 20) scale(0.06) translate(-200 -90.5)", fill: "#1E1E1E", d: "M109.562 75.1422c49.21 9.535 64.488 55.0968 64.903 100.9298 0 1.03-.831 1.878-1.86 1.878h-61.959c-1.03 0-1.86-.83-1.86-1.842-.181-35.557-5.942-66.925-41.1743-68.28-1.0474-.036-1.9322.795-1.9322 1.86v66.42c0 1.03-.8307 1.86-1.8601 1.86H1.86a1.857 1.857 0 0 1-1.86-1.86V6.8262c0-1.0294.8307-1.86 1.86-1.86h61.9775c1.0293 0 1.86.8306 1.86 1.86v63.4041c0 .939.7585 1.6975 1.6975 1.6975.7404 0 1.4086-.4876 1.6253-1.1919C84.9661 18.4379 114.781 5.2912 163.196 4.9842c1.03 0 1.86.8307 1.86 1.86v63.2416c0 1.0293-.83 1.86-1.86 1.86h-53.327c-.903 0-1.625.7224-1.625 1.6253 0 .7585.56 1.4266 1.318 1.5711Zm169.661 39.6388V73.7878c0-1.0293.831-1.86 1.861-1.86h45.598c.903 0 1.625-.7224 1.625-1.6253 0-.7765-.56-1.4447-1.318-1.5892-35.684-7.079-52.154-27.6117-52.714-61.8871-.018-1.0113.795-1.86 1.824-1.86h66.962c1.029 0 1.86.8306 1.86 1.86V35.702c0 1.0294.831 1.8601 1.86 1.8601h38.393c1.029 0 1.86.8307 1.86 1.86v30.6817c0 1.0294-.831 1.8601-1.86 1.8601h-38.393c-1.029 0-1.86.8307-1.86 1.86v33.0651c0 11.684 7.169 15.531 16.686 15.531 14.917 0 29.653-6.718 35.558-9.77 1.228-.632 2.709.253 2.709 1.643v51.468c0 1.372-.759 2.636-1.969 3.286-5.833 3.07-23.855 11.576-44.46 11.576-42.456-.036-74.222-17.318-74.222-65.842Zm-87.169 61.309V73.7878c0-1.0293.831-1.86 1.86-1.86h61.978c1.029 0 1.86.8307 1.86 1.86V176.09c0 1.03-.831 1.86-1.86 1.86h-61.978c-1.029-.018-1.86-.848-1.86-1.86Zm-3.521-144.5595c0 17.4086 12.298 31.5305 35.918 31.5305 23.621 0 35.919-14.1219 35.919-31.5305S248.09 0 224.451 0c-23.62 0-35.918 14.1219-35.918 31.5305Z" })), cV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("rect", { x: 3, y: 4, width: 32, height: 32, rx: 7, fill: "#09C269" }), /* @__PURE__ */ w("g", { transform: "translate(19 20) scale(0.33) translate(-31.5 -25.5)" }, /* @__PURE__ */ w("path", { fill: "#FFFFFF", d: "M55.9642336,0.364285714L7.03576642,0.364285714C3.2649635,0.364285714 0.137956204,3.46071429 0.137956204,7.19464286L0.137956204,29.9625L0.137956204,34.425L0.137956204,50.5901786L9.65693431,41.2553571L56.010219,41.2553571C59.7810219,41.2553571 62.9080292,38.1589286 62.9080292,34.425L62.9080292,7.19464286C62.8620438,3.41517857 59.7810219,0.364285714 55.9642336,0.364285714Z" }), /* @__PURE__ */ w("path", { fill: "#09C269", d: "M46.9510949,16.2107143C52.1934307,16.2107143 54.5846715,20.3544643 54.5846715,24.1794643C54.5846715,25.2267857 53.8029197,25.9553571 52.7452555,25.9553571L43.0883212,25.9553571C43.5481752,28.2776786 45.2036496,29.5071429 47.8248175,29.5071429C49.710219,29.5071429 50.7678832,29.0973214 51.6875912,28.6419643C51.9175182,28.5053571 52.1474453,28.4598214 52.4233577,28.4598214C53.3430657,28.4598214 54.0788321,29.1883929 54.0788321,30.0991071C54.0788321,30.6910714 53.7109489,31.2375 53.0671533,31.6017857C51.779562,32.3303571 50.4,32.9678571 47.5489051,32.9678571C42.3985401,32.9678571 39.2715328,29.8258929 39.2715328,24.5892857C39.2715328,18.4419643 43.410219,16.2107143 46.9510949,16.2107143Z M31.5919708,13.5241071C32.189781,13.5241071 32.6036496,13.9794643 32.6036496,14.5714286L32.6036496,16.4839286L35.5467153,16.4839286C36.4664234,16.4839286 37.2021898,17.2125 37.2021898,18.1232143C37.2021898,19.0339286 36.4664234,19.7625 35.5467153,19.7625L32.649635,19.7625L32.649635,28.3232143C32.649635,29.5526786 33.2934307,29.64375 34.1671533,29.64375C34.6729927,29.64375 34.9489051,29.5526786 35.2248175,29.5071429C35.4547445,29.4616071 35.6846715,29.3705357 35.9605839,29.3705357C36.6963504,29.3705357 37.5240876,29.9625 37.5240876,30.91875C37.4781022,31.5107143 37.1562044,32.0571429 36.5583942,32.3303571C35.6846715,32.7401786 34.8109489,32.9223214 33.8452555,32.9223214C30.6722628,32.9223214 28.9708029,31.4196429 28.9708029,28.5508929L28.9708029,19.7625L27.3153285,19.7625C26.7175182,19.7625 26.3036496,19.3071429 26.3036496,18.7607143C26.3036496,18.4419643 26.4416058,18.1232143 26.7175182,17.8955357L30.7642336,13.9339286C30.8562044,13.8428571 31.1781022,13.5241071 31.5919708,13.5241071Z M12.9678832,9.79017857C13.979562,9.79017857 14.8072993,10.6098214 14.8072993,11.6116071L14.8072993,30.9642857C14.8072993,31.9660714 13.979562,32.7401786 12.9678832,32.7401786C11.9562044,32.7401786 11.1744526,31.9205357 11.1744526,30.9642857L11.1744526,11.6116071C11.1744526,10.6098214 11.9562044,9.79017857 12.9678832,9.79017857Z M21.5211679,16.3473214C22.5328467,16.3473214 23.3605839,17.1669643 23.3605839,18.16875L23.3605839,30.9642857C23.3605839,31.9660714 22.5328467,32.7401786 21.5211679,32.7401786C20.5094891,32.7401786 19.7277372,31.9205357 19.7277372,30.9642857L19.7277372,18.16875C19.7277372,17.1669643 20.5094891,16.3473214 21.5211679,16.3473214Z M46.9970803,19.44375C45.249635,19.44375 43.410219,20.4910714 43.0883212,22.9044643L50.9518248,22.9044643C50.5839416,20.4910714 48.7445255,19.44375 46.9970803,19.44375Z M21.6131387,10.2455357C22.7167883,10.2455357 23.5905109,11.1107143 23.5905109,12.2035714L23.5905109,12.3401786C23.5905109,13.4330357 22.7167883,14.2982143 21.6131387,14.2982143L21.4291971,14.2982143C20.3255474,14.2982143 19.4518248,13.4330357 19.4518248,12.3401786L19.4518248,12.2035714C19.4518248,11.1107143 20.3255474,10.2455357 21.4291971,10.2455357L21.6131387,10.2455357Z" }))), dV = (e) => /* @__PURE__ */ w("svg", { width: 38, height: 40, viewBox: "0 0 38 40", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true", ...e }, /* @__PURE__ */ w("circle", { cx: 19, cy: 20, r: 16, fill: "#356AE6" }), /* @__PURE__ */ w("g", { transform: "translate(20.2 20) scale(0.36) translate(-499.55 -26.85)", fill: "#FFFFFF" }, /* @__PURE__ */ w("path", { d: "M514.2 23.6c-0.7 -0.6 -29.2 -20.5 -30.5 -21.3l-0.4 -0.3v4.9c0 1.6 0.8 2.1 1.8 2.9l0.2 0.1c1.4 1 21.7 15.1 24.4 17c-2.7 1.9 -23.3 16.2 -24.6 17c-1.6 1 -1.7 1.7 -1.7 3.1v4.7s30.3 -21.1 30.9 -21.6c1.4 -1 1.7 -2.3 1.7 -3.1v-0.6c0 -1 -0.6 -2 -1.8 -2.8Z" }), /* @__PURE__ */ w("path", { d: "M496.4 29.1c0.8 0 1.6 -0.3 2.4 -0.9c1 -0.7 1.9 -1.3 1.9 -1.3l0.3 -0.2l-0.3 -0.2c-0.1 -0.1 -13.4 -9.3 -14.8 -10.2c-0.6 -0.5 -1.4 -0.6 -1.9 -0.3s-0.9 0.8 -0.9 1.6v3.1l0.1 0.1c0.1 0.1 9.2 6.4 11 7.6c0.8 0.5 1.5 0.7 2.2 0.7Z" }))), mV = {
     // Fields
     title: w$,
     subtitle: E$,
@@ -15768,7 +15768,7 @@ ${se.current.stack}
     const n = (t = St.getEditorPart(e)) == null ? void 0 : t.maxPerForm;
     return typeof n == "number" && n > 0 ? n : hV.has(e) ? 1 : 1 / 0;
   }
-  function hC(e) {
+  function h2(e) {
     var n;
     return pV[e] ?? ((n = St.getEditorPart(e)) == null ? void 0 : n.exclusiveGroup);
   }
@@ -16006,19 +16006,19 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
   }
   const h_ = Object.entries, Q5 = Object.setPrototypeOf, FV = Object.isFrozen, zV = Object.getPrototypeOf, UV = Object.getOwnPropertyDescriptor;
-  let So = Object.freeze, To = Object.seal, zl = Object.create, p_ = typeof Reflect < "u" && Reflect, pC = p_.apply, CC = p_.construct;
+  let So = Object.freeze, To = Object.seal, zl = Object.create, p_ = typeof Reflect < "u" && Reflect, p2 = p_.apply, C2 = p_.construct;
   So || (So = function(n) {
     return n;
   });
   To || (To = function(n) {
     return n;
   });
-  pC || (pC = function(n, t) {
+  p2 || (p2 = function(n, t) {
     for (var o = arguments.length, i = new Array(o > 2 ? o - 2 : 0), r = 2; r < o; r++)
       i[r - 2] = arguments[r];
     return n.apply(t, i);
   });
-  CC || (CC = function(n) {
+  C2 || (C2 = function(n) {
     for (var t = arguments.length, o = new Array(t > 1 ? t - 1 : 0), i = 1; i < t; i++)
       o[i - 1] = arguments[i];
     return new n(...o);
@@ -16029,14 +16029,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       n instanceof RegExp && (n.lastIndex = 0);
       for (var t = arguments.length, o = new Array(t > 1 ? t - 1 : 0), i = 1; i < t; i++)
         o[i - 1] = arguments[i];
-      return pC(e, n, o);
+      return p2(e, n, o);
     };
   }
   function WV(e) {
     return function() {
       for (var n = arguments.length, t = new Array(n), o = 0; o < n; o++)
         t[o] = arguments[o];
-      return CC(e, t);
+      return C2(e, t);
     };
   }
   function Ut(e, n) {
@@ -16973,16 +16973,16 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       return s;
     }
   }
-  function yC(e, n) {
+  function y2(e, n) {
     (n == null || n > e.length) && (n = e.length);
     for (var t = 0, o = Array(n); t < n; t++) o[t] = e[t];
     return o;
   }
   function y_(e, n) {
     if (e) {
-      if (typeof e == "string") return yC(e, n);
+      if (typeof e == "string") return y2(e, n);
       var t = {}.toString.call(e).slice(8, -1);
-      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? yC(e, n) : void 0;
+      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? y2(e, n) : void 0;
     }
   }
   function NK() {
@@ -17025,7 +17025,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
   }
   function TK(e) {
-    if (Array.isArray(e)) return yC(e);
+    if (Array.isArray(e)) return y2(e);
   }
   function AK(e) {
     if (typeof Symbol < "u" && e[Symbol.iterator] != null || e["@@iterator"] != null) return Array.from(e);
@@ -18618,16 +18618,16 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       return s;
     }
   }
-  function vC(e, n) {
+  function v2(e, n) {
     (n == null || n > e.length) && (n = e.length);
     for (var t = 0, o = Array(n); t < n; t++) o[t] = e[t];
     return o;
   }
   function E_(e, n) {
     if (e) {
-      if (typeof e == "string") return vC(e, n);
+      if (typeof e == "string") return v2(e, n);
       var t = {}.toString.call(e).slice(8, -1);
-      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? vC(e, n) : void 0;
+      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? v2(e, n) : void 0;
     }
   }
   function GK() {
@@ -18688,7 +18688,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }, [n, r, t]), l;
   };
   function KK(e) {
-    if (Array.isArray(e)) return vC(e);
+    if (Array.isArray(e)) return v2(e);
   }
   function WK(e) {
     if (typeof Symbol < "u" && e[Symbol.iterator] != null || e["@@iterator"] != null) return Array.from(e);
@@ -18847,22 +18847,22 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       return n && n();
     }, t);
   };
-  function bC(e, n) {
+  function b2(e, n) {
     (n == null || n > e.length) && (n = e.length);
     for (var t = 0, o = Array(n); t < n; t++) o[t] = e[t];
     return o;
   }
   function QK(e) {
-    if (Array.isArray(e)) return bC(e);
+    if (Array.isArray(e)) return b2(e);
   }
   function eW(e) {
     if (typeof Symbol < "u" && e[Symbol.iterator] != null || e["@@iterator"] != null) return Array.from(e);
   }
   function tW(e, n) {
     if (e) {
-      if (typeof e == "string") return bC(e, n);
+      if (typeof e == "string") return b2(e, n);
       var t = {}.toString.call(e).slice(8, -1);
-      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? bC(e, n) : void 0;
+      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? b2(e, n) : void 0;
     }
   }
   function nW() {
@@ -18894,7 +18894,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     var n = oW(e, "string");
     return cd(n) == "symbol" ? n : n + "";
   }
-  function wC(e, n, t) {
+  function w2(e, n, t) {
     return (n = iW(n)) in e ? Object.defineProperty(e, n, {
       value: t,
       enumerable: !0,
@@ -18916,7 +18916,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     for (var n = 1; n < arguments.length; n++) {
       var t = arguments[n] != null ? arguments[n] : {};
       n % 2 ? b6(Object(t), !0).forEach(function(o) {
-        wC(e, o, t[o]);
+        w2(e, o, t[o]);
       }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : b6(Object(t)).forEach(function(o) {
         Object.defineProperty(e, o, Object.getOwnPropertyDescriptor(t, o));
       });
@@ -19361,7 +19361,7 @@ svg.p-icon g,
           } : j != null && j.hasOwnProperty("className") && Array.isArray(j.className) ? {
             className: hs.apply(void 0, v6(j.className))
           } : j;
-        }, I = h ? y ? N_(x, p, g) : T_(x, p, g) : void 0, z = y ? void 0 : w1(b1(m, b), x, p, g), H = !S && mo(mo({}, C === "root" && wC({}, "".concat(E, "name"), g.props && g.props.__parentMetadata ? Gt.toFlatCase(g.props.__TYPE) : b)), {}, wC({}, "".concat(E, "section"), C));
+        }, I = h ? y ? N_(x, p, g) : T_(x, p, g) : void 0, z = y ? void 0 : w1(b1(m, b), x, p, g), H = !S && mo(mo({}, C === "root" && w2({}, "".concat(E, "name"), g.props && g.props.__parentMetadata ? Gt.toFlatCase(g.props.__TYPE) : b)), {}, w2({}, "".concat(E, "section"), C));
         return M || !M && z ? R ? of([I, z, Object.keys(H).length ? H : {}], {
           classNameMergeFunction: (d = Rn.context.ptOptions) === null || d === void 0 ? void 0 : d.classNameMergeFunction
         }) : mo(mo(mo({}, I), z), Object.keys(H).length ? H : {}) : mo(mo({}, z), Object.keys(H).length ? H : {});
@@ -19477,22 +19477,22 @@ svg.p-icon g,
       b("useUnmountEffect");
     });
   };
-  function EC(e, n) {
+  function E2(e, n) {
     (n == null || n > e.length) && (n = e.length);
     for (var t = 0, o = Array(n); t < n; t++) o[t] = e[t];
     return o;
   }
   function mW(e) {
-    if (Array.isArray(e)) return EC(e);
+    if (Array.isArray(e)) return E2(e);
   }
   function fW(e) {
     if (typeof Symbol < "u" && e[Symbol.iterator] != null || e["@@iterator"] != null) return Array.from(e);
   }
   function gW(e, n) {
     if (e) {
-      if (typeof e == "string") return EC(e, n);
+      if (typeof e == "string") return E2(e, n);
       var t = {}.toString.call(e).slice(8, -1);
-      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? EC(e, n) : void 0;
+      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? E2(e, n) : void 0;
     }
   }
   function hW() {
@@ -19588,7 +19588,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function wW(e, n) {
     return CW(e) || yW(e, n) || vW(e, n) || bW();
   }
-  var SC = {
+  var S2 = {
     defaultProps: {
       __TYPE: "Portal",
       element: null,
@@ -19599,13 +19599,13 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       children: void 0
     },
     getProps: function(n) {
-      return Gt.getMergedProps(n, SC.defaultProps);
+      return Gt.getMergedProps(n, S2.defaultProps);
     },
     getOtherProps: function(n) {
-      return Gt.getDiffProps(n, SC.defaultProps);
+      return Gt.getDiffProps(n, S2.defaultProps);
     }
   }, D_ = /* @__PURE__ */ il(function(e) {
-    var n = SC.getProps(e), t = ot(cl), o = ue(n.visible && Pt.isClient()), i = wW(o, 2), r = i[0], a = i[1];
+    var n = S2.getProps(e), t = ot(cl), o = ue(n.visible && Pt.isClient()), i = wW(o, 2), r = i[0], a = i[1];
     v1(function() {
       Pt.isClient() && !r && (a(!0), n.onMounted && n.onMounted());
     }), cs(function() {
@@ -19660,22 +19660,22 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       writable: !0
     }) : e[n] = t, e;
   }
-  function _C(e, n) {
+  function _2(e, n) {
     (n == null || n > e.length) && (n = e.length);
     for (var t = 0, o = Array(n); t < n; t++) o[t] = e[t];
     return o;
   }
   function _W(e) {
-    if (Array.isArray(e)) return _C(e);
+    if (Array.isArray(e)) return _2(e);
   }
   function NW(e) {
     if (typeof Symbol < "u" && e[Symbol.iterator] != null || e["@@iterator"] != null) return Array.from(e);
   }
   function M_(e, n) {
     if (e) {
-      if (typeof e == "string") return _C(e, n);
+      if (typeof e == "string") return _2(e, n);
       var t = {}.toString.call(e).slice(8, -1);
-      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _C(e, n) : void 0;
+      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _2(e, n) : void 0;
     }
   }
   function TW() {
@@ -20317,14 +20317,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }, i.tooltipOptions)));
   }));
   P_.displayName = "InputText";
-  function NC() {
-    return NC = Object.assign ? Object.assign.bind() : function(e) {
+  function N2() {
+    return N2 = Object.assign ? Object.assign.bind() : function(e) {
       for (var n = 1; n < arguments.length; n++) {
         var t = arguments[n];
         for (var o in t) ({}).hasOwnProperty.call(t, o) && (e[o] = t[o]);
       }
       return e;
-    }, NC.apply(null, arguments);
+    }, N2.apply(null, arguments);
   }
   var zW = {
     root: function(n) {
@@ -20601,7 +20601,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     var W = eh.getOtherProps(o), J = hs(o.className, S("root", {
       context: t
     }));
-    return /* @__PURE__ */ w(P_, NC({
+    return /* @__PURE__ */ w(P_, N2({
       ref: i,
       autoFocus: o.autoFocus,
       id: o.id,
@@ -20733,7 +20733,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     var t = dj(e, n);
     return cj(t) ? t : void 0;
   }
-  var TC = ml(ia, "WeakMap"), A6 = Object.create, mj = /* @__PURE__ */ (function() {
+  var T2 = ml(ia, "WeakMap"), A6 = Object.create, mj = /* @__PURE__ */ (function() {
     function e() {
     }
     return function(n) {
@@ -20883,7 +20883,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function x6(e) {
     return Pa(e) && Vu(e) == Lj;
   }
-  var z_ = Object.prototype, Ij = z_.hasOwnProperty, Bj = z_.propertyIsEnumerable, AC = x6(/* @__PURE__ */ (function() {
+  var z_ = Object.prototype, Ij = z_.hasOwnProperty, Bj = z_.propertyIsEnumerable, A2 = x6(/* @__PURE__ */ (function() {
     return arguments;
   })()) ? x6 : function(e) {
     return Pa(e) && Ij.call(e, "callee") && !Bj.call(e, "callee");
@@ -20910,7 +20910,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
   })(), P6 = hu && hu.isTypedArray, My = P6 ? xy(P6) : dY, fY = Object.prototype, gY = fY.hasOwnProperty;
   function G_(e, n) {
-    var t = qs(e), o = !t && AC(e), i = !t && !o && fd(e), r = !t && !o && !i && My(e), a = t || o || i || r, s = a ? Rj(e.length, String) : [], l = s.length;
+    var t = qs(e), o = !t && A2(e), i = !t && !o && fd(e), r = !t && !o && !i && My(e), a = t || o || i || r, s = a ? Rj(e.length, String) : [], l = s.length;
     for (var u in e)
       (n || gY.call(e, u)) && !(a && // Safari 9 has enumerable `arguments.length` in strict mode.
       (u == "length" || // Node.js 0.10 has enumerable non-index properties on buffers.
@@ -21150,11 +21150,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     var o = n(e);
     return qs(e) ? o : YY(o, t(e));
   }
-  function DC(e) {
+  function D2(e) {
     return fq(e, vY, mq);
   }
-  var xC = ml(ia, "DataView"), MC = ml(ia, "Promise"), kC = ml(ia, "Set"), B6 = "[object Map]", gq = "[object Object]", F6 = "[object Promise]", z6 = "[object Set]", U6 = "[object WeakMap]", H6 = "[object DataView]", hq = dl(xC), pq = dl(hd), Cq = dl(MC), yq = dl(kC), vq = dl(TC), ar = Vu;
-  (xC && ar(new xC(new ArrayBuffer(1))) != H6 || hd && ar(new hd()) != B6 || MC && ar(MC.resolve()) != F6 || kC && ar(new kC()) != z6 || TC && ar(new TC()) != U6) && (ar = function(e) {
+  var x2 = ml(ia, "DataView"), M2 = ml(ia, "Promise"), k2 = ml(ia, "Set"), B6 = "[object Map]", gq = "[object Object]", F6 = "[object Promise]", z6 = "[object Set]", U6 = "[object WeakMap]", H6 = "[object DataView]", hq = dl(x2), pq = dl(hd), Cq = dl(M2), yq = dl(k2), vq = dl(T2), ar = Vu;
+  (x2 && ar(new x2(new ArrayBuffer(1))) != H6 || hd && ar(new hd()) != B6 || M2 && ar(M2.resolve()) != F6 || k2 && ar(new k2()) != z6 || T2 && ar(new T2()) != U6) && (ar = function(e) {
     var n = Vu(e), t = n == gq ? e.constructor : void 0, o = t ? dl(t) : "";
     if (o)
       switch (o) {
@@ -21276,7 +21276,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }) : qq(e) && e.forEach(function(h, p) {
       a.set(p, pm(h, n, t, p, e, r));
     });
-    var f = DC, g = l ? void 0 : f(e);
+    var f = D2, g = l ? void 0 : f(e);
     return Ej(g || e, function(h, p) {
       g && (p = h, h = e[p]), B_(a, p, pm(h, n, t, p, e, r));
     }), a;
@@ -21392,7 +21392,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   }
   var YZ = 1, qZ = Object.prototype, ZZ = qZ.hasOwnProperty;
   function XZ(e, n, t, o, i, r) {
-    var a = t & YZ, s = DC(e), l = s.length, u = DC(n), d = u.length;
+    var a = t & YZ, s = D2(e), l = s.length, u = D2(n), d = u.length;
     if (l != d && !a)
       return !1;
     for (var m = l; m--; ) {
@@ -21457,13 +21457,13 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     };
   }
   var nX = tX();
-  function PC(e, n, t) {
+  function P2(e, n, t) {
     (t !== void 0 && !Hd(e[n], t) || t === void 0 && !(n in e)) && Ay(e, n, t);
   }
   function oX(e) {
     return Pa(e) && E1(e);
   }
-  function OC(e, n) {
+  function O2(e, n) {
     if (!(n === "constructor" && typeof e[n] == "function") && n != "__proto__")
       return e[n];
   }
@@ -21471,25 +21471,25 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return Aj(e, V_(e));
   }
   function rX(e, n, t, o, i, r, a) {
-    var s = OC(e, t), l = OC(n, t), u = a.get(l);
+    var s = O2(e, t), l = O2(n, t), u = a.get(l);
     if (u) {
-      PC(e, t, u);
+      P2(e, t, u);
       return;
     }
     var d = r ? r(s, l, t + "", e, n, a) : void 0, m = d === void 0;
     if (m) {
       var f = qs(l), g = !f && fd(l), h = !f && !g && My(l);
-      d = l, f || g || h ? qs(s) ? d = s : oX(s) ? d = gj(s) : g ? (m = !1, d = Y_(l, !0)) : h ? (m = !1, d = q_(l, !0)) : d = [] : eq(l) || AC(l) ? (d = s, AC(s) ? d = iX(s) : (!_s(s) || Ty(s)) && (d = Z_(l))) : m = !1;
+      d = l, f || g || h ? qs(s) ? d = s : oX(s) ? d = gj(s) : g ? (m = !1, d = Y_(l, !0)) : h ? (m = !1, d = q_(l, !0)) : d = [] : eq(l) || A2(l) ? (d = s, A2(s) ? d = iX(s) : (!_s(s) || Ty(s)) && (d = Z_(l))) : m = !1;
     }
-    m && (a.set(l, d), i(d, l, o, r, a), a.delete(l)), PC(e, t, d);
+    m && (a.set(l, d), i(d, l, o, r, a), a.delete(l)), P2(e, t, d);
   }
   function nN(e, n, t, o, i) {
     e !== n && nX(n, function(r, a) {
       if (i || (i = new jr()), _s(r))
         rX(e, n, a, t, nN, o, i);
       else {
-        var s = o ? o(OC(e, a), r, a + "", e, n, i) : void 0;
-        s === void 0 && (s = r), PC(e, a, s);
+        var s = o ? o(O2(e, a), r, a + "", e, n, i) : void 0;
+        s === void 0 && (s = r), P2(e, a, s);
       }
     }, V_);
   }
@@ -21530,7 +21530,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       n = "[Parchment] " + n, super(n), this.message = n, this.name = this.constructor.name;
     }
   }
-  const oN = class RC {
+  const oN = class R2 {
     constructor() {
       this.attributes = {}, this.classes = {}, this.tags = {}, this.types = {};
     }
@@ -21558,10 +21558,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         // @ts-expect-error Fix me later
         t instanceof Node || t.nodeType === Node.TEXT_NODE ? t : r.create(o)
       ), s = new r(n, a, o);
-      return RC.blots.set(s.domNode, s), s;
+      return R2.blots.set(s.domNode, s), s;
     }
     find(n, t = !1) {
-      return RC.find(n, t);
+      return R2.find(n, t);
     }
     query(n, t = st.ANY) {
       let o;
@@ -22110,12 +22110,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   };
   Ul.allowedChildren = [Ul, zo], Ul.blotName = "inline", Ul.scope = st.INLINE_BLOT, Ul.tagName = "SPAN";
   let fX = Ul;
-  const Oy = fX, Gl = class LC extends mr {
+  const Oy = fX, Gl = class L2 extends mr {
     static create(n) {
       return super.create(n);
     }
     static formats(n, t) {
-      const o = t.query(LC.blotName);
+      const o = t.query(L2.blotName);
       if (!(o != null && n.tagName === o.tagName)) {
         if (typeof this.tagName == "string")
           return !0;
@@ -22128,7 +22128,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
     format(n, t) {
       const o = this.scroll.query(n, st.BLOCK);
-      o != null && (o instanceof Qr ? this.attributes.attribute(o, t) : n === this.statics.blotName && !t ? this.replaceWith(LC.blotName) : t && (n !== this.statics.blotName || this.formats()[n] !== t) && this.replaceWith(n, t));
+      o != null && (o instanceof Qr ? this.attributes.attribute(o, t) : n === this.statics.blotName && !t ? this.replaceWith(L2.blotName) : t && (n !== this.statics.blotName || this.formats()[n] !== t) && this.replaceWith(n, t));
     }
     formats() {
       const n = this.attributes.values(), t = this.statics.formats(this.domNode, this.scroll);
@@ -22165,7 +22165,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     zo
   ];
   let gX = Gl;
-  const pd = gX, IC = class extends mr {
+  const pd = gX, I2 = class extends mr {
     checkMerge() {
       return this.next !== null && this.next.statics.blotName === this.statics.blotName;
     }
@@ -22182,8 +22182,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       super.optimize(n), this.children.length > 0 && this.next != null && this.checkMerge() && (this.next.moveChildren(this), this.next.remove());
     }
   };
-  IC.blotName = "container", IC.scope = st.BLOCK_BLOT;
-  let hX = IC;
+  I2.blotName = "container", I2.scope = st.BLOCK_BLOT;
+  let hX = I2;
   const T1 = hX;
   class pX extends zo {
     static formats(n, t) {
@@ -22280,7 +22280,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   };
   $l.blotName = "scroll", $l.defaultChild = pd, $l.allowedChildren = [pd, T1], $l.scope = st.BLOCK_BLOT, $l.tagName = "DIV";
   let vX = $l;
-  const Ry = vX, BC = class lN extends zo {
+  const Ry = vX, B2 = class lN extends zo {
     static create(n) {
       return document.createTextNode(n);
     }
@@ -22325,8 +22325,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       return this.text;
     }
   };
-  BC.blotName = "text", BC.scope = st.INLINE_BLOT;
-  let bX = BC;
+  B2.blotName = "text", B2.scope = st.INLINE_BLOT;
+  let bX = B2;
   const mf = bX, wX = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
     __proto__: null,
     Attributor: Qr,
@@ -24378,20 +24378,20 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     })(ah)), ah.exports;
   }
   var DX = AX();
-  const xX = /* @__PURE__ */ za(DX), FC = /* @__PURE__ */ new WeakMap(), zC = ["error", "warn", "log", "info"];
-  let UC = "warn";
+  const xX = /* @__PURE__ */ za(DX), F2 = /* @__PURE__ */ new WeakMap(), z2 = ["error", "warn", "log", "info"];
+  let U2 = "warn";
   function fN(e) {
-    if (UC && zC.indexOf(e) <= zC.indexOf(UC)) {
+    if (U2 && z2.indexOf(e) <= z2.indexOf(U2)) {
       for (var n = arguments.length, t = new Array(n > 1 ? n - 1 : 0), o = 1; o < n; o++)
         t[o - 1] = arguments[o];
       console[e](...t);
     }
   }
   function $a(e) {
-    return zC.reduce((n, t) => (n[t] = fN.bind(console, t, e), n), {});
+    return z2.reduce((n, t) => (n[t] = fN.bind(console, t, e), n), {});
   }
   $a.level = (e) => {
-    UC = e;
+    U2 = e;
   };
   fN.level = $a.level;
   const sh = $a("quill:events"), MX = ["selectionchange", "mousedown", "mouseup", "click"];
@@ -24400,7 +24400,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       for (var n = arguments.length, t = new Array(n), o = 0; o < n; o++)
         t[o] = arguments[o];
       Array.from(document.querySelectorAll(".ql-container")).forEach((i) => {
-        const r = FC.get(i);
+        const r = F2.get(i);
         r && r.emitter && r.emitter.handleDOM(...t);
       });
     });
@@ -25105,7 +25105,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
     static find(n) {
       let t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1;
-      return FC.get(n) || A0.find(n, t);
+      return F2.get(n) || A0.find(n, t);
     }
     static import(n) {
       return this.imports[n] == null && ru.error(`Cannot import ${n}. Are you sure it was registered?`), this.imports[n];
@@ -25129,7 +25129,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
       this.options.debug && rr.debug(this.options.debug);
       const o = this.container.innerHTML.trim();
-      this.container.classList.add("ql-container"), this.container.innerHTML = "", FC.set(this.container, this), this.root = this.addContainer("ql-editor"), this.root.classList.add("ql-blank"), this.emitter = new Qe();
+      this.container.classList.add("ql-container"), this.container.innerHTML = "", F2.set(this.container, this), this.root = this.addContainer("ql-editor"), this.root.classList.add("ql-blank"), this.emitter = new Qe();
       const i = Ry.blotName, r = this.options.registry.query(i);
       if (!r || !("blotName" in r))
         throw new Error(`Cannot initialize Quill without "${i}" blot`);
@@ -26635,7 +26635,7 @@ ${A1(this.code(n, t))}
       });
       Z(this, "currentRange", null);
       this.quill.on(Ee.events.EDITOR_CHANGE, (i, r, a, s) => {
-        i === Ee.events.SELECTION_CHANGE ? r && s !== Ee.sources.SILENT && (this.currentRange = r) : i === Ee.events.TEXT_CHANGE && (this.ignoreChange || (!this.options.userOnly || s === Ee.sources.USER ? this.record(r, a) : this.transform(r)), this.currentRange = HC(this.currentRange, r));
+        i === Ee.events.SELECTION_CHANGE ? r && s !== Ee.sources.SILENT && (this.currentRange = r) : i === Ee.events.TEXT_CHANGE && (this.ignoreChange || (!this.options.userOnly || s === Ee.sources.USER ? this.record(r, a) : this.transform(r)), this.currentRange = H2(this.currentRange, r));
       }), this.quill.keyboard.addBinding({
         key: "z",
         shortKey: !0
@@ -26657,7 +26657,7 @@ ${A1(this.code(n, t))}
       const r = this.quill.getContents(), a = i.delta.invert(r);
       this.stack[o].push({
         delta: a,
-        range: HC(i.range, a)
+        range: H2(i.range, a)
       }), this.lastRecorded = 0, this.ignoreChange = !0, this.quill.updateContents(i.delta, Ee.sources.USER), this.ignoreChange = !1, this.restoreSelection(i);
     }
     clear() {
@@ -26716,7 +26716,7 @@ ${A1(this.code(n, t))}
       const i = e[o];
       e[o] = {
         delta: t.transform(i.delta, !0),
-        range: i.range && HC(i.range, t)
+        range: i.range && H2(i.range, t)
       }, t = i.delta.transform(t), e[o].delta.length() === 0 && e.splice(o, 1);
     }
   }
@@ -26730,7 +26730,7 @@ ${A1(this.code(n, t))}
     let o = n.length() - t;
     return TJ(e, n) && (o -= 1), o;
   }
-  function HC(e, n) {
+  function H2(e, n) {
     if (!e) return e;
     const t = n.transformPosition(e.index), o = n.transformPosition(e.index + e.length);
     return {
@@ -26926,9 +26926,9 @@ ${A1(this.code(n, t))}
     // @ts-expect-error
     whitelist: [1, 2, 3, 4, 5, 6, 7, 8]
   });
-  class GC extends No {
+  class G2 extends No {
   }
-  Z(GC, "blotName", "blockquote"), Z(GC, "tagName", "blockquote");
+  Z(G2, "blotName", "blockquote"), Z(G2, "tagName", "blockquote");
   var im;
   let BJ = (im = class extends No {
     static formats(n) {
@@ -26979,9 +26979,9 @@ ${A1(this.code(n, t))}
     }
   }
   Z(yd, "blotName", "bold"), Z(yd, "tagName", ["STRONG", "B"]);
-  class $C extends yd {
+  class $2 extends yd {
   }
-  Z($C, "blotName", "italic"), Z($C, "tagName", ["EM", "I"]);
+  Z($2, "blotName", "italic"), Z($2, "tagName", ["EM", "I"]);
   class us extends ea {
     static create(n) {
       const t = super.create(n);
@@ -27004,7 +27004,7 @@ ${A1(this.code(n, t))}
     const o = t.href.slice(0, t.href.indexOf(":"));
     return n.indexOf(o) > -1;
   }
-  class VC extends ea {
+  class V2 extends ea {
     static create(n) {
       return n === "super" ? document.createElement("sup") : n === "sub" ? document.createElement("sub") : super.create(n);
     }
@@ -27013,13 +27013,13 @@ ${A1(this.code(n, t))}
       if (n.tagName === "SUP") return "super";
     }
   }
-  Z(VC, "blotName", "script"), Z(VC, "tagName", ["SUB", "SUP"]);
-  class KC extends yd {
+  Z(V2, "blotName", "script"), Z(V2, "tagName", ["SUB", "SUP"]);
+  class K2 extends yd {
   }
-  Z(KC, "blotName", "strike"), Z(KC, "tagName", ["S", "STRIKE"]);
-  class WC extends ea {
+  Z(K2, "blotName", "strike"), Z(K2, "tagName", ["S", "STRIKE"]);
+  class W2 extends ea {
   }
-  Z(WC, "blotName", "underline"), Z(WC, "tagName", "U");
+  Z(W2, "blotName", "underline"), Z(W2, "tagName", "U");
   class Cm extends Ly {
     static create(n) {
       if (window.katex == null)
@@ -27042,7 +27042,7 @@ ${A1(this.code(n, t))}
   }
   Z(Cm, "blotName", "formula"), Z(Cm, "className", "ql-formula"), Z(Cm, "tagName", "SPAN");
   const w7 = ["alt", "height", "width"];
-  class jC extends Pi {
+  class j2 extends Pi {
     static create(n) {
       const t = super.create(n);
       return typeof n == "string" && t.setAttribute("src", this.sanitize(n)), t;
@@ -27063,7 +27063,7 @@ ${A1(this.code(n, t))}
       w7.indexOf(n) > -1 ? t ? this.domNode.setAttribute(n, t) : this.domNode.removeAttribute(n) : super.format(n, t);
     }
   }
-  Z(jC, "blotName", "image"), Z(jC, "tagName", "IMG");
+  Z(j2, "blotName", "image"), Z(j2, "tagName", "IMG");
   const E7 = ["height", "width"];
   class ym extends $i {
     static create(n) {
@@ -28147,19 +28147,19 @@ ${A1(this.code(n, t))}
     "formats/color": By,
     "formats/font": wN,
     "formats/size": SN,
-    "formats/blockquote": GC,
+    "formats/blockquote": G2,
     "formats/code-block": Go,
     "formats/header": BJ,
     "formats/list": Vd,
     "formats/bold": yd,
     "formats/code": zy,
-    "formats/italic": $C,
+    "formats/italic": $2,
     "formats/link": us,
-    "formats/script": VC,
-    "formats/strike": KC,
-    "formats/underline": WC,
+    "formats/script": V2,
+    "formats/strike": K2,
+    "formats/underline": W2,
     "formats/formula": Cm,
-    "formats/image": jC,
+    "formats/image": j2,
     "formats/video": ym,
     "modules/syntax": MN,
     "modules/table": zJ,
@@ -28720,16 +28720,16 @@ ${A1(this.code(n, t))}
       return s;
     }
   }
-  function YC(e, n) {
+  function Y2(e, n) {
     (n == null || n > e.length) && (n = e.length);
     for (var t = 0, o = Array(n); t < n; t++) o[t] = e[t];
     return o;
   }
   function HN(e, n) {
     if (e) {
-      if (typeof e == "string") return YC(e, n);
+      if (typeof e == "string") return Y2(e, n);
       var t = {}.toString.call(e).slice(8, -1);
-      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? YC(e, n) : void 0;
+      return t === "Object" && e.constructor && (t = e.constructor.name), t === "Map" || t === "Set" ? Array.from(e) : t === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? Y2(e, n) : void 0;
     }
   }
   function GQ() {
@@ -28802,10 +28802,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       writable: !1
     }), e;
   }
-  function qC(e, n) {
-    return qC = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function(t, o) {
+  function q2(e, n) {
+    return q2 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function(t, o) {
       return t.__proto__ = o, t;
-    }, qC(e, n);
+    }, q2(e, n);
   }
   function YQ(e, n) {
     if (typeof n != "function" && n !== null) throw new TypeError("Super expression must either be null or a function");
@@ -28817,7 +28817,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
     }), Object.defineProperty(e, "prototype", {
       writable: !1
-    }), n && qC(e, n);
+    }), n && q2(e, n);
   }
   function ff(e) {
     return ff = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function(n) {
@@ -28855,7 +28855,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     };
   }
   function JQ(e) {
-    if (Array.isArray(e)) return YC(e);
+    if (Array.isArray(e)) return Y2(e);
   }
   function QQ(e) {
     if (typeof Symbol < "u" && e[Symbol.iterator] != null || e["@@iterator"] != null) return Array.from(e);
@@ -28920,7 +28920,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function Jt(e, n, t) {
     return e.replace(n, t);
   }
-  function ZC(e, n) {
+  function Z2(e, n) {
     return e.indexOf(n);
   }
   function Eo(e, n) {
@@ -29011,7 +29011,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return Ku = "", e;
   }
   function bm(e) {
-    return KN(jd(mi - 1, XC(e === 91 ? e + 2 : e === 40 ? e + 1 : e)));
+    return KN(jd(mi - 1, X2(e === 91 ? e + 2 : e === 40 ? e + 1 : e)));
   }
   function fee(e) {
     for (; (Xn = qr()) && Xn < 33; )
@@ -29023,7 +29023,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       ;
     return jd(e, vm() + (n < 6 && qr() == 32 && Ai() == 32));
   }
-  function XC(e) {
+  function X2(e) {
     for (; Ai(); )
       switch (Xn) {
         // ] ) " '
@@ -29032,11 +29032,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         // " '
         case 34:
         case 39:
-          e !== 34 && e !== 39 && XC(Xn);
+          e !== 34 && e !== 39 && X2(Xn);
           break;
         // (
         case 40:
-          e === 41 && XC(e);
+          e === 41 && X2(e);
           break;
         // \
         case 92:
@@ -29065,7 +29065,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         // (
         case 40:
           if (h != 108 && Eo(D, m - 1) == 58) {
-            ZC(D += Jt(bm(v), "&", "&\f"), "&\f") != -1 && (C = -1);
+            Z2(D += Jt(bm(v), "&", "&\f"), "&\f") != -1 && (C = -1);
             break;
           }
         // " ' [
@@ -29373,7 +29373,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             return Jt(e, /(.+:)(.+)-([^]+)/, "$1" + Xt + "$2-$3$1" + gf + (Eo(e, n + 3) == 108 ? "$3" : "$2-$3")) + e;
           // (s)tretch
           case 115:
-            return ~ZC(e, "stretch") ? qN(Jt(e, "stretch", "fill-available"), n) + e : e;
+            return ~Z2(e, "stretch") ? qN(Jt(e, "stretch", "fill-available"), n) + e : e;
         }
         break;
       // position: sticky
@@ -29381,7 +29381,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         if (Eo(e, n + 1) !== 115) break;
       // display: (flex|inline-flex)
       case 6444:
-        switch (Eo(e, Lr(e) - 3 - (~ZC(e, "!important") && 10))) {
+        switch (Eo(e, Lr(e) - 3 - (~Z2(e, "!important") && 10))) {
           // stic(k)y
           case 107:
             return Jt(e, ":", ":" + Xt) + e;
@@ -29868,11 +29868,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       var i = ot(QN);
       return n(t, i, o);
     });
-  }, Wee = /* @__PURE__ */ qt({}), qy = {}.hasOwnProperty, JC = "__EMOTION_TYPE_PLEASE_DO_NOT_USE__", jee = function(n, t) {
+  }, Wee = /* @__PURE__ */ qt({}), qy = {}.hasOwnProperty, J2 = "__EMOTION_TYPE_PLEASE_DO_NOT_USE__", jee = function(n, t) {
     var o = {};
     for (var i in t)
       qy.call(t, i) && (o[i] = t[i]);
-    return o[JC] = n, o;
+    return o[J2] = n, o;
   }, Yee = function(n) {
     var t = n.cache, o = n.serialized, i = n.isStringTag;
     return ZN(t, o, i), Vee(function() {
@@ -29881,13 +29881,13 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   }, qee = /* @__PURE__ */ Kee(function(e, n, t) {
     var o = e.css;
     typeof o == "string" && n.registered[o] !== void 0 && (o = n.registered[o]);
-    var i = e[JC], r = [o], a = "";
+    var i = e[J2], r = [o], a = "";
     typeof e.className == "string" ? a = Lee(n.registered, r, e.className) : e.className != null && (a = e.className + " ");
     var s = JN(r, void 0, ot(Wee));
     a += n.key + "-" + s.name;
     var l = {};
     for (var u in e)
-      qy.call(e, u) && u !== "css" && u !== JC && (l[u] = e[u]);
+      qy.call(e, u) && u !== "css" && u !== J2 && (l[u] = e[u]);
     return l.className = a, t && (l.ref = t), /* @__PURE__ */ w(Jn, null, /* @__PURE__ */ w(Yee, {
       cache: n,
       serialized: s,
@@ -29975,9 +29975,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   }
   function rte(e) {
     const n = pf(e);
-    return [QC(e), n, QC(n)];
+    return [Q2(e), n, Q2(n)];
   }
-  function QC(e) {
+  function Q2(e) {
     return e.replace(/start|end/g, (n) => ete[n]);
   }
   const U7 = ["left", "right"], H7 = ["right", "left"], ate = ["top", "bottom"], ste = ["bottom", "top"];
@@ -29996,7 +29996,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function ute(e, n, t, o) {
     const i = Yd(e);
     let r = lte(Eu(e), t === "start", o);
-    return i && (r = r.map((a) => a + "-" + i), n && (r = r.concat(r.map(QC)))), r;
+    return i && (r = r.map((a) => a + "-" + i), n && (r = r.concat(r.map(Q2)))), r;
   }
   function pf(e) {
     return e.replace(/left|right|bottom|top/g, (n) => Qee[n]);
@@ -30465,12 +30465,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     n === void 0 && (n = []), t === void 0 && (t = !0);
     const i = nT(e), r = i === ((o = e.ownerDocument) == null ? void 0 : o.body), a = Di(i);
     if (r) {
-      const s = e2(a);
+      const s = eC(a);
       return n.concat(a, a.visualViewport || [], qd(i) ? i : [], s && t ? Sd(s) : []);
     }
     return n.concat(i, Sd(i, [], t));
   }
-  function e2(e) {
+  function eC(e) {
     return e.parent && Object.getPrototypeOf(e.parent) ? e.frameElement : null;
   }
   function oT(e) {
@@ -30521,10 +30521,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     let l = (i.left + s.x) / a.x, u = (i.top + s.y) / a.y, d = i.width / a.x, m = i.height / a.y;
     if (r) {
       const f = Di(r), g = o && Qo(o) ? Di(o) : o;
-      let h = f, p = e2(h);
+      let h = f, p = eC(h);
       for (; p && o && g !== h; ) {
         const y = su(p), C = p.getBoundingClientRect(), v = qi(p), b = C.left + (p.clientLeft + parseFloat(v.paddingLeft)) * y.x, S = C.top + (p.clientTop + parseFloat(v.paddingTop)) * y.y;
-        l *= y.x, u *= y.y, d *= y.x, m *= y.y, l += b, u += S, h = Di(p), p = e2(h);
+        l *= y.x, u *= y.y, d *= y.x, m *= y.y, l += b, u += S, h = Di(p), p = eC(h);
       }
     }
     return Cf({
@@ -30859,7 +30859,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       platform: r
     });
   };
-  var t2 = ei, Wte = ["className", "clearValue", "cx", "getStyles", "getClassNames", "getValue", "hasValue", "isMulti", "isRtl", "options", "selectOption", "selectProps", "setValue", "theme"], yf = function() {
+  var tC = ei, Wte = ["className", "clearValue", "cx", "getStyles", "getClassNames", "getValue", "hasValue", "isMulti", "isRtl", "options", "selectOption", "selectProps", "setValue", "theme"], yf = function() {
   };
   function jte(e, n) {
     return n ? n[0] === "-" ? e + n : e + "__" + n : e;
@@ -31073,7 +31073,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     });
   }, gT = /* @__PURE__ */ qt(null), cne = function(n) {
     var t = n.children, o = n.minMenuHeight, i = n.maxMenuHeight, r = n.menuPlacement, a = n.menuPosition, s = n.menuShouldScrollIntoView, l = n.theme, u = ot(gT) || {}, d = u.setPortalPlacement, m = ce(null), f = ue(i), g = Ea(f, 2), h = g[0], p = g[1], y = ue(null), C = Ea(y, 2), v = C[0], b = C[1], S = l.spacing.controlHeight;
-    return t2(function() {
+    return tC(function() {
       var E = m.current;
       if (E) {
         var N = a === "fixed", D = s && !N, T = sne({
@@ -31170,7 +31170,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         });
       }
     }, [i, s, f, C == null ? void 0 : C.offset, C == null ? void 0 : C.rect.left, C == null ? void 0 : C.rect.width]);
-    t2(function() {
+    tC(function() {
       b();
     }, [b]);
     var S = Ke(function() {
@@ -31178,7 +31178,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         elementResize: "ResizeObserver" in window
       }));
     }, [i, b]);
-    t2(function() {
+    tC(function() {
       S();
     }, [S]);
     var E = Ke(function(D) {
@@ -31823,7 +31823,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       "aria-relevant": "additions text",
       role: "log"
     }, a && !R && I));
-  }, Toe = Noe, n2 = [{
+  }, Toe = Noe, nC = [{
     base: "A",
     letters: "AⒶＡÀÁÂẦẤẪẨÃĀĂẰẮẴẲȦǠÄǞẢÅǺǍȀȂẠẬẶḀĄȺⱯ"
   }, {
@@ -32075,11 +32075,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   }, {
     base: "z",
     letters: "zⓩｚźẑżžẓẕƶȥɀⱬꝣ"
-  }], Aoe = new RegExp("[" + n2.map(function(e) {
+  }], Aoe = new RegExp("[" + nC.map(function(e) {
     return e.letters;
   }).join("") + "]", "g"), wT = {};
-  for (var bh = 0; bh < n2.length; bh++)
-    for (var wh = n2[bh], Eh = 0; Eh < wh.letters.length; Eh++)
+  for (var bh = 0; bh < nC.length; bh++)
+    for (var wh = nC[bh], Eh = 0; Eh < wh.letters.length; Eh++)
       wT[wh.letters[Eh]] = wh.base;
   var ET = function(n) {
     return n.replace(Aoe, function(t) {
@@ -33569,7 +33569,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     const t = LT(e, n), o = fn(e, 0);
     return o.setFullYear(t, 0, 4), o.setHours(0, 0, 0, 0), _u(o);
   }
-  function o2(e, n, t) {
+  function oC(e, n, t) {
     const o = lt(e, t == null ? void 0 : t.in);
     return o.setTime(o.getTime() + n * z1), o;
   }
@@ -33667,7 +33667,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     const t = lt(e, n == null ? void 0 : n.in), o = t.getMonth();
     return t.setFullYear(t.getFullYear(), o + 1, 0), t.setHours(23, 59, 59, 999), t;
   }
-  function i2(e, n) {
+  function iC(e, n) {
     const t = lt(e, n == null ? void 0 : n.in), o = t.getMonth(), i = o - o % 3;
     return t.setMonth(i, 1), t.setHours(0, 0, 0, 0), t;
   }
@@ -34821,7 +34821,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         break;
     }
     return r.replace("{{date}}", y9(o, n)).replace("{{time}}", GT(i, n));
-  }, r2 = {
+  }, rC = {
     p: GT,
     P: ere
   }, tre = /^D+$/, nre = /^Y+$/, ore = ["D", "DD", "YY", "YYYY"];
@@ -34848,7 +34848,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     let l = n.match(ure).map((v) => {
       const b = v[0];
       if (b === "p" || b === "P") {
-        const S = r2[b];
+        const S = rC[b];
         return S(v, i.formatLong);
       }
       return v;
@@ -34913,7 +34913,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function ms(e) {
     return lt(e).getSeconds();
   }
-  function a2(e) {
+  function aC(e) {
     return +lt(e);
   }
   function Ot(e, n) {
@@ -36424,8 +36424,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       locale: a
     }, d = [new Sre(o == null ? void 0 : o.in, t)], m = n.match(lae).map((T) => {
       const k = T[0];
-      if (k in r2) {
-        const M = r2[k];
+      if (k in rC) {
+        const M = rC[k];
         return M(T, a.formatLong);
       }
       return T;
@@ -36500,7 +36500,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       e,
       n
     );
-    return +i2(o) == +i2(i);
+    return +iC(o) == +iC(i);
   }
   function Cae(e, n, t) {
     const [o, i] = Ka(
@@ -37076,18 +37076,18 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     https://github.com/Hacker0x01/react-datepicker
     Released under the MIT License.
   */
-  var s2 = function(n, t) {
-    return s2 = Object.setPrototypeOf || {
+  var sC = function(n, t) {
+    return sC = Object.setPrototypeOf || {
       __proto__: []
     } instanceof Array && function(o, i) {
       o.__proto__ = i;
     } || function(o, i) {
       for (var r in i) Object.prototype.hasOwnProperty.call(i, r) && (o[r] = i[r]);
-    }, s2(n, t);
+    }, sC(n, t);
   };
   function Ao(e, n) {
     if (typeof n != "function" && n !== null) throw new TypeError("Class extends value " + String(n) + " is not a constructor or null");
-    s2(e, n);
+    sC(e, n);
     function t() {
       this.constructor = e;
     }
@@ -37222,7 +37222,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return H1(e);
   }
   function N9(e) {
-    return i2(e);
+    return iC(e);
   }
   function T9() {
     return el(un());
@@ -37509,8 +37509,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function Nse(e, n, t, o, i) {
     for (var r = i.length, a = [], s = 0; s < r; s++) {
       var l = e, u = i[s];
-      u && (l = fie(l, Na(u)), l = o2(l, Ta(u)), l = pie(l, ms(u)));
-      var d = o2(e, (t + 1) * o);
+      u && (l = fie(l, Na(u)), l = oC(l, Ta(u)), l = pie(l, ms(u)));
+      var d = oC(e, (t + 1) * o);
       vs(l, n) && Kr(l, d) && u != null && a.push(u);
     }
     return a;
@@ -38338,7 +38338,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         var o = e.call(this, t) || this;
         return o.renderOptions = function() {
           return o.state.monthYearsList.map(function(i) {
-            var r = a2(i), a = Br(o.props.date, i) && qo(o.props.date, i);
+            var r = aC(i), a = Br(o.props.date, i) && qo(o.props.date, i);
             return c.createElement(
               "div",
               { className: a ? "react-datepicker__month-year-option--selected_month-year" : "react-datepicker__month-year-option", key: r, onClick: o.onChange.bind(o, r), "aria-selected": a ? "true" : void 0 },
@@ -38372,14 +38372,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           dropdownVisible: !1
         }, t.renderSelectOptions = function() {
           for (var o = Aa(t.props.minDate), i = Aa(t.props.maxDate), r = []; !vs(o, i); ) {
-            var a = a2(o);
+            var a = aC(o);
             r.push(c.createElement("option", { key: a, value: a }, _n(o, t.props.dateFormat, t.props.locale))), o = pr(o, 1);
           }
           return r;
         }, t.onSelectChange = function(o) {
           t.onChange(parseInt(o.target.value));
         }, t.renderSelectMode = function() {
-          return c.createElement("select", { value: a2(Aa(t.props.date)), className: "react-datepicker__month-year-select", onChange: t.onSelectChange }, t.renderSelectOptions());
+          return c.createElement("select", { value: aC(Aa(t.props.date)), className: "react-datepicker__month-year-select", onChange: t.onSelectChange }, t.renderSelectOptions());
         }, t.renderReadView = function(o) {
           var i = _n(t.props.date, t.props.dateFormat, t.props.locale);
           return c.createElement(
@@ -38449,7 +38449,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           for (var o, i = [], r = typeof t.props.format == "string" ? t.props.format : "p", a = (o = t.props.intervals) !== null && o !== void 0 ? o : n.defaultProps.intervals, s = t.props.selected || t.props.openToDate || un(), l = Am(s), u = t.props.injectTimes && t.props.injectTimes.sort(function(y, C) {
             return y.getTime() - C.getTime();
           }), d = 60 * Tse(s), m = d / a, f = 0; f < m; f++) {
-            var g = o2(l, f * a);
+            var g = oC(l, f * a);
             if (i.push(g), u) {
               var h = Nse(l, g, f, a, u);
               i = i.concat(h);
@@ -40042,7 +40042,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function Ple({ label: e, url: n }) {
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("span", { className: "switch__text" }, e, "  "), /* @__PURE__ */ c.createElement("span", { className: "switch__text-message" }, n || "<empty>"));
   }
-  const l2 = [
+  const lC = [
     {
       slug: "turnstile",
       name: "Cloudflare Turnstile",
@@ -40063,7 +40063,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
   ], g3 = (e) => {
     var n;
-    return ((n = l2.find((t) => t.slug === e)) == null ? void 0 : n.name) ?? e;
+    return ((n = lC.find((t) => t.slug === e)) == null ? void 0 : n.name) ?? e;
   };
   function uA() {
     return ed(qS, h1);
@@ -41494,7 +41494,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         break;
     }
     return r.replace("{{date}}", W9(o, n)).replace("{{time}}", wA(i, n));
-  }, u2 = {
+  }, uC = {
     p: wA,
     P: Aue
   }, Due = /^D+$/, xue = /^Y+$/, Mue = ["D", "DD", "YY", "YYYY"];
@@ -41504,7 +41504,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function SA(e) {
     return xue.test(e);
   }
-  function c2(e, n, t) {
+  function cC(e, n, t) {
     const o = kue(e, n, t);
     if (console.warn(o), Mue.includes(e)) throw new RangeError(o);
   }
@@ -41530,7 +41530,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     let l = n.match(Rue).map((v) => {
       const b = v[0];
       if (b === "p" || b === "P") {
-        const S = u2[b];
+        const S = uC[b];
         return S(v, i.formatLong);
       }
       return v;
@@ -41557,7 +41557,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return l.map((v) => {
       if (!v.isToken) return v.value;
       const b = v.value;
-      (!(t != null && t.useAdditionalWeekYearTokens) && SA(b) || !(t != null && t.useAdditionalDayOfYearTokens) && EA(b)) && c2(b, n, String(e));
+      (!(t != null && t.useAdditionalWeekYearTokens) && SA(b) || !(t != null && t.useAdditionalDayOfYearTokens) && EA(b)) && cC(b, n, String(e));
       const S = $9[b[0]];
       return S(s, b, i.localize, u);
     }).join("");
@@ -41598,7 +41598,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       (n === void 0 || n < o || isNaN(Number(o))) && (n = o);
     }), n || /* @__PURE__ */ new Date(NaN);
   }
-  function d2(e) {
+  function dC(e) {
     let n;
     return e.forEach((t) => {
       const o = bt(t);
@@ -41665,7 +41665,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     let t = bt(e).getDay();
     return t === 0 && (t = 7), t;
   }
-  function m2(e, n) {
+  function mC(e, n) {
     const t = bt(e), o = bt(n);
     return t.getTime() > o.getTime();
   }
@@ -43198,14 +43198,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       locale: r
     }, u = [new que()], d = n.match(Rce).map((D) => {
       const T = D[0];
-      if (T in u2) {
-        const k = u2[T];
+      if (T in uC) {
+        const k = uC[T];
         return k(D, r.formatLong);
       }
       return D;
     }).join("").match(Oce), m = [];
     for (let D of d) {
-      !(o != null && o.useAdditionalWeekYearTokens) && SA(D) && c2(D, n, e), !(o != null && o.useAdditionalDayOfYearTokens) && EA(D) && c2(D, n, e);
+      !(o != null && o.useAdditionalWeekYearTokens) && SA(D) && cC(D, n, e), !(o != null && o.useAdditionalDayOfYearTokens) && EA(D) && cC(D, n, e);
       const T = D[0], k = Pce[T];
       if (k) {
         const { incompatibleTokens: M } = k;
@@ -43379,7 +43379,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
     if (ede(e)) {
       n = new Date(n || Date.now());
-      const a = t ? n : Jce(n), s = f2(a, e);
+      const a = t ? n : Jce(n), s = fC(a, e);
       return -(t ? s : Qce(n, s, e));
     }
     return NaN;
@@ -43387,7 +43387,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function Jce(e) {
     return MA(e.getFullYear(), e.getMonth(), e.getDate(), e.getHours(), e.getMinutes(), e.getSeconds(), e.getMilliseconds());
   }
-  function f2(e, n) {
+  function fC(e, n) {
     const t = Kce(e, n), o = MA(t[0], t[1] - 1, t[2], t[3] % 24, t[4], t[5], 0).getTime();
     let i = e.getTime();
     const r = i % 1e3;
@@ -43395,11 +43395,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   }
   function Qce(e, n, t) {
     let i = e.getTime() - n;
-    const r = f2(new Date(i), t);
+    const r = fC(new Date(i), t);
     if (n === r)
       return n;
     i -= r - n;
-    const a = f2(new Date(i), t);
+    const a = fC(new Date(i), t);
     return r === a ? r : Math.max(r, a);
   }
   function X9(e, n) {
@@ -43764,7 +43764,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       Z(this, "renderPreviewPlaceholder", () => {
         const { preview: t, day: o, styles: i } = this.props;
         if (!t) return null;
-        const r = t.startDate ? Nd(t.startDate) : null, a = t.endDate ? Ba(t.endDate) : null, s = (!r || m2(o, r)) && (!a || uu(o, a)), l = !s && Fo(o, r), u = !s && Fo(o, a);
+        const r = t.startDate ? Nd(t.startDate) : null, a = t.endDate ? Ba(t.endDate) : null, s = (!r || mC(o, r)) && (!a || uu(o, a)), l = !s && Fo(o, r), u = !s && Fo(o, a);
         return /* @__PURE__ */ c.createElement(
           "span",
           {
@@ -43782,7 +43782,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         return this.props.displayMode === "date" ? Fo(this.props.day, this.props.date) ? /* @__PURE__ */ c.createElement("span", { className: t.selected, style: { color: this.props.color } }) : null : o.reduce((a, s) => {
           let l = s.startDate, u = s.endDate;
           l && u && uu(u, l) && ([l, u] = [u, l]), l = l ? Nd(l) : null, u = u ? Ba(u) : null;
-          const d = (!l || m2(i, l)) && (!u || uu(i, u)), m = !d && Fo(i, l), f = !d && Fo(i, u);
+          const d = (!l || mC(i, l)) && (!u || uu(i, u)), m = !d && Fo(i, l), f = !d && Fo(i, u);
           return d || m || f ? [
             ...a,
             {
@@ -43891,7 +43891,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     const u = l.start || l.end || t || /* @__PURE__ */ new Date();
     return e ? xm(l.start, l.end) > i ? e : u : t || u;
   }
-  function g2(e, n = -1) {
+  function gC(e, n = -1) {
     const t = e.findIndex(
       (o, i) => i > n && o.autoFocus !== !1 && !o.disabled
     );
@@ -43938,7 +43938,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       const f = this.props.showPreview && !i.disablePreview;
       return /* @__PURE__ */ c.createElement("div", { className: r.month, style: this.props.style }, this.props.showMonthName ? /* @__PURE__ */ c.createElement("div", { className: r.monthName }, _r(this.props.month, this.props.monthDisplayFormat, this.props.dateOptions)) : null, this.props.showWeekDays && Cde(r, this.props.dateOptions, this.props.weekdayDisplayFormat), /* @__PURE__ */ c.createElement("div", { className: r.days, onMouseLeave: this.props.onMouseLeave }, v3({ start: d.start, end: d.end }).map(
         (g, h) => {
-          const p = Fo(g, d.startDateOfMonth), y = Fo(g, d.endDateOfMonth), C = l && uu(g, l) || u && m2(g, u), v = a.some(
+          const p = Fo(g, d.startDateOfMonth), y = Fo(g, d.endDateOfMonth), C = l && uu(g, l) || u && mC(g, u), v = a.some(
             (S) => Fo(S, g)
           ), b = s(g);
           return /* @__PURE__ */ c.createElement(
@@ -44676,7 +44676,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         this.setState({ preview: o });
       });
       Z(this, "changeShownDate", (t, o = "set") => {
-        const { focusedDate: i } = this.state, { onShownDateChange: r, minDate: a, maxDate: s } = this.props, u = d2([_A([{
+        const { focusedDate: i } = this.state, { onShownDateChange: r, minDate: a, maxDate: s } = this.props, u = dC([_A([{
           monthOffset: () => Ca(i, t),
           setMonth: () => Gce(i, t),
           setYear: () => $ce(i, t),
@@ -45115,7 +45115,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           g = t.startDate, h = t.endDate;
         else if (i[1] === 0) {
           const b = Du(h || p, g), S = () => l ? Si(t, b) : u ? !h || uu(t, h) ? h : t : t || p;
-          g = t, h = S(), s && (h = d2([h, s])), y = [i[0], 1];
+          g = t, h = S(), s && (h = dC([h, s])), y = [i[0], 1];
         } else
           h = t;
         let C = i[1] === 0;
@@ -45126,7 +45126,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             end: h
           })
         );
-        return v.length > 0 && (C ? g = Si(_A(v), 1) : h = Si(d2(v), -1)), y || (y = [g2(this.props.ranges, i[0]), 0]), {
+        return v.length > 0 && (C ? g = Si(_A(v), 1) : h = Si(dC(v), -1)), y || (y = [gC(this.props.ranges, i[0]), 0]), {
           wasValid: !(v.length > 0),
           range: { startDate: g, endDate: h },
           nextFocusRange: y
@@ -45159,7 +45159,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         this.setState({ preview: { ...t.range, color: a } });
       });
       this.state = {
-        focusedRange: t.initialFocusedRange || [g2(t.ranges), 0],
+        focusedRange: t.initialFocusedRange || [gC(t.ranges), 0],
         preview: null
       }, this.styles = _3([Rr, t.classNames]);
     }
@@ -45439,7 +45439,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   class RA extends Cn {
     constructor(n) {
       super(n), this.state = {
-        focusedRange: [g2(n.ranges), 0]
+        focusedRange: [gC(n.ranges), 0]
       }, this.styles = _3([Rr, n.classNames]);
     }
     render() {
@@ -45851,7 +45851,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
     ), /* @__PURE__ */ c.createElement("div", { className: "component-settings__description" }, r !== null ? r : "Set the error message displayed when a required field is left empty.")));
   }
-  function h2({ legal: e, text: n }) {
+  function hC({ legal: e, text: n }) {
     const { openPopup: t } = Fn();
     return /* @__PURE__ */ c.createElement("div", null, /* @__PURE__ */ c.createElement(
       "a",
@@ -45864,7 +45864,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     ));
   }
   function Qde({ component: e }) {
-    return /* @__PURE__ */ c.createElement("div", { className: "component-settings__section-help" }, /* @__PURE__ */ c.createElement(h2, { legal: "how_to_use_data_tags", text: "How to use Data Tags?" }), /* @__PURE__ */ c.createElement(h2, { legal: "what_are_predefined_data_tags", text: "What are predefined Data Tags?" }));
+    return /* @__PURE__ */ c.createElement("div", { className: "component-settings__section-help" }, /* @__PURE__ */ c.createElement(hC, { legal: "how_to_use_data_tags", text: "How to use Data Tags?" }), /* @__PURE__ */ c.createElement(hC, { legal: "what_are_predefined_data_tags", text: "What are predefined Data Tags?" }));
   }
   function je({ id: e, label: n, checked: t, children: o }) {
     const [i, r] = ue(t);
@@ -46907,7 +46907,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function qA(e) {
     return ju(e) ? e.scrollY : e.scrollTop;
   }
-  function p2(e) {
+  function pC(e) {
     return {
       x: YA(e),
       y: qA(e)
@@ -47006,7 +47006,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     };
   }
   function JA(e) {
-    return e.reduce((n, t) => cu(n, p2(t)), yr);
+    return e.reduce((n, t) => cu(n, pC(t)), yr);
   }
   function H0e(e) {
     return e.reduce((n, t) => n + YA(t), 0);
@@ -47426,10 +47426,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       name: "mouseup"
     }
   };
-  var C2;
+  var CC;
   (function(e) {
     e[e.RightClick = 2] = "RightClick";
-  })(C2 || (C2 = {}));
+  })(CC || (CC = {}));
   class q0e extends O3 {
     constructor(n) {
       super(n, Y0e, Yu(n.event.target));
@@ -47443,7 +47443,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       } = e, {
         onActivation: o
       } = n;
-      return t.button === C2.RightClick ? !1 : (o == null || o({
+      return t.button === CC.RightClick ? !1 : (o == null || o({
         event: t
       }), !0);
     }
@@ -47650,10 +47650,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   (function(e) {
     e[e.Always = 0] = "Always", e[e.BeforeDragging = 1] = "BeforeDragging", e[e.WhileDragging = 2] = "WhileDragging";
   })(xd || (xd = {}));
-  var y2;
+  var yC;
   (function(e) {
     e.Optimized = "optimized";
-  })(y2 || (y2 = {}));
+  })(yC || (yC = {}));
   const y8 = /* @__PURE__ */ new Map();
   function nme(e, n) {
     let {
@@ -47820,7 +47820,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   function lme(e) {
     const [n, t] = ue(null), o = ce(e), i = Ke((r) => {
       const a = jh(r.target);
-      a && t((s) => s ? (s.set(a, p2(a)), new Map(s)) : null);
+      a && t((s) => s ? (s.set(a, pC(a)), new Map(s)) : null);
     }, []);
     return Te(() => {
       const r = o.current;
@@ -47830,7 +47830,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           const u = jh(l);
           return u ? (u.addEventListener("scroll", i, {
             passive: !0
-          }), [u, p2(u)]) : null;
+          }), [u, pC(u)]) : null;
         }).filter((l) => l != null);
         t(s.length ? new Map(s) : null), o.current = e;
       }
@@ -47967,7 +47967,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     droppable: {
       measure: g8,
       strategy: xd.WhileDragging,
-      frequency: y2.Optimized
+      frequency: yC.Optimized
     },
     dragOverlay: {
       measure: qu
@@ -51338,9 +51338,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return ({ name: i, label: r, twinSize: a }) => {
       const s = St.getEditorPart(i), l = zd(i);
       let u = (e[i] ?? 0) >= l;
-      const d = hC(i);
+      const d = h2(i);
       u || (u = !!d && Object.keys(e).some(
-        (g) => g !== i && (e[g] ?? 0) > 0 && hC(g) === d
+        (g) => g !== i && (e[g] ?? 0) > 0 && h2(g) === d
       ));
       function m(g, h) {
         return "components-panel__item" + (g ? " components-panel__item_half" : "") + (h ? " inactive" : "");
@@ -51389,15 +51389,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     )), y.title === (f == null ? void 0 : f.title) && /* @__PURE__ */ c.createElement(u_, { entry: f.entry }))));
   }
   const Hfe = /* @__PURE__ */ new Set(["Title", "Subtitle", "Blank", "FreeText", "Submit"]), Gfe = (e, n) => {
-    const t = v2(e);
+    const t = vC(e);
     return !t || /^step \d+$/i.test(t) ? `Step ${n + 1}` : `${n + 1}. ${t}`;
-  }, v2 = (e) => typeof e != "string" || !e.trim() ? "" : (e.includes("<") || e.includes("&") ? new DOMParser().parseFromString(e, "text/html").body.textContent ?? "" : e).replace(/\s+/g, " ").trim();
+  }, vC = (e) => typeof e != "string" || !e.trim() ? "" : (e.includes("<") || e.includes("&") ? new DOMParser().parseFromString(e, "text/html").body.textContent ?? "" : e).replace(/\s+/g, " ").trim();
   function $fe(e, n) {
     const t = n(e.component);
     if (e.component === "Blank")
       return { name: t, ghost: !0 };
-    const o = v2(e.label);
-    return o && e.showLabel !== !1 ? { name: o, ghost: !1 } : { name: v2(e.placeholder) || o || t, ghost: !0 };
+    const o = vC(e.label);
+    return o && e.showLabel !== !1 ? { name: o, ghost: !1 } : { name: vC(e.placeholder) || o || t, ghost: !0 };
   }
   function yD(e) {
     const n = new Map((e.layout ?? []).map((o) => [o.i, o])), t = (o) => n.get(o.id);
@@ -51777,7 +51777,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       return `the form already has ${i === 1 ? "a" : i} ${e}`;
     const r = (u) => {
       var d;
-      return hC(u) ?? (((d = t[u]) == null ? void 0 : d.group) || void 0);
+      return h2(u) ?? (((d = t[u]) == null ? void 0 : d.group) || void 0);
     }, a = r(e), s = a ? n.find((u) => u.component !== e && r(u.component) === a) : void 0;
     return s ? `the form already has ${s.component}, and only one of them is allowed` : null;
   }
@@ -51867,7 +51867,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       i.length && (n[o] = i.some((r) => r[o]));
     }
   }
-  const N1e = (e) => Array.from({ length: e }, (n, t) => Math.floor(du / e) + (t < du % e ? 1 : 0)), b2 = {
+  const N1e = (e) => Array.from({ length: e }, (n, t) => Math.floor(du / e) + (t < du % e ? 1 : 0)), bC = {
     add_field: (e, n, t, o) => {
       var m;
       const i = n.field;
@@ -51968,7 +51968,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     const e = {};
     for (const n of St.adminParts())
       for (const t of n.aiOperations ?? [])
-        t && typeof t.name == "string" && typeof t.apply == "function" && !(t.name in b2) && !e[t.name] && (e[t.name] = t);
+        t && typeof t.name == "string" && typeof t.apply == "function" && !(t.name in bC) && !e[t.name] && (e[t.name] = t);
     return e;
   }
   const j0 = "__aiStep";
@@ -52001,8 +52001,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     return n.forEach((m, f) => {
       const g = String(m.action ?? "");
       let h;
-      if (b2[g])
-        h = b2[g](o, m, u, t);
+      if (bC[g])
+        h = bC[g](o, m, u, t);
       else if (d[g]) {
         let p;
         try {
@@ -52230,7 +52230,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       l($U(e));
     }, [e]), a) {
       case IS:
-        return /* @__PURE__ */ c.createElement("div", { className: `wrapper wrapper_white wrapper_editor ${$} ${z} ${H}` }, /* @__PURE__ */ c.createElement(d$, null, /* @__PURE__ */ c.createElement(C$, { uid: e, onLaunchers: C })), u !== "general" && /* @__PURE__ */ c.createElement("aside", { className: "editor-list" }, u === "fields" ? /* @__PURE__ */ c.createElement(DV, null) : /* @__PURE__ */ c.createElement(Ufe, null)), /* @__PURE__ */ c.createElement("div", { className: "slide-part", onClick: A }, /* @__PURE__ */ c.createElement(O2, null), /* @__PURE__ */ c.createElement("footer", { className: "footer" }, /* @__PURE__ */ c.createElement("div", { className: "footer__item" }, /* @__PURE__ */ c.createElement("div", { className: "footer__text" }, "Proudly delivered to you by Epic Solutions Limited")))), R.list && /* @__PURE__ */ c.createElement(O8, { side: "list", label: R.list, expanded: N, onClick: x }), R.panel && /* @__PURE__ */ c.createElement(O8, { side: "panel", label: R.panel, expanded: T && k, onClick: I }), k && /* @__PURE__ */ c.createElement(y$, null, T && !v && /* @__PURE__ */ c.createElement("button", { type: "button", className: "btn btn__close-panel components-panel__overlay-close", onClick: () => E(!1), "aria-label": "Close" }, /* @__PURE__ */ c.createElement(Xr, null)), g === "settings" && /* @__PURE__ */ c.createElement(Lfe, null), g === "form" && /* @__PURE__ */ c.createElement(t1e, null), g === "actions" && /* @__PURE__ */ c.createElement(r1e, null)), Vf("aiAssistant") && /* @__PURE__ */ c.createElement(Oi, { fallback: /* @__PURE__ */ c.createElement(c.Fragment, null) }, /* @__PURE__ */ c.createElement(
+        return /* @__PURE__ */ c.createElement("div", { className: `wrapper wrapper_white wrapper_editor ${$} ${z} ${H}` }, /* @__PURE__ */ c.createElement(d$, null, /* @__PURE__ */ c.createElement(C$, { uid: e, onLaunchers: C })), u !== "general" && /* @__PURE__ */ c.createElement("aside", { className: "editor-list" }, u === "fields" ? /* @__PURE__ */ c.createElement(DV, null) : /* @__PURE__ */ c.createElement(Ufe, null)), /* @__PURE__ */ c.createElement("div", { className: "slide-part", onClick: A }, /* @__PURE__ */ c.createElement(OC, null), /* @__PURE__ */ c.createElement("footer", { className: "footer" }, /* @__PURE__ */ c.createElement("div", { className: "footer__item" }, /* @__PURE__ */ c.createElement("div", { className: "footer__text" }, "Proudly delivered to you by Epic Solutions Limited")))), R.list && /* @__PURE__ */ c.createElement(O8, { side: "list", label: R.list, expanded: N, onClick: x }), R.panel && /* @__PURE__ */ c.createElement(O8, { side: "panel", label: R.panel, expanded: T && k, onClick: I }), k && /* @__PURE__ */ c.createElement(y$, null, T && !v && /* @__PURE__ */ c.createElement("button", { type: "button", className: "btn btn__close-panel components-panel__overlay-close", onClick: () => E(!1), "aria-label": "Close" }, /* @__PURE__ */ c.createElement(Xr, null)), g === "settings" && /* @__PURE__ */ c.createElement(Lfe, null), g === "form" && /* @__PURE__ */ c.createElement(t1e, null), g === "actions" && /* @__PURE__ */ c.createElement(r1e, null)), Vf("aiAssistant") && /* @__PURE__ */ c.createElement(Oi, { fallback: /* @__PURE__ */ c.createElement(c.Fragment, null) }, /* @__PURE__ */ c.createElement(
           L1e,
           {
             isOpen: H8 === h,
@@ -54627,7 +54627,7 @@ Minimum version required to store current data is: ` + A + `.
     const { w: o, h: i } = nhe(e, n, t);
     return { w: Math.max(1, o), h: Math.max(1, i) };
   }
-  var w2 = {
+  var wC = {
     cols: 12,
     rowHeight: 150,
     margin: [10, 10],
@@ -55121,7 +55121,7 @@ Minimum version required to store current data is: ` + A + `.
     const t = e;
     return n in t && t[n] !== void 0 ? t[n] : Object.keys(t).map((o) => t[o]).find((o) => o !== void 0) ?? [10, 10];
   }
-  var E2 = typeof process < "u" && process.env.DRAGGABLE_DEBUG ? console.log.bind(console) : () => {
+  var EC = typeof process < "u" && process.env.DRAGGABLE_DEBUG ? console.log.bind(console) : () => {
   }, Mr = (e) => parseInt(e, 10), Ql = (e) => typeof e == "number" && !Number.isNaN(e), xhe = "http://www.w3.org/2000/svg", Mhe = "http://www.w3.org/1999/xhtml", JD = (e) => typeof (e == null ? void 0 : e.nodeType) == "number", QD = (e, n) => JD(e) && e.nodeType === 1 && e.namespaceURI === n, khe = (e) => QD(e, xhe), Phe = (e) => QD(e, Mhe);
   function Bv(e, n, t) {
     for (let o = e; o; o = o.parentNode) {
@@ -55222,7 +55222,7 @@ Minimum version required to store current data is: ` + A + `.
         const m = typeof d == "number" ? Uv(e, d) : e;
         if (!m) return;
         const [f, g] = this._readPoint(m, l), h = !Ql(this.lastX);
-        if (E2("DraggableCore: handleDragStart: %j", { x: f, y: g }), this._emitStart(e, l, f, g, h ? 0 : f - this.lastX, h ? 0 : g - this.lastY) === !1 || !this.mounted)
+        if (EC("DraggableCore: handleDragStart: %j", { x: f, y: g }), this._emitStart(e, l, f, g, h ? 0 : f - this.lastX, h ? 0 : g - this.lastY) === !1 || !this.mounted)
           return;
         this.props.enableUserSelectHack && Ohe(u, this.props.nonce);
         const p = e.type === li.touch.start ? li.touch : li.mouse;
@@ -55274,7 +55274,7 @@ Minimum version required to store current data is: ` + A + `.
       var e;
       if ((e = this.props) != null && e.nodeRef) return this.props.nodeRef.current;
       const n = c;
-      return typeof n.findDOMNode == "function" ? n.findDOMNode(this) : (E2("react-draggable: ReactDOM.findDOMNode is not available in React 19+. Pass a nodeRef prop."), null);
+      return typeof n.findDOMNode == "function" ? n.findDOMNode(this) : (EC("react-draggable: ReactDOM.findDOMNode is not available in React 19+. Pass a nodeRef prop."), null);
     }
     _readPoint(e, n) {
       const t = this.props.offsetParent || n.offsetParent || n.ownerDocument.body, o = t === t.ownerDocument.body ? null : t.getBoundingClientRect(), i = this._applyCoreScale ? this.props.scale : 1;
@@ -55376,7 +55376,7 @@ Minimum version required to store current data is: ` + A + `.
       );
     }
     static getDerivedStateFromProps({ position: e }, { prevPropsPosition: n }) {
-      return e && (!n || e.x !== n.x || e.y !== n.y) ? (E2("Draggable: getDerivedStateFromProps %j", { position: e, prevPropsPosition: n }), { x: e.x, y: e.y, prevPropsPosition: { ...e } }) : null;
+      return e && (!n || e.x !== n.x || e.y !== n.y) ? (EC("Draggable: getDerivedStateFromProps %j", { position: e, prevPropsPosition: n }), { x: e.x, y: e.y, prevPropsPosition: { ...e } }) : null;
     }
     componentDidMount() {
       super.componentDidMount(), khe(this.findDOMNode()) && this.setState({ isElementSVG: !0 });
@@ -56382,14 +56382,14 @@ Minimum version required to store current data is: ` + A + `.
       stop: d
     };
   }
-  var S2 = (...e) => e.filter(Boolean).join(" ");
+  var SC = (...e) => e.filter(Boolean).join(" ");
   function J0(e) {
     const n = ce(e);
     return n.current = e, Ke((...t) => n.current(...t), []);
   }
-  var nx = () => ce({}).current, _2 = (e, n) => Object.prototype.hasOwnProperty.call(e, n);
+  var nx = () => ce({}).current, _C = (e, n) => Object.prototype.hasOwnProperty.call(e, n);
   function Rl(e, n) {
-    return e === n || e.type === n.type && e.allowOverlap === n.allowOverlap && e.preventCollision === n.preventCollision && e.compact === n.compact && _2(e, "compact") && _2(n, "compact");
+    return e === n || e.type === n.type && e.allowOverlap === n.allowOverlap && e.preventCollision === n.preventCollision && e.compact === n.compact && _C(e, "compact") && _C(n, "compact");
   }
   function Bi(e, n) {
     if (e === n || e !== e && n !== n) return !0;
@@ -56404,7 +56404,7 @@ Minimum version required to store current data is: ` + A + `.
       return e.valueOf() === n.valueOf();
     const o = Object.keys(e);
     return o.length !== Object.keys(n).length ? !1 : o.every(
-      (i) => _2(n, i) && Bi(
+      (i) => _C(n, i) && Bi(
         e[i],
         n[i]
       )
@@ -56838,7 +56838,7 @@ Minimum version required to store current data is: ` + A + `.
             handle: e.resizeHandle ?? (o ? Ue : void 0),
             children: c.cloneElement(gt, {
               ref: ie,
-              className: S2(
+              className: SC(
                 "react-grid-item",
                 Rt.className,
                 m,
@@ -56893,11 +56893,11 @@ Minimum version required to store current data is: ` + A + `.
     "onDragStop",
     "onResize",
     "onResizeStop"
-  ], N2 = c.memo(
+  ], NC = c.memo(
     jhe,
     (e, n) => Yhe.every((t) => e[t] === n[t])
   );
-  N2.displayName = "GridItem";
+  NC.displayName = "GridItem";
   function rx(e) {
     const { clientX: n, clientY: t, gridElement: o, droppingItem: i, event: r, transformScale: a } = e, { dragOffsetX: s = 0, dragOffsetY: l = 0, ...u } = e, { margin: d, rowHeight: m } = u, f = o.getBoundingClientRect(), g = ku(u), h = sr(i.w, g, d[0]), p = sr(i.h, m, d[1]), y = Math.max(
       0,
@@ -57079,7 +57079,7 @@ Minimum version required to store current data is: ` + A + `.
       warnScope: N,
       _transferBreakpoint: D,
       _onTransferCacheSync: T
-    } = e, { cols: k, rowHeight: M, maxRows: A, margin: R, containerPadding: x, direction: I } = em(w2, e.gridConfig), z = em(ihe, e.dragConfig), H = em(
+    } = e, { cols: k, rowHeight: M, maxRows: A, margin: R, containerPadding: x, direction: I } = em(wC, e.gridConfig), z = em(ihe, e.dragConfig), H = em(
       rhe,
       e.resizeConfig
     ), $ = em(Nv, e.dropConfig), { enabled: j, touchEnabled: Y = !0 } = $, { touchDragSource: P = "[data-rgl-draggable]" } = $, re = i ?? K3("vertical"), { allowOverlap: X, preventCollision: O = !1 } = re, ie = o.type === "transform", K = o.scale, se = {
@@ -57947,7 +57947,7 @@ Minimum version required to store current data is: ` + A + `.
       if (!Oe) return null;
       const $e = Oe.isDraggable ?? (!Oe.static && z.enabled), we = Oe.isResizable ?? (!Oe.static && H.enabled), le = $e && z.bounded && Oe.isBounded !== !1, B = ee !== null && ee.i === Oe.i, ne = Xe && B ? !0 : void 0, Ce = B && Ge && Zt && (be != null && be.isSessionOwner(Zt, ke.current)) ? !0 : void 0;
       return /* @__PURE__ */ w(
-        N2,
+        NC,
         {
           ...se,
           key: Oe.i,
@@ -58001,7 +58001,7 @@ Minimum version required to store current data is: ` + A + `.
       {
         ref: As,
         dir: I === "rtl" ? "rtl" : void 0,
-        className: S2(ub, l),
+        className: SC(ub, l),
         style: { height: s ? Ts : void 0, ...u },
         onDrop: j ? Ya : void 0,
         onDragLeave: j ? ca : void 0,
@@ -58014,7 +58014,7 @@ Minimum version required to store current data is: ` + A + `.
           ),
           j && xe && da(xe, !0),
           pi && /* @__PURE__ */ Jo(
-            N2,
+            NC,
             {
               ...se,
               i: pi.i,
@@ -58022,7 +58022,7 @@ Minimum version required to store current data is: ` + A + `.
               y: pi.y,
               w: pi.w,
               h: pi.h,
-              className: S2(
+              className: SC(
                 "react-grid-placeholder",
                 he && "placeholder-resizing"
               ),
@@ -58043,7 +58043,7 @@ Minimum version required to store current data is: ` + A + `.
   }
   function lx(e) {
     var r, a;
-    const n = ((r = e.gridConfig) == null ? void 0 : r.cols) ?? w2.cols, t = ((a = e.gridConfig) == null ? void 0 : a.maxRows) ?? w2.maxRows, o = nx(), i = Ve(() => {
+    const n = ((r = e.gridConfig) == null ? void 0 : r.cols) ?? wC.cols, t = ((a = e.gridConfig) == null ? void 0 : a.maxRows) ?? wC.maxRows, o = nx(), i = Ve(() => {
       const s = e.layout ?? [], l = Zu(s, { cols: n, maxRows: t }, o);
       return l !== s && ax.set(l, s), l;
     }, [e.layout, n, t, o]);
@@ -58441,7 +58441,7 @@ Minimum version required to store current data is: ` + A + `.
     return /* @__PURE__ */ c.createElement("button", { className: e, onClick: (o) => t({ type: "create-form" }) }, /* @__PURE__ */ c.createElement("span", null, /* @__PURE__ */ c.createElement(cpe, null), " ", n));
   }
   function dpe() {
-    return /* @__PURE__ */ c.createElement("div", { className: "wrapper" }, /* @__PURE__ */ c.createElement("header", { className: "header" }, /* @__PURE__ */ c.createElement("div", { className: "header__item" }, /* @__PURE__ */ c.createElement(Yi, { to: "/", className: "header__logo", "aria-label": "EpicForms Dashboard" }), /* @__PURE__ */ c.createElement("ul", { className: "navbar__list" }, /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(ux, { className: "navbar__link btn btn__create-form" })), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/", className: ({ isActive: e }) => "navbar__link" + (e ? " active" : "") }, "Dashboard")), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/templates", className: ({ isActive: e }) => "navbar__link" + (e ? " active" : "") }, "Templates")), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/forms-and-responses", className: ({ isActive: e }) => "navbar__link" + (e ? " active" : "") }, "Forms & Submissions")))), /* @__PURE__ */ c.createElement("div", { className: "header__item" }, /* @__PURE__ */ c.createElement("ul", { className: "navbar__list" }, /* @__PURE__ */ c.createElement(Mde, null), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/settings", className: ({ isActive: e }) => "navbar__link navbar__link_icon" + (e ? " active" : "") }, /* @__PURE__ */ c.createElement(KS, null), /* @__PURE__ */ c.createElement("span", null, "Settings"))), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/logs", className: ({ isActive: e }) => "navbar__link navbar__link_icon" + (e ? " active" : "") }, /* @__PURE__ */ c.createElement(upe, null), /* @__PURE__ */ c.createElement("span", null, "Logs")))))), /* @__PURE__ */ c.createElement(O2, null), /* @__PURE__ */ c.createElement("footer", { className: "footer" }, /* @__PURE__ */ c.createElement("div", { className: "footer__item" }, /* @__PURE__ */ c.createElement("div", { className: "footer__text" }, "Proudly delivered to you by Epic Solutions Limited"))));
+    return /* @__PURE__ */ c.createElement("div", { className: "wrapper" }, /* @__PURE__ */ c.createElement("header", { className: "header" }, /* @__PURE__ */ c.createElement("div", { className: "header__item" }, /* @__PURE__ */ c.createElement(Yi, { to: "/", className: "header__logo", "aria-label": "EpicForms Dashboard" }), /* @__PURE__ */ c.createElement("ul", { className: "navbar__list" }, /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(ux, { className: "navbar__link btn btn__create-form" })), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/", className: ({ isActive: e }) => "navbar__link" + (e ? " active" : "") }, "Dashboard")), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/templates", className: ({ isActive: e }) => "navbar__link" + (e ? " active" : "") }, "Templates")), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/forms-and-responses", className: ({ isActive: e }) => "navbar__link" + (e ? " active" : "") }, "Forms & Submissions")))), /* @__PURE__ */ c.createElement("div", { className: "header__item" }, /* @__PURE__ */ c.createElement("ul", { className: "navbar__list" }, /* @__PURE__ */ c.createElement(Mde, null), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/settings", className: ({ isActive: e }) => "navbar__link navbar__link_icon" + (e ? " active" : "") }, /* @__PURE__ */ c.createElement(KS, null), /* @__PURE__ */ c.createElement("span", null, "Settings"))), /* @__PURE__ */ c.createElement("li", { className: "navbar__item" }, /* @__PURE__ */ c.createElement(Fr, { to: "/logs", className: ({ isActive: e }) => "navbar__link navbar__link_icon" + (e ? " active" : "") }, /* @__PURE__ */ c.createElement(upe, null), /* @__PURE__ */ c.createElement("span", null, "Logs")))))), /* @__PURE__ */ c.createElement(OC, null), /* @__PURE__ */ c.createElement("footer", { className: "footer" }, /* @__PURE__ */ c.createElement("div", { className: "footer__item" }, /* @__PURE__ */ c.createElement("div", { className: "footer__text" }, "Proudly delivered to you by Epic Solutions Limited"))));
   }
   function cx() {
     var t, o, i;
@@ -58461,7 +58461,7 @@ Minimum version required to store current data is: ` + A + `.
   const mpe = () => {
     var e, n, t;
     return ((t = (n = (e = window.__EPICFORMBUILDER__) == null ? void 0 : e.__USER__) == null ? void 0 : n.settings) == null ? void 0 : t.timezone) || "UTC";
-  }, T2 = (e) => {
+  }, TC = (e) => {
     const n = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(e));
     return n ? new Date(Date.UTC(Number(n[1]), Number(n[2]) - 1, Number(n[3]))) : null;
   }, dx = (e) => {
@@ -58469,11 +58469,11 @@ Minimum version required to store current data is: ` + A + `.
     return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), n.getHours(), n.getMinutes(), n.getSeconds()));
   }, W3 = (e) => new Intl.DateTimeFormat(cx(), { ...e, timeZone: "UTC" });
   function rg(e, n) {
-    const t = T2(e);
+    const t = TC(e);
     return t ? W3(n).format(t) : String(e);
   }
   function mx(e, n, t = { day: "numeric", month: "short", year: "numeric" }) {
-    const o = T2(e), i = T2(n);
+    const o = TC(e), i = TC(n);
     if (!o || !i)
       return "";
     const r = W3(t);
@@ -58526,7 +58526,7 @@ Minimum version required to store current data is: ` + A + `.
         className: ({ isActive: l }) => "ef-tab" + (l ? " ef-tab--on" : "")
       },
       s
-    ))), /* @__PURE__ */ c.createElement(O2, { context: { form: o.form } }));
+    ))), /* @__PURE__ */ c.createElement(OC, { context: { form: o.form } }));
   }
   const Cpe = [
     "Title",
@@ -58667,7 +58667,7 @@ Minimum version required to store current data is: ` + A + `.
       description: me("Delete this entry and its uploaded files for good? This can't be undone.", "epicforms"),
       confirmLabel: me("Yes, delete", "epicforms"),
       onConfirm: async () => {
-        const i = await G2(n);
+        const i = await GC(n);
         if (i != null && i.result) {
           t(n);
           return;
@@ -58689,7 +58689,7 @@ Minimum version required to store current data is: ` + A + `.
       confirmLabel: me("Delete anyway", "epicforms"),
       cancelLabel: me("Keep the entry", "epicforms"),
       onConfirm: async () => {
-        const i = await G2(n, !0);
+        const i = await GC(n, !0);
         if (!(i != null && i.result))
           throw new Error((i == null ? void 0 : i.message) || me("The entry could not be deleted.", "epicforms"));
         o(n);
@@ -58929,7 +58929,7 @@ Minimum version required to store current data is: ` + A + `.
   function nm({ label: e, value: n, hint: t }) {
     return /* @__PURE__ */ c.createElement("div", { className: "ef-kpi" }, /* @__PURE__ */ c.createElement("div", { className: "ef-kpi__label" }, e), /* @__PURE__ */ c.createElement("div", { className: "ef-kpi__value" }, n), /* @__PURE__ */ c.createElement("div", { className: "ef-kpi__hint" }, t));
   }
-  function eCe() {
+  function e2e() {
     const { uid: e } = sl(), [n, t] = ue(() => ({ preset: "30", ...A3("30", T3()) })), [o, i] = ue(null), [r, a] = ue(!1), [s, l] = ue(!1);
     Te(() => {
       let g = !0;
@@ -58956,7 +58956,7 @@ Minimum version required to store current data is: ` + A + `.
       }
     ), /* @__PURE__ */ c.createElement(nm, { label: me("Marked as spam", "epicforms"), value: Number(o.spam) || 0, hint: me("not counted above", "epicforms") })), /* @__PURE__ */ c.createElement("div", { className: "ef-chart" }, /* @__PURE__ */ c.createElement(Zpe, { series: u })))), !s && 0 < ((o == null ? void 0 : o.donuts) || []).length && /* @__PURE__ */ c.createElement("div", { className: "ef-choices-grid" }, o.donuts.map((g, h) => /* @__PURE__ */ c.createElement(Xpe, { key: h, label: g.label, options: g.options }))));
   }
-  function tCe({ uid: e, type: n, from: t, to: o, disabled: i, className: r, addExportedToList: a, children: s }) {
+  function t2e({ uid: e, type: n, from: t, to: o, disabled: i, className: r, addExportedToList: a, children: s }) {
     const { openPopup: l, closePopup: u } = Fn(), d = async () => {
       var h, p;
       let m;
@@ -58986,7 +58986,7 @@ Minimum version required to store current data is: ` + A + `.
     };
     return /* @__PURE__ */ c.createElement(Sn, { variant: "primary", className: r, disabled: i, onClick: d }, s);
   }
-  function nCe(e, n) {
+  function n2e(e, n) {
     if (!e)
       return n;
     const t = /filename\*\s*=\s*[^']*''([^;]+)/i.exec(e);
@@ -59011,9 +59011,9 @@ Minimum version required to store current data is: ` + A + `.
       return;
     }
     const o = URL.createObjectURL(await t.blob()), i = document.createElement("a");
-    i.href = o, i.download = nCe(t.headers.get("Content-Disposition"), n), i.style.display = "none", document.body.appendChild(i), i.click(), i.remove(), setTimeout(() => URL.revokeObjectURL(o), 6e4);
+    i.href = o, i.download = n2e(t.headers.get("Content-Disposition"), n), i.style.display = "none", document.body.appendChild(i), i.click(), i.remove(), setTimeout(() => URL.revokeObjectURL(o), 6e4);
   }
-  function oCe({ exportData: e }) {
+  function o2e({ exportData: e }) {
     return e.uid && e.filename ? /* @__PURE__ */ c.createElement(
       "a",
       {
@@ -59027,8 +59027,8 @@ Minimum version required to store current data is: ` + A + `.
       me("Download", "epicforms")
     ) : /* @__PURE__ */ c.createElement("span", { className: "ef-muted" }, me("Preparing…", "epicforms"));
   }
-  const om = 10, A2 = (e) => /* @__PURE__ */ new Date(String(e).replace(" ", "T") + "Z"), iCe = (e) => mx(jf(A2(e.from)), jf(A2(e.to)));
-  function rCe() {
+  const om = 10, AC = (e) => /* @__PURE__ */ new Date(String(e).replace(" ", "T") + "Z"), i2e = (e) => mx(jf(AC(e.from)), jf(AC(e.to)));
+  function r2e() {
     const { uid: e } = sl(), { openPopup: n } = Fn(), [t, o] = ue(() => ({ preset: "30", ...A3("30", T3()) })), [i, r] = ue(null), [a, s] = ue(!1), [l, u] = ue([]), [d, m] = ue(!1), [f, g] = ue(!1), [h, p] = ue(""), [y, C] = ue(!1);
     Te(() => {
       let T = !0;
@@ -59067,13 +59067,13 @@ Minimum version required to store current data is: ` + A + `.
       { key: "actions", label: me("Actions", "epicforms") }
     ], D = l.map((T) => ({
       file: T.filename,
-      dates: iCe(T),
+      dates: i2e(T),
       items: Number(T.items) || 0,
-      created: T.started ? Pu(A2(T.started), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "",
-      actions: /* @__PURE__ */ c.createElement("span", { className: "ef-actions" }, /* @__PURE__ */ c.createElement(oCe, { exportData: T }), /* @__PURE__ */ c.createElement("button", { type: "button", className: "ef-link ef-link--danger", onClick: () => S(T) }, me("Delete", "epicforms")))
+      created: T.started ? Pu(AC(T.started), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "",
+      actions: /* @__PURE__ */ c.createElement("span", { className: "ef-actions" }, /* @__PURE__ */ c.createElement(o2e, { exportData: T }), /* @__PURE__ */ c.createElement("button", { type: "button", className: "ef-link ef-link--danger", onClick: () => S(T) }, me("Delete", "epicforms")))
     }));
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: me("Export submissions", "epicforms") }), /* @__PURE__ */ c.createElement("div", { className: "ef-export" }, /* @__PURE__ */ c.createElement("div", { className: "ef-field" }, /* @__PURE__ */ c.createElement("span", null, me("Period", "epicforms")), /* @__PURE__ */ c.createElement(LA, { id: "ef-export-period", value: t, onChange: o, onInvalid: C })), /* @__PURE__ */ c.createElement("label", { className: "ef-field" }, /* @__PURE__ */ c.createElement("span", null, me("Format", "epicforms")), /* @__PURE__ */ c.createElement("select", { className: "ef-select ef-export__format", defaultValue: "csv" }, /* @__PURE__ */ c.createElement("option", { value: "csv" }, me("CSV (opens in Excel, Numbers, Google Sheets)", "epicforms")))), /* @__PURE__ */ c.createElement(
-      tCe,
+      t2e,
       {
         uid: e,
         type: "csv",
@@ -59086,7 +59086,7 @@ Minimum version required to store current data is: ` + A + `.
       a ? me("Export submissions", "epicforms") : Dn(gr("Export %d submission", "Export %d submissions", E, "epicforms"), E)
     ), a && /* @__PURE__ */ c.createElement("p", { className: "ef-error ef-export__count-error", role: "alert" }, me("The submissions couldn’t be counted. You can still export them.", "epicforms")), /* @__PURE__ */ c.createElement("p", { className: "ef-export__hint" }, me("Spam isn’t included. The file appears in the list below when it’s ready.", "epicforms")))), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: me("Your exports", "epicforms") }, /* @__PURE__ */ c.createElement("span", { className: "ef-muted" }, me("Files are kept until you delete them.", "epicforms"))), h && /* @__PURE__ */ c.createElement("p", { className: "ef-error ef-export__notice", role: "alert" }, h), 0 < l.length ? /* @__PURE__ */ c.createElement(D3, { columns: N, rows: D }) : f && /* @__PURE__ */ c.createElement(W1, null, me("No exports yet. Pick the days above and export them.", "epicforms")), d && /* @__PURE__ */ c.createElement("div", { className: "ef-entries__more" }, /* @__PURE__ */ c.createElement(Sn, { onClick: b }, me("Load more", "epicforms")))));
   }
-  const aCe = [
+  const a2e = [
     {
       id: "contact",
       title: "Contact Form",
@@ -59130,7 +59130,7 @@ Minimum version required to store current data is: ` + A + `.
       icon: "🎟️"
     }
   ];
-  function sCe(e, n) {
+  function s2e(e, n) {
     const t = [...e], o = new Set(t.map((i) => i.id));
     for (const i of n)
       !i || typeof i.id != "string" || !i.id || typeof i.title != "string" || !i.title || o.has(i.id) || (o.add(i.id), t.push({
@@ -59143,8 +59143,8 @@ Minimum version required to store current data is: ` + A + `.
     return t;
   }
   const Op = "All";
-  function lCe() {
-    const [e, n] = ue(Op), { openPopup: t } = ot(H2), o = sCe(aCe, St.formTemplates()), i = Array.from(new Set(o.flatMap((a) => a.tags))), r = Op === e ? o : o.filter((a) => a.tags.includes(e));
+  function l2e() {
+    const [e, n] = ue(Op), { openPopup: t } = ot(HC), o = s2e(a2e, St.formTemplates()), i = Array.from(new Set(o.flatMap((a) => a.tags))), r = Op === e ? o : o.filter((a) => a.tags.includes(e));
     return /* @__PURE__ */ c.createElement("div", { className: "epicforms-kit admin-page ef-templates" }, /* @__PURE__ */ c.createElement(vl, { title: "Templates" }), /* @__PURE__ */ c.createElement(
       p3,
       {
@@ -59166,12 +59166,12 @@ Minimum version required to store current data is: ` + A + `.
       /* @__PURE__ */ c.createElement("span", { className: "ef-template__tags" }, a.tags.map((s) => /* @__PURE__ */ c.createElement("span", { key: s, className: "ef-template__tag" }, s)))
     ))));
   }
-  const yx = qt(null), uCe = {
+  const yx = qt(null), u2e = {
     loading: !0,
     more: !1,
     start: 0
-  }, Bl = 12, cCe = ({ children: e }) => {
-    const [n, t] = ue([]), [o, i] = ue(uCe), [r, a] = ue(!1), { start: s } = o, [l, u] = ue(""), d = c.useRef(0), m = (C) => {
+  }, Bl = 12, c2e = ({ children: e }) => {
+    const [n, t] = ue([]), [o, i] = ue(u2e), [r, a] = ue(!1), { start: s } = o, [l, u] = ue(""), d = c.useRef(0), m = (C) => {
       const v = ++d.current;
       a(!1), i((b) => ({ ...b, loading: !0 })), Kp(0, Bl, C).then((b) => {
         v === d.current && (t(b), i({
@@ -59214,18 +59214,18 @@ Minimum version required to store current data is: ` + A + `.
       throw new Error("useFormsList must be used within a FormsListContextProvider");
     return e;
   }
-  const vb = 10, dCe = 300, mCe = (e) => Pu(new Date(e * 1e3), { day: "numeric", month: "short", year: "numeric" }), fCe = (e) => new Date(Date.parse(e + "T00:00:00Z") - 864e5).toISOString().slice(0, 10);
-  function gCe(e, n = /* @__PURE__ */ new Date()) {
+  const vb = 10, d2e = 300, m2e = (e) => Pu(new Date(e * 1e3), { day: "numeric", month: "short", year: "numeric" }), f2e = (e) => new Date(Date.parse(e + "T00:00:00Z") - 864e5).toISOString().slice(0, 10);
+  function g2e(e, n = /* @__PURE__ */ new Date()) {
     if (!e)
       return "—";
     const t = new Date(e * 1e3), o = jf(t), i = jf(n);
-    return o === i ? Dn(me("%s today", "epicforms"), Pu(t, { hour: "numeric", minute: "2-digit" })) : o === fCe(i) ? me("Yesterday", "epicforms") : Pu(t, o.slice(0, 4) === i.slice(0, 4) ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+    return o === i ? Dn(me("%s today", "epicforms"), Pu(t, { hour: "numeric", minute: "2-digit" })) : o === f2e(i) ? me("Yesterday", "epicforms") : Pu(t, o.slice(0, 4) === i.slice(0, 4) ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
   }
-  function hCe({ form: e }) {
-    const n = !!e.publishedUTC, t = n ? e.unpublishedChanges ? ["changes", me("Unpublished changes", "epicforms")] : ["published", me("Published", "epicforms")] : ["draft", me("Draft", "epicforms")], o = n ? Dn(me("Published %s", "epicforms"), mCe(e.publishedUTC)) + (e.unpublishedChanges ? " · " + me("changes not published yet", "epicforms") : "") : me("Not published yet", "epicforms");
+  function h2e({ form: e }) {
+    const n = !!e.publishedUTC, t = n ? e.unpublishedChanges ? ["changes", me("Unpublished changes", "epicforms")] : ["published", me("Published", "epicforms")] : ["draft", me("Draft", "epicforms")], o = n ? Dn(me("Published %s", "epicforms"), m2e(e.publishedUTC)) + (e.unpublishedChanges ? " · " + me("changes not published yet", "epicforms") : "") : me("Not published yet", "epicforms");
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement(Yi, { className: "ef-form-name", to: `/form/${e.uid}/responses?from=/forms-and-responses` }, e.title || me("Untitled form", "epicforms")), /* @__PURE__ */ c.createElement("span", { className: `ef-state ef-state--${t[0]}` }, t[1]), /* @__PURE__ */ c.createElement("div", { className: "ef-form-sub" }, o));
   }
-  function pCe({ form: e }) {
+  function p2e({ form: e }) {
     const { openPopup: n } = Fn(), { addForm: t, removeForm: o } = vx(), [i, r] = ue(!1), a = ce(null);
     Te(() => () => clearTimeout(a.current), []);
     const s = !!e.publishedUTC, l = () => {
@@ -59243,14 +59243,14 @@ Minimum version required to store current data is: ` + A + `.
       { label: me("Delete", "epicforms"), danger: !0, onClick: () => n({ type: "delete-form", uid: e.uid, onSuccess: o }) }
     ] });
   }
-  function CCe() {
+  function C2e() {
     const { forms: e, more: n, moreFailed: t, loadMore: o, loading: i, search: r, setSearch: a } = vx(), [s, l] = ue(""), [u, d] = ue(!1), m = ce(null);
     Te(() => () => clearTimeout(m.current), []), Te(() => {
       !r && (vb < e.length || vb <= e.length && n) && d(!0);
     }, [e.length, n, r]);
     const f = (y) => {
       const C = y.target.value;
-      l(C), clearTimeout(m.current), m.current = setTimeout(() => a(C.trim()), dCe);
+      l(C), clearTimeout(m.current), m.current = setTimeout(() => a(C.trim()), d2e);
     }, g = Dn(n ? gr("More than %s form", "More than %s forms", e.length, "epicforms") : gr("%s form", "%s forms", e.length, "epicforms"), gs(e.length)), h = [
       { key: "form", label: me("Form", "epicforms") },
       { key: "day", label: me("Today", "epicforms"), numeric: !0 },
@@ -59261,12 +59261,12 @@ Minimum version required to store current data is: ` + A + `.
     ], p = e.map((y) => {
       var C, v, b;
       return {
-        form: /* @__PURE__ */ c.createElement(hCe, { form: y }),
+        form: /* @__PURE__ */ c.createElement(h2e, { form: y }),
         day: Number((C = y.statistics) == null ? void 0 : C.day) || 0,
         week: Number((v = y.statistics) == null ? void 0 : v.week) || 0,
         month: Number((b = y.statistics) == null ? void 0 : b.month) || 0,
-        last: /* @__PURE__ */ c.createElement("span", { className: "ef-last" }, gCe(y.lastEntryUTC)),
-        actions: /* @__PURE__ */ c.createElement(pCe, { form: y })
+        last: /* @__PURE__ */ c.createElement("span", { className: "ef-last" }, g2e(y.lastEntryUTC)),
+        actions: /* @__PURE__ */ c.createElement(p2e, { form: y })
       };
     });
     return /* @__PURE__ */ c.createElement("div", { className: "epicforms-kit admin-page ef-forms" }, /* @__PURE__ */ c.createElement(vl, { title: me("Forms", "epicforms"), sub: i && !e.length ? null : g }, u && /* @__PURE__ */ c.createElement(
@@ -59281,10 +59281,10 @@ Minimum version required to store current data is: ` + A + `.
       }
     )), /* @__PURE__ */ c.createElement(ci, null, 0 < e.length ? /* @__PURE__ */ c.createElement(D3, { columns: h, rows: p }) : !i && (r ? /* @__PURE__ */ c.createElement(W1, null, Dn(me("No forms match “%s”.", "epicforms"), r)) : /* @__PURE__ */ c.createElement("div", { className: "ef-forms__first" }, /* @__PURE__ */ c.createElement(ux, { label: me("Create your first form", "epicforms"), className: "btn btn__create-first-form" }))), n && !i && /* @__PURE__ */ c.createElement("div", { className: "ef-entries__more" }, /* @__PURE__ */ c.createElement(Sn, { onClick: () => o() }, me("Load more", "epicforms")), t && /* @__PURE__ */ c.createElement("p", { className: "ef-error", role: "alert" }, me("Couldn’t load more forms. Try again.", "epicforms")))));
   }
-  function yCe() {
-    return /* @__PURE__ */ c.createElement(cCe, null, /* @__PURE__ */ c.createElement(CCe, null));
+  function y2e() {
+    return /* @__PURE__ */ c.createElement(c2e, null, /* @__PURE__ */ c.createElement(C2e, null));
   }
-  const bx = qt(null), vCe = ({ children: e }) => {
+  const bx = qt(null), v2e = ({ children: e }) => {
     const [n, t] = ue({ from: "/", to: "/" }), o = Xi();
     return Te(() => {
       t((i) => ({
@@ -59301,7 +59301,7 @@ Minimum version required to store current data is: ` + A + `.
       ...e
     };
   }
-  function bCe({ uid: e, spam: n, canMarkSpam: t, onSpamChange: o }) {
+  function b2e({ uid: e, spam: n, canMarkSpam: t, onSpamChange: o }) {
     const [i, r] = ue(!1), [a, s] = ue(""), l = (d, m, f) => () => {
       i || (r(!0), d(e).then((g) => {
         o(m), s(f(g));
@@ -59317,10 +59317,10 @@ Minimum version required to store current data is: ` + A + `.
       () => "Moved to spam. Anything already sent for this entry stays sent."
     ) }, "Mark as spam") : null, notice: a };
   }
-  function wCe({ response: e, onSpamChange: n = () => {
+  function w2e({ response: e, onSpamChange: n = () => {
   } }) {
     var d, m, f, g, h;
-    const { from: t } = wx(), o = al(), { openPopup: i } = Fn(), r = bCe({ ...e, onSpamChange: n }), a = (f = (m = (d = window.__EPICFORMBUILDER__) == null ? void 0 : d.__USER__) == null ? void 0 : m.settings) == null ? void 0 : f.timezone, s = i0({ timestamp: e.createdUTC, timezone: a, format: "dd MMM, yyyy HH:mm" }), l = () => {
+    const { from: t } = wx(), o = al(), { openPopup: i } = Fn(), r = b2e({ ...e, onSpamChange: n }), a = (f = (m = (d = window.__EPICFORMBUILDER__) == null ? void 0 : d.__USER__) == null ? void 0 : m.settings) == null ? void 0 : f.timezone, s = i0({ timestamp: e.createdUTC, timezone: a, format: "dd MMM, yyyy HH:mm" }), l = () => {
       if (e.spam) {
         gx(i, e.uid, () => o(t));
         return;
@@ -59351,11 +59351,11 @@ Minimum version required to store current data is: ` + A + `.
       /* @__PURE__ */ c.createElement(Sn, { variant: "danger", onClick: l }, "Delete")
     ), u.map((p) => /* @__PURE__ */ c.createElement("p", { key: p, className: "ef-entry__note" }, p)), r.notice && /* @__PURE__ */ c.createElement("p", { role: "status", className: "ef-entry__notice" }, r.notice));
   }
-  const ECe = (e) => typeof e == "string" && e.startsWith("data:image/");
-  function SCe({ id: e, label: n, value: t }) {
-    return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, ECe(t) ? /* @__PURE__ */ c.createElement("img", { src: t, alt: "", style: { maxWidth: "100%" } }) : q3(t) || /* @__PURE__ */ c.createElement("em", null, "empty"))));
+  const E2e = (e) => typeof e == "string" && e.startsWith("data:image/");
+  function S2e({ id: e, label: n, value: t }) {
+    return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, E2e(t) ? /* @__PURE__ */ c.createElement("img", { src: t, alt: "", style: { maxWidth: "100%" } }) : q3(t) || /* @__PURE__ */ c.createElement("em", null, "empty"))));
   }
-  function _Ce({ id: e, label: n, value: t, format: o }) {
+  function _2e({ id: e, label: n, value: t, format: o }) {
     let i = t;
     if (t) {
       const r = new Date(t);
@@ -59370,7 +59370,7 @@ Minimum version required to store current data is: ` + A + `.
     }
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, i || /* @__PURE__ */ c.createElement("em", null, "empty"))));
   }
-  function NCe({ id: e, label: n, value: t, format: o }) {
+  function N2e({ id: e, label: n, value: t, format: o }) {
     let i = t;
     if (t) {
       const r = new Date(t);
@@ -59385,16 +59385,16 @@ Minimum version required to store current data is: ` + A + `.
     }
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, i || /* @__PURE__ */ c.createElement("em", null, "empty"))));
   }
-  function TCe({ id: e, label: n, value: t }) {
+  function T2e({ id: e, label: n, value: t }) {
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, /* @__PURE__ */ c.createElement("div", { className: "response__email" }, t ? /* @__PURE__ */ c.createElement("a", { href: `mailto:${t}` }, t) : /* @__PURE__ */ c.createElement("em", null, "empty")))));
   }
-  function ACe({ id: e, label: n, value: t }) {
+  function A2e({ id: e, label: n, value: t }) {
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, /* @__PURE__ */ c.createElement("div", { className: "response__email" }, t ? "Yes" : "No"))));
   }
-  function DCe({ id: e, label: n, value: t }) {
+  function D2e({ id: e, label: n, value: t }) {
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, Array.isArray(t) ? 0 < t.length ? t.map((o, i) => /* @__PURE__ */ c.createElement("div", { key: `option_${e}_${i}`, className: "response__checkbox" }, /* @__PURE__ */ c.createElement("span", null, "Option: "), " ", o)) : /* @__PURE__ */ c.createElement("em", null, "empty") : t || /* @__PURE__ */ c.createElement("em", null, "empty"))));
   }
-  function xCe({ id: e, label: n, value: t, showRich: o }) {
+  function x2e({ id: e, label: n, value: t, showRich: o }) {
     const i = Ve(() => Sy(t), [t]);
     return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n)), /* @__PURE__ */ c.createElement(
       "div",
@@ -59404,7 +59404,7 @@ Minimum version required to store current data is: ` + A + `.
       o === !1 ? /* @__PURE__ */ c.createElement("div", { className: "response__item-text whitespace-pre-wrap" }, t) : /* @__PURE__ */ c.createElement("div", { className: "response__item-text", dangerouslySetInnerHTML: { __html: i } })
     ));
   }
-  function MCe(e) {
+  function M2e(e) {
     const n = Number(e);
     if (!Number.isFinite(n) || n < 0) return "";
     if (n < 1024) return `${n} B`;
@@ -59414,30 +59414,30 @@ Minimum version required to store current data is: ` + A + `.
       o /= 1024, i++;
     return `${Number(o.toFixed(1))} ${t[i]}`;
   }
-  const kCe = (e) => Array.isArray(e) ? e.filter((n) => n && typeof n == "object") : [];
-  function PCe({ id: e, label: n, required: t, value: o }) {
-    const i = kCe(o);
-    return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n, " ", t ? "*" : "")), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, i.length === 0 ? /* @__PURE__ */ c.createElement("em", null, "empty") : /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__warning" }, /* @__PURE__ */ c.createElement("div", { className: "response__warning-title" }, "Before you open a file"), /* @__PURE__ */ c.createElement("div", { className: "response__warning-text" }, "Files come from your visitors. Keep your antivirus up to date and only open files you expect.")), i.map((r, a) => /* @__PURE__ */ c.createElement("div", { key: `file_${e}_${r.id ?? a}`, className: "response__files" }, /* @__PURE__ */ c.createElement("div", { className: "response__files-item" }, /* @__PURE__ */ c.createElement("div", { className: "response__upload" }, /* @__PURE__ */ c.createElement("div", { className: "response__upload-text" }, String(r.name ?? "")), /* @__PURE__ */ c.createElement("div", { className: "response__upload-size" }, MCe(r.size)), r.link ? /* @__PURE__ */ c.createElement("a", { className: "btn", href: r.link, download: !0, style: { marginLeft: 12 } }, "Download") : /* @__PURE__ */ c.createElement("span", { className: "response__upload-size" }, "Not available")))))))));
+  const k2e = (e) => Array.isArray(e) ? e.filter((n) => n && typeof n == "object") : [];
+  function P2e({ id: e, label: n, required: t, value: o }) {
+    const i = k2e(o);
+    return /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-title" }, n, " ", t ? "*" : "")), /* @__PURE__ */ c.createElement("div", { className: "response__item" }, /* @__PURE__ */ c.createElement("div", { className: "response__item-text" }, i.length === 0 ? /* @__PURE__ */ c.createElement("em", null, "empty") : /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("div", { className: "response__warning" }, /* @__PURE__ */ c.createElement("div", { className: "response__warning-title" }, "Before you open a file"), /* @__PURE__ */ c.createElement("div", { className: "response__warning-text" }, "Files come from your visitors. Keep your antivirus up to date and only open files you expect.")), i.map((r, a) => /* @__PURE__ */ c.createElement("div", { key: `file_${e}_${r.id ?? a}`, className: "response__files" }, /* @__PURE__ */ c.createElement("div", { className: "response__files-item" }, /* @__PURE__ */ c.createElement("div", { className: "response__upload" }, /* @__PURE__ */ c.createElement("div", { className: "response__upload-text" }, String(r.name ?? "")), /* @__PURE__ */ c.createElement("div", { className: "response__upload-size" }, M2e(r.size)), r.link ? /* @__PURE__ */ c.createElement("a", { className: "btn", href: r.link, download: !0, style: { marginLeft: 12 } }, "Download") : /* @__PURE__ */ c.createElement("span", { className: "response__upload-size" }, "Not available")))))))));
   }
-  function OCe({ blurred: e, fields: n, response: t }) {
+  function O2e({ blurred: e, fields: n, response: t }) {
     const o = {
-      Email: (i, r) => /* @__PURE__ */ c.createElement(TCe, { key: i, ...r }),
-      Checkbox: (i, r) => /* @__PURE__ */ c.createElement(DCe, { key: i, ...r }),
-      Confirm: (i, r) => /* @__PURE__ */ c.createElement(ACe, { key: i, ...r }),
-      Paragraph: (i, r) => /* @__PURE__ */ c.createElement(xCe, { key: i, ...r }),
-      Date: (i, r) => /* @__PURE__ */ c.createElement(_Ce, { key: i, ...r }),
-      Time: (i, r) => /* @__PURE__ */ c.createElement(NCe, { key: i, ...r }),
-      File: (i, r) => /* @__PURE__ */ c.createElement(PCe, { key: i, ...r })
+      Email: (i, r) => /* @__PURE__ */ c.createElement(T2e, { key: i, ...r }),
+      Checkbox: (i, r) => /* @__PURE__ */ c.createElement(D2e, { key: i, ...r }),
+      Confirm: (i, r) => /* @__PURE__ */ c.createElement(A2e, { key: i, ...r }),
+      Paragraph: (i, r) => /* @__PURE__ */ c.createElement(x2e, { key: i, ...r }),
+      Date: (i, r) => /* @__PURE__ */ c.createElement(_2e, { key: i, ...r }),
+      Time: (i, r) => /* @__PURE__ */ c.createElement(N2e, { key: i, ...r }),
+      File: (i, r) => /* @__PURE__ */ c.createElement(P2e, { key: i, ...r })
     };
     return /* @__PURE__ */ c.createElement("div", { className: "ef-entry__answers" }, Object.keys(n).map((i) => {
       var s;
       const r = n[i];
       if (Y3(r.component)) return null;
       const a = (s = St.getEditorPart(r.component)) == null ? void 0 : s.Response;
-      return /* @__PURE__ */ c.createElement("div", { key: `submission_${r.component}_${r.id}`, className: "response__row", style: { ...e && { filter: "blur(4px)" } } }, o[r.component] ? o[r.component](r.id, r) : a ? /* @__PURE__ */ c.createElement(a, { key: r.id, response: t, ...r }) : /* @__PURE__ */ c.createElement(SCe, { key: r.id, ...r }));
+      return /* @__PURE__ */ c.createElement("div", { key: `submission_${r.component}_${r.id}`, className: "response__row", style: { ...e && { filter: "blur(4px)" } } }, o[r.component] ? o[r.component](r.id, r) : a ? /* @__PURE__ */ c.createElement(a, { key: r.id, response: t, ...r }) : /* @__PURE__ */ c.createElement(S2e, { key: r.id, ...r }));
     }));
   }
-  const RCe = {
+  const R2e = {
     skipped: "Not sent",
     skipped_condition: "Not sent: condition not met",
     skipped_spam: "Not sent: marked as spam",
@@ -59450,19 +59450,19 @@ Minimum version required to store current data is: ` + A + `.
       case "failed":
         return "Failed";
       default:
-        return RCe[e == null ? void 0 : e.status] || "Unknown";
+        return R2e[e == null ? void 0 : e.status] || "Unknown";
     }
   }
-  function LCe(e) {
+  function L2e(e) {
     return e === "sent" ? "#15803d" : e === "failed" ? "#b91c1c" : "#64748b";
   }
-  function ICe(e) {
+  function I2e(e) {
     return (e || []).every((n) => n.email) ? "Emails" : "Emails and other actions";
   }
-  function BCe(e) {
+  function B2e(e) {
     return e ? e.status === "sent" ? e.email ? "Sent to your mail server again." : "Sent again." : e.status === "failed" ? "It failed again. See the reason above." : Ex(e) + "." : "";
   }
-  const FCe = (e) => {
+  const F2e = (e) => {
     var n, t, o;
     return i0({
       timestamp: e,
@@ -59470,7 +59470,7 @@ Minimum version required to store current data is: ` + A + `.
       format: "dd MMM, yyyy HH:mm"
     });
   };
-  function zCe({ uid: e, log: n, onChange: t = () => {
+  function z2e({ uid: e, log: n, onChange: t = () => {
   } }) {
     const [o, i] = ue(null), [r, a] = ue({});
     if (!n || !Array.isArray(n.rows) || n.rows.length === 0)
@@ -59480,12 +59480,12 @@ Minimum version required to store current data is: ` + A + `.
         const d = (u == null ? void 0 : u.actionLog) || n;
         t(d);
         const m = (d.rows || []).find((f) => f.actionId === l);
-        a((f) => ({ ...f, [l]: BCe(m) }));
+        a((f) => ({ ...f, [l]: B2e(m) }));
       }).catch((u) => a((d) => ({ ...d, [l]: (u == null ? void 0 : u.message) || "Something went wrong. Please try again." }))).finally(() => i(null)));
     };
-    return /* @__PURE__ */ c.createElement(ci, { className: "response__actions" }, /* @__PURE__ */ c.createElement(Ei, { title: ICe(n.rows) }), /* @__PURE__ */ c.createElement("div", { className: "ef-entry__actions" }, n.blocked && /* @__PURE__ */ c.createElement("p", { className: "response__actions-blocked ef-entry__muted" }, n.blocked), /* @__PURE__ */ c.createElement("ul", { className: "ef-entry__action-list" }, n.rows.map((l) => /* @__PURE__ */ c.createElement("li", { key: l.actionId, className: "response__action", "data-status": l.status }, /* @__PURE__ */ c.createElement("div", { className: "ef-entry__action-text" }, /* @__PURE__ */ c.createElement("div", null, /* @__PURE__ */ c.createElement("strong", null, l.name), l.detail ? /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " ", l.detail) : null, !l.removed && !l.active ? /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " (switched off in the form)") : null), /* @__PURE__ */ c.createElement("div", null, /* @__PURE__ */ c.createElement("span", { className: "response__action-status", style: { color: LCe(l.status) } }, Ex(l)), /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " · ", FCe(l.utc)), l.attempts > 1 ? /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " · ", l.attempts, " attempts") : null), l.reason && /* @__PURE__ */ c.createElement("div", { className: "response__action-reason" }, l.reason), r[l.actionId] && /* @__PURE__ */ c.createElement("div", { role: "status" }, r[l.actionId])), l.canResend && /* @__PURE__ */ c.createElement(Sn, { size: "sm", disabled: o !== null, onClick: s(l.actionId) }, o === l.actionId ? "Sending…" : "Resend"))))));
+    return /* @__PURE__ */ c.createElement(ci, { className: "response__actions" }, /* @__PURE__ */ c.createElement(Ei, { title: I2e(n.rows) }), /* @__PURE__ */ c.createElement("div", { className: "ef-entry__actions" }, n.blocked && /* @__PURE__ */ c.createElement("p", { className: "response__actions-blocked ef-entry__muted" }, n.blocked), /* @__PURE__ */ c.createElement("ul", { className: "ef-entry__action-list" }, n.rows.map((l) => /* @__PURE__ */ c.createElement("li", { key: l.actionId, className: "response__action", "data-status": l.status }, /* @__PURE__ */ c.createElement("div", { className: "ef-entry__action-text" }, /* @__PURE__ */ c.createElement("div", null, /* @__PURE__ */ c.createElement("strong", null, l.name), l.detail ? /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " ", l.detail) : null, !l.removed && !l.active ? /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " (switched off in the form)") : null), /* @__PURE__ */ c.createElement("div", null, /* @__PURE__ */ c.createElement("span", { className: "response__action-status", style: { color: L2e(l.status) } }, Ex(l)), /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " · ", F2e(l.utc)), l.attempts > 1 ? /* @__PURE__ */ c.createElement("span", { className: "ef-entry__muted" }, " · ", l.attempts, " attempts") : null), l.reason && /* @__PURE__ */ c.createElement("div", { className: "response__action-reason" }, l.reason), r[l.actionId] && /* @__PURE__ */ c.createElement("div", { role: "status" }, r[l.actionId])), l.canResend && /* @__PURE__ */ c.createElement(Sn, { size: "sm", disabled: o !== null, onClick: s(l.actionId) }, o === l.actionId ? "Sending…" : "Resend"))))));
   }
-  function UCe() {
+  function U2e() {
     const { uid: e } = sl(), { from: n } = wx(), [t, o] = ue(
       {
         preloader: !0,
@@ -59525,23 +59525,23 @@ Minimum version required to store current data is: ` + A + `.
       o((s) => ({ ...s, ...a })), S4(e).then((s) => o((l) => ({ ...l, actionLog: s.actionLog || null }))).catch(() => {
       });
     }, r = (a) => o((s) => ({ ...s, actionLog: a }));
-    return t.preloader ? /* @__PURE__ */ c.createElement(j3, null) : /* @__PURE__ */ c.createElement("div", { className: "epicforms-kit admin-page ef-entry response" }, t.redirect ? /* @__PURE__ */ c.createElement(GM, { to: n }) : null, /* @__PURE__ */ c.createElement(wCe, { response: t, onSpamChange: i }), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: "Answers" }), /* @__PURE__ */ c.createElement(OCe, { blurred: t.blurred, fields: t.fields, response: t })), /* @__PURE__ */ c.createElement(zCe, { uid: e, log: t.actionLog, onChange: r }));
+    return t.preloader ? /* @__PURE__ */ c.createElement(j3, null) : /* @__PURE__ */ c.createElement("div", { className: "epicforms-kit admin-page ef-entry response" }, t.redirect ? /* @__PURE__ */ c.createElement(GM, { to: n }) : null, /* @__PURE__ */ c.createElement(w2e, { response: t, onSpamChange: i }), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: "Answers" }), /* @__PURE__ */ c.createElement(O2e, { blurred: t.blurred, fields: t.fields, response: t })), /* @__PURE__ */ c.createElement(z2e, { uid: e, log: t.actionLog, onChange: r }));
   }
   function Sx(e) {
     return Pu(new Date(e * 1e3), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
-  function HCe(e) {
+  function H2e(e) {
     return e >= 1024 * 1024 ? (e / (1024 * 1024)).toFixed(1) + " MB" : Math.max(1, Math.round(e / 1024)) + " KB";
   }
-  function GCe({ day: e, name: n, size: t }) {
+  function G2e({ day: e, name: n, size: t }) {
     const o = rg(e, { weekday: "short", day: "numeric", month: "short" }), i = /^\d{4}-\d{2}-\d{2}\.log$/.test(n || "") ? " " + me("(older file)", "epicforms") : "";
-    return o + i + " · " + HCe(t);
+    return o + i + " · " + H2e(t);
   }
   const _x = () => me("That didn’t work. Please try again.", "epicforms");
   function Fc(e) {
     return typeof e != "string" || !e.includes("&") ? e || "" : new DOMParser().parseFromString(e, "text/html").documentElement.textContent ?? "";
   }
-  function $Ce({ problem: e, onSorted: n, newestDay: t }) {
+  function $2e({ problem: e, onSorted: n, newestDay: t }) {
     const [o, i] = ue(!1), [r, a] = ue(!1), s = async () => {
       i(!0), a(!1);
       try {
@@ -59561,7 +59561,7 @@ Minimum version required to store current data is: ` + A + `.
     ) : e.action && /* @__PURE__ */ c.createElement(Yi, { className: "ef-btn ef-btn--primary", to: e.action.route }, Fc(e.action.label)), /* @__PURE__ */ c.createElement(Sn, { disabled: o, onClick: s }, me("Hide, it’s sorted", "epicforms")))), r && /* @__PURE__ */ c.createElement("p", { className: "logs-page__error", role: "alert" }, _x()), /* @__PURE__ */ c.createElement("details", { className: "logs-page__details" }, /* @__PURE__ */ c.createElement("summary", null, me("Technical details for support", "epicforms")), /* @__PURE__ */ c.createElement("pre", null, (e.raw || []).join(`
 `))));
   }
-  function VCe() {
+  function V2e() {
     const [e, n] = ue(null), [t, o] = ue(!1), [i, r] = ue([]), [a, s] = ue(!1), [l, u] = ue(null), [d, m] = ue(!1), [f, g] = ue(!1), [h, p] = ue(!1), [y, C] = ue(""), [v, b] = ue(!1);
     Te(() => {
       let x = !0;
@@ -59597,7 +59597,7 @@ Minimum version required to store current data is: ` + A + `.
     ), !t && !e && /* @__PURE__ */ c.createElement("div", { className: "logs-page__summary logs-page__summary_neutral", role: "status" }, /* @__PURE__ */ c.createElement("strong", null, me("Checking for problems…", "epicforms"))), t && /* @__PURE__ */ c.createElement("div", { className: "logs-page__summary logs-page__summary_neutral" }, /* @__PURE__ */ c.createElement("strong", null, me("Couldn’t check for problems right now", "epicforms")), /* @__PURE__ */ c.createElement("span", null, me("Reload the page to try again. If it keeps happening, download a day’s log below and send it to support.", "epicforms"))), !t && e && (M.length > 0 ? /* @__PURE__ */ c.createElement("div", { className: "logs-page__summary logs-page__summary_bad" }, /* @__PURE__ */ c.createElement("strong", null, Dn(
       gr("%d thing needs a look", "%d things need a look", M.length, "epicforms"),
       M.length
-    )), /* @__PURE__ */ c.createElement("span", null, me("From the last 7 days, newest first. Each one says what to do.", "epicforms"))) : /* @__PURE__ */ c.createElement("div", { className: "logs-page__summary logs-page__summary_good" }, /* @__PURE__ */ c.createElement("strong", null, me("Everything is working", "epicforms")), /* @__PURE__ */ c.createElement("span", null, me("No problems with payments, emails, add-ons or spam checks in the last 7 days.", "epicforms")))), !t && M.map((x) => /* @__PURE__ */ c.createElement($Ce, { key: x.key, problem: x, onSorted: S, newestDay: i[0] })), !t && A.length > 0 && /* @__PURE__ */ c.createElement("div", { className: "logs-page__quiet" }, /* @__PURE__ */ c.createElement("div", { className: "logs-page__quiet-line" }, /* @__PURE__ */ c.createElement("span", null, Dn(gr("%d other thing was recorded that needs nothing from you.", "%d other things were recorded that need nothing from you.", A.length, "epicforms"), A.length)), /* @__PURE__ */ c.createElement("button", { type: "button", className: "ef-link", onClick: () => p((x) => !x) }, me(h ? "Hide them" : "Show them", "epicforms"))), h && /* @__PURE__ */ c.createElement("ul", null, A.map((x, I) => /* @__PURE__ */ c.createElement("li", { key: I }, Fc(x.title), " ", /* @__PURE__ */ c.createElement("span", { className: "logs-page__count" }, "× ", x.count))))), /* @__PURE__ */ c.createElement(ci, { className: "logs-page__panel" }, /* @__PURE__ */ c.createElement(Ei, { title: me("Logs for support", "epicforms") }), /* @__PURE__ */ c.createElement("div", { className: "logs-page__panel-body" }, /* @__PURE__ */ c.createElement("div", { className: "logs-page__switch" }, /* @__PURE__ */ c.createElement(
+    )), /* @__PURE__ */ c.createElement("span", null, me("From the last 7 days, newest first. Each one says what to do.", "epicforms"))) : /* @__PURE__ */ c.createElement("div", { className: "logs-page__summary logs-page__summary_good" }, /* @__PURE__ */ c.createElement("strong", null, me("Everything is working", "epicforms")), /* @__PURE__ */ c.createElement("span", null, me("No problems with payments, emails, add-ons or spam checks in the last 7 days.", "epicforms")))), !t && M.map((x) => /* @__PURE__ */ c.createElement($2e, { key: x.key, problem: x, onSorted: S, newestDay: i[0] })), !t && A.length > 0 && /* @__PURE__ */ c.createElement("div", { className: "logs-page__quiet" }, /* @__PURE__ */ c.createElement("div", { className: "logs-page__quiet-line" }, /* @__PURE__ */ c.createElement("span", null, Dn(gr("%d other thing was recorded that needs nothing from you.", "%d other things were recorded that need nothing from you.", A.length, "epicforms"), A.length)), /* @__PURE__ */ c.createElement("button", { type: "button", className: "ef-link", onClick: () => p((x) => !x) }, me(h ? "Hide them" : "Show them", "epicforms"))), h && /* @__PURE__ */ c.createElement("ul", null, A.map((x, I) => /* @__PURE__ */ c.createElement("li", { key: I }, Fc(x.title), " ", /* @__PURE__ */ c.createElement("span", { className: "logs-page__count" }, "× ", x.count))))), /* @__PURE__ */ c.createElement(ci, { className: "logs-page__panel" }, /* @__PURE__ */ c.createElement(Ei, { title: me("Logs for support", "epicforms") }), /* @__PURE__ */ c.createElement("div", { className: "logs-page__panel-body" }, /* @__PURE__ */ c.createElement("div", { className: "logs-page__switch" }, /* @__PURE__ */ c.createElement(
       Zl,
       {
         checked: N,
@@ -59605,7 +59605,7 @@ Minimum version required to store current data is: ` + A + `.
         onChange: k,
         label: N ? Dn(me("Debug logging is on until %s", "epicforms"), Sx(E)) : me("Debug logging is off", "epicforms")
       }
-    )), /* @__PURE__ */ c.createElement("p", { className: "logs-page__hint" }, me(N ? "Epic Forms is recording every request to other services and each step of its integrations. It turns itself off after 7 days, or turn it off when you have what you need." : "Errors are always recorded. Turn this on to pinpoint a problem: Epic Forms will also record every request to other services and each step of its integrations, for 7 days.", "epicforms")), f && /* @__PURE__ */ c.createElement("p", { className: "logs-page__error", role: "alert" }, _x()), !D && d && t && /* @__PURE__ */ c.createElement("p", { className: "logs-page__error", role: "alert" }, me("Couldn’t tell whether debug logging is on. Reload the page to try again.", "epicforms")), /* @__PURE__ */ c.createElement("div", { className: "logs-page__download" }, /* @__PURE__ */ c.createElement("label", { htmlFor: "logs-day" }, me("Download one day’s log:", "epicforms")), /* @__PURE__ */ c.createElement("select", { id: "logs-day", className: "ef-select", value: y, onChange: (x) => C(x.target.value) }, i.map((x) => /* @__PURE__ */ c.createElement("option", { key: x.name, value: x.name }, GCe(x)))), /* @__PURE__ */ c.createElement(
+    )), /* @__PURE__ */ c.createElement("p", { className: "logs-page__hint" }, me(N ? "Epic Forms is recording every request to other services and each step of its integrations. It turns itself off after 7 days, or turn it off when you have what you need." : "Errors are always recorded. Turn this on to pinpoint a problem: Epic Forms will also record every request to other services and each step of its integrations, for 7 days.", "epicforms")), f && /* @__PURE__ */ c.createElement("p", { className: "logs-page__error", role: "alert" }, _x()), !D && d && t && /* @__PURE__ */ c.createElement("p", { className: "logs-page__error", role: "alert" }, me("Couldn’t tell whether debug logging is on. Reload the page to try again.", "epicforms")), /* @__PURE__ */ c.createElement("div", { className: "logs-page__download" }, /* @__PURE__ */ c.createElement("label", { htmlFor: "logs-day" }, me("Download one day’s log:", "epicforms")), /* @__PURE__ */ c.createElement("select", { id: "logs-day", className: "ef-select", value: y, onChange: (x) => C(x.target.value) }, i.map((x) => /* @__PURE__ */ c.createElement("option", { key: x.name, value: x.name }, G2e(x)))), /* @__PURE__ */ c.createElement(
       Sn,
       {
         disabled: !R,
@@ -59615,7 +59615,7 @@ Minimum version required to store current data is: ` + A + `.
     ), /* @__PURE__ */ c.createElement("span", { className: "logs-page__note" }, me("Logs older than 30 days are deleted.", "epicforms"))), a && /* @__PURE__ */ c.createElement("p", { className: "logs-page__error", role: "alert" }, me("Couldn’t list the log files. Reload the page to try again.", "epicforms")))));
   }
   const bb = (e) => typeof e != "string" || e.trim() === "";
-  function KCe(e, n) {
+  function K2e(e, n) {
     if (e.service === "") return null;
     if (bb(e.siteKey)) return "Add the site key.";
     if (bb(e.secret) && !n) return "Add the secret key.";
@@ -59625,17 +59625,17 @@ Minimum version required to store current data is: ` + A + `.
     }
     return null;
   }
-  function WCe(e, n) {
+  function W2e(e, n) {
     return e === "valid" ? { ok: !0, text: `✓ Keys checked with ${n}` } : e === "unreachable" ? { ok: !0, text: `Saved. ${n} couldn’t be reached to check the keys.` } : { ok: !0, text: `Saved, but ${n} couldn’t confirm the keys from this page. Check that this site’s domain is allowed for the site key.` };
   }
-  function jCe(e, n) {
+  function j2e(e, n) {
     return e.service === "" && n.service !== "" && n.formsUsing > 0;
   }
-  function YCe(e) {
+  function Y2e(e) {
     return e === 1 ? "1 published form uses the spam check. It will stop being checked until you add keys again." : `${e} published forms use the spam check. They will stop being checked until you add keys again.`;
   }
-  const qCe = 1e4, ZCe = 100;
-  function XCe(e, n, t) {
+  const q2e = 1e4, Z2e = 100;
+  function X2e(e, n, t) {
     return new Promise((o, i) => {
       const r = setTimeout(() => i(new Error(`${t} timed out`)), n);
       e.then(
@@ -59648,11 +59648,11 @@ Minimum version required to store current data is: ` + A + `.
       );
     });
   }
-  function JCe(e, n = window) {
+  function J2e(e, n = window) {
     const t = e;
     return !t || typeof t.render != "function" || typeof t.execute != "function" || t === n.hcaptcha ? !1 : typeof t.getRespKey != "function" && typeof t.setData != "function";
   }
-  const QCe = {
+  const Q2e = {
     turnstile: {
       src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=epicformsTurnstileReady",
       onload: "epicformsTurnstileReady",
@@ -59672,29 +59672,29 @@ Minimum version required to store current data is: ` + A + `.
   };
   function wb(e, n) {
     const t = n;
-    return e === "turnstile" ? t.turnstile && typeof t.turnstile.render == "function" ? t.turnstile : null : e === "hcaptcha" ? t.hcaptcha && typeof t.hcaptcha.render == "function" ? t.hcaptcha : null : JCe(t.grecaptcha, n) ? t.grecaptcha : null;
+    return e === "turnstile" ? t.turnstile && typeof t.turnstile.render == "function" ? t.turnstile : null : e === "hcaptcha" ? t.hcaptcha && typeof t.hcaptcha.render == "function" ? t.hcaptcha : null : J2e(t.grecaptcha, n) ? t.grecaptcha : null;
   }
   function Eb(e, n) {
     return e !== "recaptcha" || typeof n.ready != "function" ? Promise.resolve(n) : new Promise((t) => n.ready(() => t(n)));
   }
   const Rp = /* @__PURE__ */ new Map();
-  function e2e(e, n = document, t = window) {
+  function eCe(e, n = document, t = window) {
     const o = Rp.get(e);
     if (o) return o;
-    const i = XCe(new Promise((r, a) => {
+    const i = X2e(new Promise((r, a) => {
       const s = () => {
         const l = wb(e, t);
         if (l) return void Eb(e, l).then(r);
         if (e === "recaptcha" && t.grecaptcha)
           return a(new Error("window.grecaptcha belongs to another script"));
-        const u = QCe[e];
+        const u = Q2e[e];
         let d = !1;
         const m = (y) => {
           d || (d = !0, clearInterval(g), Eb(e, y).then(r));
         }, f = () => {
           const y = wb(e, t);
           y && m(y);
-        }, g = setInterval(f, ZCe);
+        }, g = setInterval(f, Z2e);
         t[u.onload] = f;
         const h = [...n.querySelectorAll("script[src]")].find((y) => u.match.test(y.src));
         if (h) {
@@ -59707,11 +59707,11 @@ Minimum version required to store current data is: ` + A + `.
         }, n.head.appendChild(p);
       };
       n.readyState === "loading" ? n.addEventListener("DOMContentLoaded", s, { once: !0 }) : s();
-    }), qCe, `${e} script`);
+    }), q2e, `${e} script`);
     return Rp.set(e, i), i.catch(() => Rp.delete(e)), i;
   }
   const Sb = /* @__PURE__ */ new WeakMap();
-  function t2e(e, n, t, o) {
+  function tCe(e, n, t, o) {
     return e === "turnstile" ? new Promise((i) => {
       let r = null, a = !1;
       const s = (l) => {
@@ -59794,8 +59794,8 @@ Minimum version required to store current data is: ` + A + `.
       }
     })();
   }
-  const n2e = { load: e2e, run: t2e, timeoutMs: 15e3 };
-  async function o2e(e, n, t = n2e) {
+  const nCe = { load: eCe, run: tCe, timeoutMs: 15e3 };
+  async function oCe(e, n, t = nCe) {
     const o = document.createElement("div");
     o.setAttribute("aria-hidden", "true"), o.style.cssText = "position:absolute;left:-10000px;top:0;width:1px;height:1px;overflow:hidden", document.body.appendChild(o);
     let i;
@@ -59815,13 +59815,13 @@ Minimum version required to store current data is: ` + A + `.
     }
   }
   const Lp = { service: "", siteKey: "", threshold: 0.5, hasSecret: !1, formsUsing: 0 };
-  function i2e({ saved: e }) {
+  function iCe({ saved: e }) {
     const [n, t] = ue({ ...Lp, ...e ?? {} }), [o, i] = ue({ service: "", siteKey: "", secret: "", threshold: 0.5 }), [r, a] = ue(!1), [s, l] = ue(!1), [u, d] = ue(!1), [m, f] = ue(null);
     Te(() => {
       const b = { ...Lp, ...e ?? {} };
       t(b), i({ service: b.service, siteKey: b.siteKey, secret: "", threshold: b.threshold }), a(!1);
     }, [e]);
-    const g = n.hasSecret && n.service === o.service && o.service !== "", h = l2.find((b) => b.slug === o.service), p = KCe(o, g && !r), y = (b, S) => {
+    const g = n.hasSecret && n.service === o.service && o.service !== "", h = lC.find((b) => b.slug === o.service), p = K2e(o, g && !r), y = (b, S) => {
       i((E) => ({ ...E, [b]: S })), f(null), d(!1);
     };
     async function C() {
@@ -59830,11 +59830,11 @@ Minimum version required to store current data is: ` + A + `.
         const b = { service: o.service, siteKey: o.siteKey.trim(), threshold: Number(o.threshold) };
         if (o.secret.trim() !== "" && (b.secret = o.secret.trim()), o.service !== "") {
           l("checking");
-          const N = await o2e(o.service, o.siteKey);
+          const N = await oCe(o.service, o.siteKey);
           N && (b.token = N), l(!0);
         }
         const S = await vP(b), E = { ...Lp, ...S.spam_check };
-        t(E), i({ service: E.service, siteKey: E.siteKey, secret: "", threshold: E.threshold }), a(!1), YS({ service: E.service, siteKeySet: E.siteKey !== "", secretSet: E.hasSecret }), E.service === "" ? f({ ok: !0, text: "Saved. Forms are no longer checked." }) : f(WCe(S.check, g3(E.service)));
+        t(E), i({ service: E.service, siteKey: E.siteKey, secret: "", threshold: E.threshold }), a(!1), YS({ service: E.service, siteKeySet: E.siteKey !== "", secretSet: E.hasSecret }), E.service === "" ? f({ ok: !0, text: "Saved. Forms are no longer checked." }) : f(W2e(S.check, g3(E.service)));
       } catch (b) {
         f({ ok: !1, text: (b == null ? void 0 : b.message) || "The keys could not be saved." });
       } finally {
@@ -59846,7 +59846,7 @@ Minimum version required to store current data is: ` + A + `.
         f({ ok: !1, text: p });
         return;
       }
-      if (jCe(o, n)) {
+      if (j2e(o, n)) {
         d(!0);
         return;
       }
@@ -59861,7 +59861,7 @@ Minimum version required to store current data is: ` + A + `.
         onChange: (b) => y("service", b.target.value)
       },
       /* @__PURE__ */ c.createElement("option", { value: "" }, "None"),
-      l2.map((b) => /* @__PURE__ */ c.createElement("option", { key: b.slug, value: b.slug }, b.name))
+      lC.map((b) => /* @__PURE__ */ c.createElement("option", { key: b.slug, value: b.slug }, b.name))
     )), h && /* @__PURE__ */ c.createElement(c.Fragment, null, /* @__PURE__ */ c.createElement("label", { className: "ef-field" }, /* @__PURE__ */ c.createElement("span", null, "Site key"), /* @__PURE__ */ c.createElement(
       "input",
       {
@@ -59897,10 +59897,10 @@ Minimum version required to store current data is: ` + A + `.
         disabled: s,
         onChange: (b) => y("threshold", b.target.value)
       }
-    ), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Google scores every visitor from 0.0 (very likely a bot) to 1.0 (very likely a person). Entries below this go to Spam. 0.5 suits most sites.")), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, h.keysWhere, " ", /* @__PURE__ */ c.createElement("a", { className: "ef-link", href: h.keysUrl, target: "_blank", rel: "noopener noreferrer" }, "Get your keys"))), u ? /* @__PURE__ */ c.createElement("div", { role: "alert", className: "ef-settings__confirm" }, YCe(n.formsUsing), /* @__PURE__ */ c.createElement("div", { className: "ef-settings__buttons" }, /* @__PURE__ */ c.createElement(Sn, { variant: "primary", onClick: () => void C() }, "Remove keys"), /* @__PURE__ */ c.createElement(Sn, { onClick: () => d(!1) }, "Cancel"))) : /* @__PURE__ */ c.createElement("div", { className: "ef-settings__buttons" }, /* @__PURE__ */ c.createElement(Sn, { variant: "primary", disabled: s, onClick: v }, s === "checking" ? "Checking keys…" : s ? "Saving…" : "Save"), m && /* @__PURE__ */ c.createElement("span", { role: "status", className: m.ok ? "ef-settings__ok" : "ef-settings__error" }, m.text)), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Forms use this only where you add the Spam check action. Entries the check doubts go to Spam; nobody is refused."));
+    ), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Google scores every visitor from 0.0 (very likely a bot) to 1.0 (very likely a person). Entries below this go to Spam. 0.5 suits most sites.")), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, h.keysWhere, " ", /* @__PURE__ */ c.createElement("a", { className: "ef-link", href: h.keysUrl, target: "_blank", rel: "noopener noreferrer" }, "Get your keys"))), u ? /* @__PURE__ */ c.createElement("div", { role: "alert", className: "ef-settings__confirm" }, Y2e(n.formsUsing), /* @__PURE__ */ c.createElement("div", { className: "ef-settings__buttons" }, /* @__PURE__ */ c.createElement(Sn, { variant: "primary", onClick: () => void C() }, "Remove keys"), /* @__PURE__ */ c.createElement(Sn, { onClick: () => d(!1) }, "Cancel"))) : /* @__PURE__ */ c.createElement("div", { className: "ef-settings__buttons" }, /* @__PURE__ */ c.createElement(Sn, { variant: "primary", disabled: s, onClick: v }, s === "checking" ? "Checking keys…" : s ? "Saving…" : "Save"), m && /* @__PURE__ */ c.createElement("span", { role: "status", className: m.ok ? "ef-settings__ok" : "ef-settings__error" }, m.text)), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Forms use this only where you add the Spam check action. Entries the check doubts go to Spam; nobody is refused."));
   }
   const Ip = "epicforms_hide_embed_popup";
-  function r2e() {
+  function rCe() {
     var N, D;
     const [e, n] = ue(
       localStorage.getItem(Ip) === "1"
@@ -59941,7 +59941,7 @@ Minimum version required to store current data is: ` + A + `.
         disabled: !l || h,
         label: "Catch spam bots with a hidden field on every form"
       }
-    ), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Visitors never see this field. Bots that fill it in go to the Spam folder. Separately, a submission sent within 2 seconds of the form loading always goes there too. Nothing is thrown away: spam stays in the Spam folder of your submissions for 30 days, and you can mark any of it Not spam."))), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: "Spam check" }), /* @__PURE__ */ c.createElement("div", { className: "ef-settings__body" }, l ? /* @__PURE__ */ c.createElement(i2e, { saved: y }) : /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Loading…"))), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: "Data" }), /* @__PURE__ */ c.createElement("div", { className: "ef-settings__body" }, /* @__PURE__ */ c.createElement(
+    ), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Visitors never see this field. Bots that fill it in go to the Spam folder. Separately, a submission sent within 2 seconds of the form loading always goes there too. Nothing is thrown away: spam stays in the Spam folder of your submissions for 30 days, and you can mark any of it Not spam."))), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: "Spam check" }), /* @__PURE__ */ c.createElement("div", { className: "ef-settings__body" }, l ? /* @__PURE__ */ c.createElement(iCe, { saved: y }) : /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, "Loading…"))), /* @__PURE__ */ c.createElement(ci, null, /* @__PURE__ */ c.createElement(Ei, { title: "Data" }), /* @__PURE__ */ c.createElement("div", { className: "ef-settings__body" }, /* @__PURE__ */ c.createElement(
       Zl,
       {
         checked: a,
@@ -59951,7 +59951,7 @@ Minimum version required to store current data is: ` + A + `.
       }
     ), /* @__PURE__ */ c.createElement("p", { className: "ef-settings__note" }, a ? /* @__PURE__ */ c.createElement("span", { className: "ef-settings__danger" }, "Deleting the plugin will permanently remove every form, submission, statistic, export and uploaded file. This cannot be undone.") : "Your forms and submissions are kept when the plugin is deleted, so reinstalling restores them.", " ", "Deactivating the plugin never removes anything."))), /* @__PURE__ */ c.createElement(kde, null));
   }
-  const a2e = () => {
+  const aCe = () => {
     const { openPopup: e } = Fn();
     return /* @__PURE__ */ c.createElement("div", { style: {
       maxWidth: 680,
@@ -59970,11 +59970,11 @@ Minimum version required to store current data is: ` + A + `.
       "Create your first form"
     ), /* @__PURE__ */ c.createElement("div", { style: { margin: "32px 0" } }, /* @__PURE__ */ c.createElement("div", { style: { fontWeight: 600, fontSize: 17, marginBottom: 12 } }, "Or start with a template:"), /* @__PURE__ */ c.createElement("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 16 } }, /* @__PURE__ */ c.createElement("button", { style: { minWidth: 140, padding: "12px 18px", background: "#f3f4f6", border: "1px solid #e5e7eb", borderRadius: 7, cursor: "pointer", fontSize: 15 }, onClick: () => e({ type: "create-form", alias: "contact", title: "Contact Form" }) }, "Contact Form"), /* @__PURE__ */ c.createElement("button", { style: { minWidth: 140, padding: "12px 18px", background: "#f3f4f6", border: "1px solid #e5e7eb", borderRadius: 7, cursor: "pointer", fontSize: 15 }, onClick: () => e({ type: "create-form", alias: "feedback", title: "Feedback Form" }) }, "Feedback Form"), /* @__PURE__ */ c.createElement("button", { style: { minWidth: 140, padding: "12px 18px", background: "#f3f4f6", border: "1px solid #e5e7eb", borderRadius: 7, cursor: "pointer", fontSize: 15 }, onClick: () => e({ type: "create-form", alias: "payment", title: "Payment Form" }) }, "Payment Form")), /* @__PURE__ */ c.createElement("div", { style: { marginTop: 24 } }, /* @__PURE__ */ c.createElement("a", { href: "#/templates", style: { color: "#fe544b", fontWeight: 600, fontSize: 15, textDecoration: "none", cursor: "pointer" } }, "View all templates"))));
   }, _b = { unread: 0, today: 0, spam: 0 };
-  function s2e(e, n) {
+  function sCe(e, n) {
     const t = [];
     return 0 < e.unread && t.push(/* @__PURE__ */ c.createElement("b", { key: "unread" }, Dn(gr("%s unread", "%s unread", e.unread, "epicforms"), gs(e.unread)))), 0 < e.today && t.push(/* @__PURE__ */ c.createElement("span", { key: "today" }, Dn(gr("%s today", "%s today", e.today, "epicforms"), gs(e.today)))), 0 < e.spam && t.push(/* @__PURE__ */ c.createElement(Yi, { key: "spam", className: "ef-link", to: "/?folder=spam", onClick: n }, Dn(gr("%s in spam", "%s in spam", e.spam, "epicforms"), gs(e.spam)))), t.length ? t.map((o, i) => /* @__PURE__ */ c.createElement(c.Fragment, { key: i }, 0 < i && " · ", o)) : null;
   }
-  function l2e() {
+  function lCe() {
     const [e, n] = ue([]), [t, o] = ue(!0), [i, r] = ue(null), [a, s] = ue(!1), [l, u] = ue(null);
     if (Te(() => {
       o(!0), Kp(0, 1).then((f) => {
@@ -59991,8 +59991,8 @@ Minimum version required to store current data is: ` + A + `.
     }, []), t)
       return null;
     if (!Array.isArray(e) || e.length === 0)
-      return /* @__PURE__ */ c.createElement(a2e, null);
-    const d = i || _b, m = a ? me("New entries from all your forms will show up here.", "epicforms") : s2e(d, () => u({ folder: "spam", at: Date.now() }));
+      return /* @__PURE__ */ c.createElement(aCe, null);
+    const d = i || _b, m = a ? me("New entries from all your forms will show up here.", "epicforms") : sCe(d, () => u({ folder: "spam", at: Date.now() }));
     return /* @__PURE__ */ c.createElement("div", { className: "epicforms-kit admin-page" }, /* @__PURE__ */ c.createElement(vl, { title: me("Welcome!", "epicforms"), sub: m }), /* @__PURE__ */ c.createElement(
       hx,
       {
@@ -60003,7 +60003,7 @@ Minimum version required to store current data is: ` + A + `.
       }
     ));
   }
-  const u2e = qt(null), c2e = ({ children: e }) => /* @__PURE__ */ c.createElement(u2e.Provider, { value: {
+  const uCe = qt(null), cCe = ({ children: e }) => /* @__PURE__ */ c.createElement(uCe.Provider, { value: {
     getPlugin: St.getPlugin.bind(St),
     pluginExists: St.pluginExists.bind(St),
     loadError: St.loadError.bind(St)
@@ -60072,7 +60072,7 @@ Minimum version required to store current data is: ` + A + `.
       submission: i.headers.get("X-Epicforms-Submission") || ""
     }));
   }
-  async function d2e() {
+  async function dCe() {
     const e = window.__EPICFORMBUILDER__.__ROUTER__, n = window.__EPICFORMBUILDER__.__WP_API__, t = await window.fetch(
       e.urlFor(
         n.root,
@@ -60114,7 +60114,7 @@ Minimum version required to store current data is: ` + A + `.
       return a.ok ? s : Promise.reject(s);
     });
   }
-  async function m2e(e, n, t, o, i = 1e4) {
+  async function mCe(e, n, t, o, i = 1e4) {
     const r = window.__EPICFORMBUILDER__.__ROUTER__, a = window.__EPICFORMBUILDER__.__WP_API__, s = typeof AbortController == "function" ? new AbortController() : null, l = s ? setTimeout(() => s.abort(), i) : null;
     try {
       await window.fetch(
@@ -60141,18 +60141,20 @@ Minimum version required to store current data is: ` + A + `.
     __proto__: null,
     fetchConfiguration: Nx,
     fetchForm: Tx,
-    fetchPublishedForms: d2e,
+    fetchPublishedForms: dCe,
     sendSubmission: Ax,
-    verifyCaptcha: m2e
+    verifyCaptcha: mCe
   }, Symbol.toStringTag, { value: "Module" }));
-  function Ab({ id: e, label: n, group: t, general: o, errorEmptyData: i, errorWrongData: r }) {
-    return t ? /* @__PURE__ */ c.createElement("span", { className: "epicforms-label block font-medium mb-2" }, n) : /* @__PURE__ */ c.createElement(
+  function Ab({ id: e, label: n, group: t, required: o, general: i, errorEmptyData: r, errorWrongData: a }) {
+    const s = o && /* @__PURE__ */ c.createElement("span", { className: "epicforms-required", "aria-hidden": "true" }, "*");
+    return t ? /* @__PURE__ */ c.createElement("span", { className: "epicforms-label block font-medium mb-2" }, n, s) : /* @__PURE__ */ c.createElement(
       "label",
       {
         htmlFor: e,
         className: "epicforms-label block font-medium mb-2"
       },
-      n
+      n,
+      s
     );
   }
   function Db({ hint: e }) {
@@ -60161,30 +60163,30 @@ Minimum version required to store current data is: ` + A + `.
   function xb({ error: e }) {
     return /* @__PURE__ */ c.createElement("p", { className: "field-error" }, e);
   }
-  const X3 = (e) => e !== null && typeof e == "object" && !Array.isArray(e), f2e = (e) => {
+  const X3 = (e) => e !== null && typeof e == "object" && !Array.isArray(e), fCe = (e) => {
     if (!X3(e)) return null;
     const { code: n, message: t, note: o } = e;
     return typeof n != "string" || typeof t != "string" || o !== void 0 && typeof o != "string" ? null : o === void 0 ? { code: n, message: t } : { code: n, message: t, note: o };
   };
-  function g2e(e) {
-    return X3(e) ? f2e(e.closed) : null;
+  function gCe(e) {
+    return X3(e) ? fCe(e.closed) : null;
   }
-  function h2e(e) {
+  function hCe(e) {
     if (!X3(e)) return {};
     const { closed: n, ...t } = e;
     return t;
   }
-  const J3 = "scenes/Form/REQUEST_LOAD", Dx = (e) => ({ type: J3, id: e }), Q3 = "scenes/Form/RESPONSE_LOAD_SUCCESS", xx = (e, n, t = null) => ({ type: Q3, form: e, submissionToken: n, closed: t }), e4 = "scenes/Form/RESPONSE_LOAD_ERROR", Mx = (e) => ({ type: e4, id: e }), p2e = (e, n = !1) => (t) => (t(Dx(e)), Tx(e, { preview: n }).then(
+  const J3 = "scenes/Form/REQUEST_LOAD", Dx = (e) => ({ type: J3, id: e }), Q3 = "scenes/Form/RESPONSE_LOAD_SUCCESS", xx = (e, n, t = null) => ({ type: Q3, form: e, submissionToken: n, closed: t }), e4 = "scenes/Form/RESPONSE_LOAD_ERROR", Mx = (e) => ({ type: e4, id: e }), pCe = (e, n = !1) => (t) => (t(Dx(e)), Tx(e, { preview: n }).then(
     (o) => o,
     (o) => t(Mx(e))
   ).then(
     ({ form: o, submission: i }) => {
-      t(xx(h2e(o), i, g2e(o)));
+      t(xx(hCe(o), i, gCe(o)));
     }
-  )), t4 = "scenes/Form/REQUEST_SEND", kx = () => ({ type: t4 }), n4 = "scenes/Form/RESPONSE_SEND_SUCCESS", Px = (e) => ({ type: n4, messages: e }), o4 = "scenes/Form/RESPONSE_SEND_ERROR", Ox = (e, n, t = "", o = null) => ({ type: o4, message: e, status: n, code: t, data: o }), i4 = "scenes/Form/RESET_SEND", C2e = () => ({ type: i4 }), r4 = "scenes/Form/RESET_RESULT", y2e = () => ({ type: r4 }), v2e = 1e3, b2e = (e) => 0 < e ? new Promise((n) => setTimeout(n, e)) : Promise.resolve(), w2e = (e, n, t, o = 0, i = {}) => (r) => {
+  )), t4 = "scenes/Form/REQUEST_SEND", kx = () => ({ type: t4 }), n4 = "scenes/Form/RESPONSE_SEND_SUCCESS", Px = (e) => ({ type: n4, messages: e }), o4 = "scenes/Form/RESPONSE_SEND_ERROR", Ox = (e, n, t = "", o = null) => ({ type: o4, message: e, status: n, code: t, data: o }), i4 = "scenes/Form/RESET_SEND", CCe = () => ({ type: i4 }), r4 = "scenes/Form/RESET_RESULT", yCe = () => ({ type: r4 }), vCe = 1e3, bCe = (e) => 0 < e ? new Promise((n) => setTimeout(n, e)) : Promise.resolve(), wCe = (e, n, t, o = 0, i = {}) => (r) => {
     const a = Date.now();
     r(kx());
-    const s = () => b2e(o - (Date.now() - a));
+    const s = () => bCe(o - (Date.now() - a));
     return Ax(e, n, t, i).then(
       (l) => s().then(() => (r(Px(l == null ? void 0 : l.messages)), l)),
       (l) => s().then(() => {
@@ -60192,7 +60194,7 @@ Minimum version required to store current data is: ` + A + `.
         return r(Ox(l == null ? void 0 : l.message, (u = l == null ? void 0 : l.data) == null ? void 0 : u.status, l == null ? void 0 : l.code, l == null ? void 0 : l.data)), Promise.reject(l);
       })
     );
-  }, a4 = "scenes/Form/SET_DATA", E2e = (e, n) => ({ type: a4, id: e, value: n }), S2e = (e) => e !== null && typeof e == "object" && !Array.isArray(e) && Object.values(e).every((n) => typeof n == "string"), Rm = 1, Lm = 0, Im = 2, jl = 3, Rx = RU(
+  }, a4 = "scenes/Form/SET_DATA", ECe = (e, n) => ({ type: a4, id: e, value: n }), SCe = (e) => e !== null && typeof e == "object" && !Array.isArray(e) && Object.values(e).every((n) => typeof n == "string"), Rm = 1, Lm = 0, Im = 2, jl = 3, Rx = RU(
     {
       loading: Im,
       sending: jl,
@@ -60224,7 +60226,7 @@ Minimum version required to store current data is: ` + A + `.
       }).addCase(t4, (n, t) => {
         n.sending = Im, n.result = jl, n.errorMessage = "", n.errorStatus = null, n.errorCode = "", n.errorData = null, n.messages = {};
       }).addCase(n4, (n, t) => {
-        n.sending = Lm, n.result = Lm, n.messages = S2e(t.messages) ? t.messages : {};
+        n.sending = Lm, n.result = Lm, n.messages = SCe(t.messages) ? t.messages : {};
       }).addCase(o4, (n, t) => {
         n.sending = Rm, n.result = Rm, n.errorMessage = t.message || "", n.errorStatus = t.status ?? null, n.errorCode = t.code || "", n.errorData = t.data ?? null;
       }).addCase(i4, (n, t) => {
@@ -60235,13 +60237,13 @@ Minimum version required to store current data is: ` + A + `.
         n.submission[t.id] = t.value;
       });
     }
-  ), Lx = () => eS({ reducer: Rx }), _2e = Lx(), N2e = (e) => e.form, T2e = (e) => e.sending, A2e = (e) => e.result, D2e = (e) => e.errorMessage, x2e = (e) => (n) => {
+  ), Lx = () => eS({ reducer: Rx }), _Ce = Lx(), NCe = (e) => e.form, TCe = (e) => e.sending, ACe = (e) => e.result, DCe = (e) => e.errorMessage, xCe = (e) => (n) => {
     var t;
     return (t = n.messages) == null ? void 0 : t[e];
-  }, M2e = (e) => e.errorStatus, k2e = (e) => e.errorCode, P2e = (e) => e.errorData, O2e = (e) => e.form.actions.reduce(
+  }, MCe = (e) => e.errorStatus, kCe = (e) => e.errorCode, PCe = (e) => e.errorData, OCe = (e) => e.form.actions.reduce(
     (n, t) => (["SuccessMessage", "FailureMessage", "ProcessingMessage"].includes(t.component) && (n[t.component] = t.message), n),
     {}
-  ), R2e = (e) => e.submission, L2e = (e) => e.submissionToken, I2e = (e) => (n) => {
+  ), RCe = (e) => e.submission, LCe = (e) => e.submissionToken, ICe = (e) => (n) => {
     var t;
     return ((t = n.submission) == null ? void 0 : t[n.form.steps.reduce(
       (o, i) => o || i.fields.find((r) => e === r.tag && 0 < r.tag.length),
@@ -60252,7 +60254,7 @@ Minimum version required to store current data is: ` + A + `.
     FAILED: Rm,
     IDLE: jl,
     IN_PROGRESS: Im,
-    MIN_PROCESSING_MESSAGE_MS: v2e,
+    MIN_PROCESSING_MESSAGE_MS: vCe,
     REQUEST_LOAD: J3,
     REQUEST_SEND: t4,
     RESET_RESULT: r4,
@@ -60263,22 +60265,22 @@ Minimum version required to store current data is: ` + A + `.
     RESPONSE_SEND_SUCCESS: n4,
     SET_VALUE: a4,
     SUCCEEDED: Lm,
-    Store: _2e,
+    Store: _Ce,
     createStore: Lx,
-    dismissResult: y2e,
-    getActionMessagesSelector: O2e,
-    getFormSelector: N2e,
-    getSendErrorCodeSelector: k2e,
-    getSendErrorDataSelector: P2e,
-    getSendErrorMessageSelector: D2e,
-    getSendErrorStatusSelector: M2e,
-    getSendResultSelector: A2e,
-    getSendingStatusSelector: T2e,
-    getSubmissionSelector: R2e,
-    getSubmissionTokenSelector: L2e,
-    getSuccessMessageSelector: x2e,
-    getTagValueSelector: I2e,
-    load: p2e,
+    dismissResult: yCe,
+    getActionMessagesSelector: OCe,
+    getFormSelector: NCe,
+    getSendErrorCodeSelector: kCe,
+    getSendErrorDataSelector: PCe,
+    getSendErrorMessageSelector: DCe,
+    getSendErrorStatusSelector: MCe,
+    getSendResultSelector: ACe,
+    getSendingStatusSelector: TCe,
+    getSubmissionSelector: RCe,
+    getSubmissionTokenSelector: LCe,
+    getSuccessMessageSelector: xCe,
+    getTagValueSelector: ICe,
+    load: pCe,
     receiveLoadError: Mx,
     receiveLoadSuccess: xx,
     receiveSendError: Ox,
@@ -60286,11 +60288,11 @@ Minimum version required to store current data is: ` + A + `.
     reducer: Rx,
     requestLoad: Dx,
     requestSend: kx,
-    resetSend: C2e,
-    send: w2e,
-    setValue: E2e
+    resetSend: CCe,
+    send: wCe,
+    setValue: ECe
   }, Symbol.toStringTag, { value: "Module" }));
-  class B2e {
+  class BCe {
     constructor() {
       Z(this, "loaded", !1);
     }
@@ -60340,10 +60342,10 @@ Minimum version required to store current data is: ` + A + `.
       });
     }
   }
-  const F2e = new B2e();
-  function z2e() {
+  const FCe = new BCe();
+  function zCe() {
     window.__EPICFORMBUILDER_EDITOR__ = {
-      components: { Label: gn, Hint: xn, Required: Wn, DataTag: Kn, Placeholder: ni, HelpCenter: Qde, SettingsTab: je, HowToLink: h2, QuillEditor: tg, Options: eg },
+      components: { Label: gn, Hint: xn, Required: Wn, DataTag: Kn, Placeholder: ni, HelpCenter: Qde, SettingsTab: je, HowToLink: hC, QuillEditor: tg, Options: eg },
       data: {
         updateComponentProperty: It,
         updateComponentProperties: Qm,
@@ -60364,7 +60366,7 @@ Minimum version required to store current data is: ` + A + `.
       kit: { TitleRow: vl, Panel: ci, PanelHead: Ei, Tabs: p3, Button: Sn, TextActions: hA, Switch: Zl, Count: gA, Empty: W1, DataTable: D3 }
     };
   }
-  function U2e(e) {
+  function UCe(e) {
     const [n, t] = ue({ status: "loading" });
     return Te(() => {
       e().then(
@@ -60376,22 +60378,22 @@ Minimum version required to store current data is: ` + A + `.
       );
     }, []), n;
   }
-  async function H2e() {
-    await F2e.load("admin"), z2e(), await St.load();
+  async function HCe() {
+    await FCe.load("admin"), zCe(), await St.load();
   }
-  function G2e() {
-    const e = U2e(H2e);
-    return e.status === "loading" ? /* @__PURE__ */ c.createElement("div", { className: "app-boot", role: "status" }, /* @__PURE__ */ c.createElement("span", { className: "app-boot__spinner", "aria-hidden": "true" }), /* @__PURE__ */ c.createElement("p", { className: "app-boot__text" }, "Loading Epic Forms…")) : e.status === "failed" ? /* @__PURE__ */ c.createElement("div", { className: "app-boot", role: "alert" }, /* @__PURE__ */ c.createElement("p", { className: "app-boot__title" }, "Epic Forms couldn’t load"), /* @__PURE__ */ c.createElement("p", { className: "app-boot__text" }, "Reload the page to try again. If this keeps happening, the browser console has the details."), /* @__PURE__ */ c.createElement("p", { className: "app-boot__error" }, e.error.message), /* @__PURE__ */ c.createElement("button", { type: "button", className: "button button-primary", onClick: () => window.location.reload() }, "Reload")) : /* @__PURE__ */ c.createElement(hk, null, /* @__PURE__ */ c.createElement(c2e, null, /* @__PURE__ */ c.createElement(vCe, null, /* @__PURE__ */ c.createElement($k, null, /* @__PURE__ */ c.createElement(VM, { path: "/" }, /* @__PURE__ */ c.createElement(uo, { path: "editor/:uid", element: /* @__PURE__ */ c.createElement(G1e, null) }, /* @__PURE__ */ c.createElement(uo, { path: "general", element: /* @__PURE__ */ c.createElement(Vge, null) }), /* @__PURE__ */ c.createElement(uo, { path: "fields", element: /* @__PURE__ */ c.createElement(ape, null) }), /* @__PURE__ */ c.createElement(uo, { path: "actions", element: /* @__PURE__ */ c.createElement(lpe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "logic", element: /* @__PURE__ */ c.createElement("div", null, "Logic") })), /* @__PURE__ */ c.createElement(uo, { element: /* @__PURE__ */ c.createElement(dpe, null) }, /* @__PURE__ */ c.createElement(uo, { path: "form/:uid", element: /* @__PURE__ */ c.createElement(ppe, null) }, /* @__PURE__ */ c.createElement(uo, { path: "responses", element: /* @__PURE__ */ c.createElement(Wpe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "statistics", element: /* @__PURE__ */ c.createElement(eCe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "export", element: /* @__PURE__ */ c.createElement(rCe, null) })), /* @__PURE__ */ c.createElement(uo, { path: "templates", element: /* @__PURE__ */ c.createElement(lCe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "forms-and-responses", element: /* @__PURE__ */ c.createElement(yCe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "response/:uid", element: /* @__PURE__ */ c.createElement(UCe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "settings", element: /* @__PURE__ */ c.createElement(r2e, null) }), /* @__PURE__ */ c.createElement(uo, { path: "logs", element: /* @__PURE__ */ c.createElement(VCe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "addon/:path", element: /* @__PURE__ */ c.createElement(Pde, null) }), /* @__PURE__ */ c.createElement(uo, { index: !0, element: /* @__PURE__ */ c.createElement(l2e, null) }))), /* @__PURE__ */ c.createElement(iz, null)))));
+  function GCe() {
+    const e = UCe(HCe);
+    return e.status === "loading" ? /* @__PURE__ */ c.createElement("div", { className: "app-boot", role: "status" }, /* @__PURE__ */ c.createElement("span", { className: "app-boot__spinner", "aria-hidden": "true" }), /* @__PURE__ */ c.createElement("p", { className: "app-boot__text" }, "Loading Epic Forms…")) : e.status === "failed" ? /* @__PURE__ */ c.createElement("div", { className: "app-boot", role: "alert" }, /* @__PURE__ */ c.createElement("p", { className: "app-boot__title" }, "Epic Forms couldn’t load"), /* @__PURE__ */ c.createElement("p", { className: "app-boot__text" }, "Reload the page to try again. If this keeps happening, the browser console has the details."), /* @__PURE__ */ c.createElement("p", { className: "app-boot__error" }, e.error.message), /* @__PURE__ */ c.createElement("button", { type: "button", className: "button button-primary", onClick: () => window.location.reload() }, "Reload")) : /* @__PURE__ */ c.createElement(hk, null, /* @__PURE__ */ c.createElement(cCe, null, /* @__PURE__ */ c.createElement(v2e, null, /* @__PURE__ */ c.createElement($k, null, /* @__PURE__ */ c.createElement(VM, { path: "/" }, /* @__PURE__ */ c.createElement(uo, { path: "editor/:uid", element: /* @__PURE__ */ c.createElement(G1e, null) }, /* @__PURE__ */ c.createElement(uo, { path: "general", element: /* @__PURE__ */ c.createElement(Vge, null) }), /* @__PURE__ */ c.createElement(uo, { path: "fields", element: /* @__PURE__ */ c.createElement(ape, null) }), /* @__PURE__ */ c.createElement(uo, { path: "actions", element: /* @__PURE__ */ c.createElement(lpe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "logic", element: /* @__PURE__ */ c.createElement("div", null, "Logic") })), /* @__PURE__ */ c.createElement(uo, { element: /* @__PURE__ */ c.createElement(dpe, null) }, /* @__PURE__ */ c.createElement(uo, { path: "form/:uid", element: /* @__PURE__ */ c.createElement(ppe, null) }, /* @__PURE__ */ c.createElement(uo, { path: "responses", element: /* @__PURE__ */ c.createElement(Wpe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "statistics", element: /* @__PURE__ */ c.createElement(e2e, null) }), /* @__PURE__ */ c.createElement(uo, { path: "export", element: /* @__PURE__ */ c.createElement(r2e, null) })), /* @__PURE__ */ c.createElement(uo, { path: "templates", element: /* @__PURE__ */ c.createElement(l2e, null) }), /* @__PURE__ */ c.createElement(uo, { path: "forms-and-responses", element: /* @__PURE__ */ c.createElement(y2e, null) }), /* @__PURE__ */ c.createElement(uo, { path: "response/:uid", element: /* @__PURE__ */ c.createElement(U2e, null) }), /* @__PURE__ */ c.createElement(uo, { path: "settings", element: /* @__PURE__ */ c.createElement(rCe, null) }), /* @__PURE__ */ c.createElement(uo, { path: "logs", element: /* @__PURE__ */ c.createElement(V2e, null) }), /* @__PURE__ */ c.createElement(uo, { path: "addon/:path", element: /* @__PURE__ */ c.createElement(Pde, null) }), /* @__PURE__ */ c.createElement(uo, { index: !0, element: /* @__PURE__ */ c.createElement(lCe, null) }))), /* @__PURE__ */ c.createElement(iz, null)))));
   }
   window.__EPICFORMBUILDER__ = {
     __WP_API__: window == null ? void 0 : window.wpApiSettings
   };
   try {
     Fp(document.getElementById("epicforms")).render(
-      /* @__PURE__ */ React.createElement(React.StrictMode, null, /* @__PURE__ */ React.createElement(G2e, null))
+      /* @__PURE__ */ React.createElement(React.StrictMode, null, /* @__PURE__ */ React.createElement(GCe, null))
     );
   } catch (e) {
     console.log(e), Fp(document.getElementById("epicforms")).render(/* @__PURE__ */ React.createElement("div", null, "Application Error"));
   }
 });
-export default $2e();
+export default $Ce();

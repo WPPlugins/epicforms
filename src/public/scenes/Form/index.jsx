@@ -419,7 +419,7 @@ export default function Form ({ form, submissionToken: initialSubmissionToken, s
           return (
               <div
                   key={ component.i }
-                  className={ `col-span-${ component.w } col-start-${ ( component.x + 1 ) } ${ inputProperties[component.i].component } flex flex-col` }
+                  className={ `epicforms-cell col-span-${ component.w } col-start-${ ( component.x + 1 ) } ${ inputProperties[component.i].component } flex flex-col` }
                   style={ height || {} }
               >
                 <FormComponent { ...inputProperties[component.i] }/>
